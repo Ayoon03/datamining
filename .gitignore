@@ -1,0 +1,30 @@
+# ---- 환경 / 캐시 ----
+.venv/
+__pycache__/
+*.pyc
+collection.lock
+
+# ---- 압축 백업 ----
+*.zip
+
+# ---- 원본 DB 덤프 (재다운로드 가능) ----
+data/raw/
+
+# ---- 수집 재개 상태 (55MB, 스크립트가 재생성) ----
+data/collection_state.sqlite
+
+# ---- 대용량 수집 결과 ----
+# 분석 후 보고서에 쓰는 부분만 추려서 커밋할 예정.
+# 전체 파일은 collect_all.py 재실행으로 복원 가능 (SOURCES.md에 조회 조건 기록됨).
+data/chembl_activities.csv
+data/ctd_chem_disease.csv
+data/ctd_chem_gene.csv
+data/pubchem_assays.csv
+data/clinicaltrials.csv
+
+# ---- AOP accession 수정 전 구버전 보관본 ----
+# revision.json, collection_aop.json, aop_event_proteins.csv(수정 대상)만 남기고
+# 변경되지 않은 대용량 중복본은 제외
+report/aop_accession_format_revision/collection_state_before.sqlite
+report/aop_accession_format_revision/aop_events.csv
+report/aop_accession_format_revision/aop_kers.csv

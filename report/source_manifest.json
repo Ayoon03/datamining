@@ -1,0 +1,22 @@
+﻿[
+    {
+        "file":  "INCB_Green_List_36th_EN.pdf",
+        "bytes":  651589,
+        "sha256":  "B9F381F574666CEDD1CB998D4350BC6641A013DE801721EDB19A33D36E6D0B5E"
+    },
+    {
+        "file":  "INCB_PubChem_대조표.xlsx",
+        "bytes":  85225,
+        "sha256":  "F230FA46F6CF078C6F5C18E8B5899ABD7D770FA6D8C87FF663DBEE5035D0762D"
+    },
+    {
+        "file":  "INCB_Yellow_List_65th_EN.pdf",
+        "bytes":  330270,
+        "sha256":  "3F60040BA7B3302AA0393DA185A35B17B4BC65BD8F29B62240F5DBC2E4F74BA0"
+    },
+    {
+        "file":  "INCB_수업안내.md",
+        "bytes":  6013,
+        "sha256":  "6A640F7AEAB437279884C33318A5FAA700627654B5D061A986495B4E438BEC74"
+    }
+]

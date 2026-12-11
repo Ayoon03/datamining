@@ -1,0 +1,9 @@
+﻿pandas
+requests
+matplotlib
+openpyxl
+beautifulsoup4
+python-docx
+chembl_webresource_client
+# PDF source checks
+pypdf

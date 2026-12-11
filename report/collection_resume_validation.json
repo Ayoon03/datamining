@@ -1,0 +1,129 @@
+{
+  "checked_at": "2026-12-04T18:14:45.602719+09:00",
+  "status": "PASS",
+  "changed_csv_files": [],
+  "before": {
+    "aop_event_proteins.csv": {
+      "bytes": 738417,
+      "sha256": "112b194959f08ae2da4049c010ee122d6b3f7ed4a11246508c59d507f98e82a9"
+    },
+    "aop_events.csv": {
+      "bytes": 14835044,
+      "sha256": "3c75aad47bf353d393202c1c47b7b621dec6bf705304711c98f070c63ccb18ed"
+    },
+    "aop_kers.csv": {
+      "bytes": 15129658,
+      "sha256": "35559af8966719000822ed681bfc59b5ed24a35b6016cb4bd93c64556c49f4f4"
+    },
+    "aop_stressors.csv": {
+      "bytes": 232355,
+      "sha256": "96d19f24b0ae275859257720f2216d619683558e5c2f766fcbce7fb047346a84"
+    },
+    "aops.csv": {
+      "bytes": 1250746,
+      "sha256": "114ead07b569386b046e1e0080df86402c535bbfeda5be967c61b746f126699e"
+    },
+    "chembl_activities.csv": {
+      "bytes": 88515187,
+      "sha256": "acce1a538dbf2cd5ce93a7223ee1ccf05c44330df1a72feac3598906bc135a06"
+    },
+    "chembl_molecules.csv": {
+      "bytes": 216409,
+      "sha256": "f41e8035c915ae34de0bf2c61a868fc3deb553bb29034a4e1ead49d9c8427f1f"
+    },
+    "collection_status.csv": {
+      "bytes": 550350,
+      "sha256": "7577f9da5dd98791f03b1120e429fc93efa22c976a17002f4913b33dbfb2157d"
+    },
+    "ctd_chem_disease.csv": {
+      "bytes": 61320005,
+      "sha256": "5ba8e2c4a1b14f78edbaa4e4c6d57ad6ef5c58486124cd2d1e58601a5113568d"
+    },
+    "ctd_chem_gene.csv": {
+      "bytes": 25702545,
+      "sha256": "30c1809b71c8df66e220274e0e9fd3ba4c3a1eb167b60e8c27894a8dc61cac92"
+    },
+    "ctd_mapping.csv": {
+      "bytes": 73126,
+      "sha256": "6f16dbc590d55d7053b44462ee36aef4cd5a6aa1b5fd6bddaf8380324f1c8bc8"
+    },
+    "downloads.csv": {
+      "bytes": 1884,
+      "sha256": "80ad45af94a642c85f613a920ce153116e1b2c6c31fb9e95899917b4dcf511d8"
+    },
+    "no_chembl.csv": {
+      "bytes": 59143,
+      "sha256": "fc1247b53e6e5aa977c83c43257a1252a0ad4de3f8cf11197e03f0cead6debb1"
+    },
+    "no_pubchem_assays.csv": {
+      "bytes": 28525,
+      "sha256": "da9ac91e3dc3037b87857da3eda924e75cfafd97ce242ae7546da20a563f60a1"
+    },
+    "pubchem_assays.csv": {
+      "bytes": 55941206,
+      "sha256": "a9f54d4fa852fdb3993f0b33d3ff52c5de568f9c3e00bf794260b01d55f048b3"
+    }
+  },
+  "after": {
+    "aop_event_proteins.csv": {
+      "bytes": 738417,
+      "sha256": "112b194959f08ae2da4049c010ee122d6b3f7ed4a11246508c59d507f98e82a9"
+    },
+    "aop_events.csv": {
+      "bytes": 14835044,
+      "sha256": "3c75aad47bf353d393202c1c47b7b621dec6bf705304711c98f070c63ccb18ed"
+    },
+    "aop_kers.csv": {
+      "bytes": 15129658,
+      "sha256": "35559af8966719000822ed681bfc59b5ed24a35b6016cb4bd93c64556c49f4f4"
+    },
+    "aop_stressors.csv": {
+      "bytes": 232355,
+      "sha256": "96d19f24b0ae275859257720f2216d619683558e5c2f766fcbce7fb047346a84"
+    },
+    "aops.csv": {
+      "bytes": 1250746,
+      "sha256": "114ead07b569386b046e1e0080df86402c535bbfeda5be967c61b746f126699e"
+    },
+    "chembl_activities.csv": {
+      "bytes": 88515187,
+      "sha256": "acce1a538dbf2cd5ce93a7223ee1ccf05c44330df1a72feac3598906bc135a06"
+    },
+    "chembl_molecules.csv": {
+      "bytes": 216409,
+      "sha256": "f41e8035c915ae34de0bf2c61a868fc3deb553bb29034a4e1ead49d9c8427f1f"
+    },
+    "collection_status.csv": {
+      "bytes": 550350,
+      "sha256": "7577f9da5dd98791f03b1120e429fc93efa22c976a17002f4913b33dbfb2157d"
+    },
+    "ctd_chem_disease.csv": {
+      "bytes": 61320005,
+      "sha256": "5ba8e2c4a1b14f78edbaa4e4c6d57ad6ef5c58486124cd2d1e58601a5113568d"
+    },
+    "ctd_chem_gene.csv": {
+      "bytes": 25702545,
+      "sha256": "30c1809b71c8df66e220274e0e9fd3ba4c3a1eb167b60e8c27894a8dc61cac92"
+    },
+    "ctd_mapping.csv": {
+      "bytes": 73126,
+      "sha256": "6f16dbc590d55d7053b44462ee36aef4cd5a6aa1b5fd6bddaf8380324f1c8bc8"
+    },
+    "downloads.csv": {
+      "bytes": 1884,
+      "sha256": "80ad45af94a642c85f613a920ce153116e1b2c6c31fb9e95899917b4dcf511d8"
+    },
+    "no_chembl.csv": {
+      "bytes": 59143,
+      "sha256": "fc1247b53e6e5aa977c83c43257a1252a0ad4de3f8cf11197e03f0cead6debb1"
+    },
+    "no_pubchem_assays.csv": {
+      "bytes": 28525,
+      "sha256": "da9ac91e3dc3037b87857da3eda924e75cfafd97ce242ae7546da20a563f60a1"
+    },
+    "pubchem_assays.csv": {
+      "bytes": 55941206,
+      "sha256": "a9f54d4fa852fdb3993f0b33d3ff52c5de568f9c3e00bf794260b01d55f048b3"
+    }
+  }
+}

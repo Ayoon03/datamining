@@ -1,0 +1,15 @@
+{
+  "stage": "chembl",
+  "finished": "2026-12-04T18:14:43+09:00",
+  "rows": {
+    "chembl_activities.csv": 30924,
+    "no_chembl.csv": 69,
+    "chembl_molecules.csv": 251
+  },
+  "item_statuses": {
+    "done": 197,
+    "no_activities": 54,
+    "no_match": 69
+  },
+  "details": {}
+}

@@ -1,0 +1,54 @@
+# 신경독성·혼합 독성 화학물질 조합 분석
+
+데이터 마이닝 기말 프로젝트. INCB 국제통제 물질 320종을 대상으로 여러 공개
+데이터베이스를 연결해, 신경계 부작용에 함께 관여할 가능성이 있는 물질 조합을 찾는다.
+
+**현재 상태: 데이터 수집 완료, 분석 착수 전**
+
+## 폴더
+
+| 위치 | 내용 |
+|---|---|
+| `source/` | 원본 자료 (INCB Yellow/Green List PDF, PubChem 대조표, 수업안내) |
+| `data/` | DB에서 추출한 CSV와 수집 스크립트. 모든 행에 `source_url`·`retrieved` 보존 |
+| `data/SOURCES.md` | DB별 질문·접근방법·레코드 수·조회일 |
+| `experiment/` | 검증 스크립트, `attempt_log.md` (시도·실수·개선 기록) |
+| `report/` | 수집 결과 요약과 검증 근거 JSON |
+| `skill/network-analysis-report/` | 보고서 작성 지침 (Solar Pro 4가 읽는다) |
+
+## 수집 현황
+
+| DB | 결과 | 대상 물질 |
+|---|---|---:|
+| ChEMBL | 활동 30,924행 | 197 / 320 |
+| CTD | chem-gene 31,803행, chem-disease 91,070행 | 147 / 320 |
+| AOP-Wiki | AOP 604, 고유 KE 1,611, KER 2,393, KE-단백질 785행 | 전체 |
+| PubChem BioAssay | 66,003행 | 214 / 320 |
+| ClinPGx | 주석 3,653행 | 42 / 320 |
+| ClinicalTrials.gov | 물질-시험 7,404행 (고유 NCT 6,396) | 71 / 320 |
+
+"결과 없음"도 조회일과 함께 기록했다. DB 전체 미등록을 뜻하지 않는다.
+자세한 내용은 `report/collection_summary.md`.
+
+## 용량 때문에 제외한 파일
+
+아래는 `.gitignore`로 제외했다. `data/collect_all.py` 재실행으로 복원되며,
+조회 조건과 원본 URL은 `data/SOURCES.md`에 기록돼 있다.
+
+- `data/chembl_activities.csv` (88MB)
+- `data/ctd_chem_disease.csv` (61MB)
+- `data/pubchem_assays.csv` (56MB)
+- `data/clinicaltrials.csv` (27MB)
+- `data/ctd_chem_gene.csv` (26MB)
+- `data/collection_state.sqlite` (55MB, 재개 상태)
+- `data/raw/` (원본 DB 덤프)
+
+분석을 마친 뒤 보고서에 쓰는 부분만 추려서 커밋한다.
+
+## 재현
+
+    python -m venv .venv
+    .venv/Scripts/pip install -r requirements.txt
+    .venv/Scripts/python -X utf8 data/collect_all.py
+
+완료된 항목은 건너뛰고 이어서 수집한다.

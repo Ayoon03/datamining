@@ -1,0 +1,13 @@
+{
+  "stage": "pubchem",
+  "finished": "2026-12-04T18:14:45+09:00",
+  "rows": {
+    "pubchem_assays.csv": 66003,
+    "no_pubchem_assays.csv": 106
+  },
+  "item_statuses": {
+    "done": 214,
+    "no_summary": 106
+  },
+  "details": {}
+}

@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "checked_at": "2026-12-04T17:04:43+09:00",
+  "original_rows": 373,
+  "excluded_rows": 53,
+  "material_or_statistical_rows": 34,
+  "duplicate_rows": 19,
+  "unique_inchikeys": 320,
+  "unresolved_rows": 2,
+  "pdf_checked_rows": 34,
+  "all_source_rows_accounted_for": true,
+  "source_hashes_unchanged": true,
+  "original_values_preserved": true,
+  "python": "3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
+  "executable": "C:\\Users\\DS\\data_mining\\기말과제\\.venv\\Scripts\\python.exe",
+  "package_versions": {
+    "pandas": "3.1.2",
+    "requests": "2.34.2",
+    "matplotlib": "3.11.2",
+    "openpyxl": "3.1.5",
+    "beautifulsoup4": "4.15.0",
+    "python-docx": "1.2.0",
+    "chembl_webresource_client": "0.10.9",
+    "pypdf": "7.2.0"
+  },
+  "pip_check": "No broken requirements found."
+}

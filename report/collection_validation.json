@@ -1,0 +1,49 @@
+{
+  "status": "PASS",
+  "checked_at": "2026-12-04T18:15:04.438908+09:00",
+  "rows": {
+    "chembl_activities.csv": 30924,
+    "no_chembl.csv": 69,
+    "chembl_molecules.csv": 251,
+    "collection_status.csv": 2170,
+    "ctd_mapping.csv": 327,
+    "ctd_chem_gene.csv": 31803,
+    "ctd_chem_disease.csv": 91070,
+    "downloads.csv": 6,
+    "pubchem_assays.csv": 66003,
+    "no_pubchem_assays.csv": 106,
+    "aops.csv": 604,
+    "aop_events.csv": 3710,
+    "aop_kers.csv": 3300,
+    "aop_stressors.csv": 1110,
+    "aop_event_proteins.csv": 785
+  },
+  "item_statuses": {
+    "chembl": {
+      "done": 197,
+      "no_activities": 54,
+      "no_match": 69
+    },
+    "ctd": {
+      "no_mapping": 132,
+      "done": 147,
+      "no_records": 41
+    },
+    "aop": {
+      "done": 604
+    },
+    "pubchem": {
+      "done": 214,
+      "no_summary": 106
+    }
+  },
+  "unique_aops": 604,
+  "unique_aop_entities": {
+    "key-event": 1611,
+    "key-event-relationship": 2393,
+    "stressor": 759
+  },
+  "original_measurements_and_outcomes_preserved": true,
+  "duplicate_record_ids": 0,
+  "unavailable_author_status": 604
+}

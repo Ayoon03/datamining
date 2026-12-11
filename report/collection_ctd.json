@@ -1,0 +1,20 @@
+{
+  "stage": "ctd",
+  "finished": "2026-12-04T18:14:44+09:00",
+  "rows": {
+    "ctd_chem_gene.csv": 31803,
+    "ctd_chem_disease.csv": 91070,
+    "ctd_mapping.csv": 327
+  },
+  "item_statuses": {
+    "done": 147,
+    "no_mapping": 132,
+    "no_records": 41
+  },
+  "details": {
+    "bulk_rows_scanned": {
+      "CTD_chemicals.tsv.gz": 179669
+    },
+    "matched_master_keys": 188
+  }
+}

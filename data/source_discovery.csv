@@ -1,0 +1,8 @@
+﻿name,status,source_url,retrieved,content_type,content_length,bytes_saved,error
+chembl_molecule.json,200,https://www.ebi.ac.uk/chembl/api/data/molecule.json?molecule_structures__standard_inchi_key=LFYBMMHFJIAKFE-PMEKXCSPSA-N&limit=10,2026-12-04T17:11:46.994674+09:00,application/json,5469,5469,
+chembl_activity.json,200,https://www.ebi.ac.uk/chembl/api/data/activity.json?molecule_chembl_id=CHEMBL3989451&limit=2,2026-12-04T17:11:48.674429+09:00,application/json,108,108,
+CTD_chemicals.tsv.gz.prefix,200,https://ctdbase.org/reports/CTD_chemicals.tsv.gz,2026-12-04T17:11:51.038421+09:00,application/octet-stream,10469338,65536,
+CTD_chem_gene_ixns.tsv.gz.prefix,200,https://ctdbase.org/reports/CTD_chem_gene_ixns.tsv.gz,2026-12-04T17:11:53.267634+09:00,application/octet-stream,43676964,65536,
+CTD_chemicals_diseases.tsv.gz.prefix,200,https://ctdbase.org/reports/CTD_chemicals_diseases.tsv.gz,2026-12-04T17:11:55.651313+09:00,application/octet-stream,163915431,65536,
+aop-wiki-xml.gz,200,https://aopwiki.org/downloads/aop-wiki-xml.gz,2026-12-04T17:11:59.447971+09:00,application/x-gzip,10721826,10721826,
+pubchem_assays.json,failed,https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/20055090/assaysummary/JSON,2026-12-04T17:12:13.482014+09:00,,,0,404 Client Error: PUGREST.NotFound for url: https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/20055090/assaysummary/JSON

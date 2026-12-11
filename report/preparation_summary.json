@@ -1,0 +1,58 @@
+{
+  "generated_at": "2026-12-04T17:02:55+09:00",
+  "original_rows": 373,
+  "original_rows_by_list": {
+    "Yellow": 197,
+    "Green": 176
+  },
+  "non_single_structure_or_unavailable_rows": 34,
+  "rows_before_deduplication": 339,
+  "duplicate_rows_merged": 19,
+  "excluded_csv_rows": 53,
+  "exclusions_by_reason": {
+    "plant_material": 2,
+    "mixture_material": 3,
+    "cps_statistical_code": 25,
+    "cps_calculated_code": 4,
+    "duplicate_inchikey": 19
+  },
+  "final_unique_inchikeys_including_unresolved": 320,
+  "unresolved_master_rows": 2,
+  "other_master_rows_not_identity_validated": 318,
+  "final_rows_by_list": {
+    "Yellow": 145,
+    "Green": 175
+  },
+  "pdf_checked_rows": 34,
+  "pdf_check_results": {
+    "pdf_row_found_cas_matches": 2,
+    "pdf_row_found_cas_blank_in_both": 31,
+    "invalid_cas_matches_pdf_original": 1
+  },
+  "pdf_pages_read": {
+    "Yellow": [
+      3,
+      4,
+      6,
+      8
+    ],
+    "Green": [
+      10
+    ]
+  },
+  "no_match_original_rows": 33,
+  "no_match_preserved_in_excluded": 33,
+  "flags_in_master": {
+    "same_connectivity_different_full_inchikey_review": 23,
+    "derivative_scope_review": 1,
+    "racemate_scope_review": 23,
+    "salt_or_multicomponent_review": 2,
+    "racemate_vs_stereospecific_candidate_review": 1,
+    "unresolved_structure_scope": 2,
+    "source_stereo_not_explicit_in_smiles_review": 2,
+    "multiple_isomer_scope_review": 1,
+    "cas_format_invalid_original_preserved": 1
+  },
+  "source_hashes_verified": true,
+  "count_definition": "전체 InChIKey의 고유 개수; unresolved 후보 포함, 검증된 화학적 동일성 개수 아님"
+}

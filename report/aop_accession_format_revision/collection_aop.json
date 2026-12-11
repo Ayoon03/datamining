@@ -1,0 +1,36 @@
+{
+  "stage": "aop",
+  "finished": "2026-12-04T17:44:00+09:00",
+  "rows": {
+    "aops.csv": 604,
+    "aop_events.csv": 3710,
+    "aop_kers.csv": 3300,
+    "aop_stressors.csv": 1110,
+    "aop_event_proteins.csv": 785
+  },
+  "item_statuses": {
+    "done": 604
+  },
+  "details": {
+    "snapshot_version": "2026-12-04 04:01:01 +0000",
+    "snapshot_counts": {
+      "aop": 604,
+      "key-event": 1611,
+      "key-event-relationship": 2393,
+      "stressor": 759,
+      "chemical": 441,
+      "biological-object": 502,
+      "biological-process": 565,
+      "biological-action": 11,
+      "taxonomy": 357
+    },
+    "source_limitation": "Official XML excludes KE/KER not associated with an AOP; all entities present in the snapshot are retained.",
+    "author_status_limitation": "Current schema removed author_status; absent is recorded explicitly and do_not_cite stays unknown.",
+    "protein_mapping": {
+      "explicit_PR_objects": 176,
+      "candidate_uniprot_accessions": 486,
+      "uniprot_records_returned": 486
+    },
+    "author_status_unavailable": 604
+  }
+}
