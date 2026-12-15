@@ -66,9 +66,9 @@ def main():
         ik = r.get("inchikey", "")
         if ik in by_key and hit(r.get("disease_name", "")):
             ctd.append({
-                "??": by_key[ik], "??ID": r.get("disease_id", ""),
-                "???": r.get("disease_name", ""),
-                "direct/inferred": r.get("evidence_type", ""), "pmid": r.get("pmid", ""),
+                "substance": by_key[ik], "disease_id": r.get("disease_id", ""),
+                "disease_name": r.get("disease_name", ""),
+                "evidence_type": r.get("evidence_type", ""), "pmid": r.get("pmid", ""),
                 "source_url": r.get("source_url", ""), "retrieved": r.get("retrieved", ""),
                 "clinicaltrials_condition": "; ".join(sorted(conditions[ik])),
             })
@@ -78,26 +78,26 @@ def main():
     # Map the display name back to its key; membership names are unique in this set.
     for ik, conds in conditions.items():
         if conds and ik not in disease_keys:
-            ctd.append({"??": by_key[ik], "??ID": "", "???": "", "direct/inferred": "",
+            ctd.append({"substance": by_key[ik], "disease_id": "", "disease_name": "", "evidence_type": "",
                         "pmid": "", "source_url": "", "retrieved": "",
                         "clinicaltrials_condition": "; ".join(sorted(conds))})
-    psych_fields = ["??", "??ID", "???", "direct/inferred", "pmid", "source_url", "retrieved", "clinicaltrials_condition"]
+    psych_fields = ["substance", "disease_id", "disease_name", "evidence_type", "pmid", "source_url", "retrieved", "clinicaltrials_condition"]
     # Stable deduplication on all exported fields.
     unique_ctd = list({tuple(row[k] for k in psych_fields): row for row in ctd}.values())
-    unique_ctd.sort(key=lambda r: (r["??"].casefold(), r["???"].casefold(), r["??ID"], r["pmid"]))
+    unique_ctd.sort(key=lambda r: (r["substance"].casefold(), r["disease_name"].casefold(), r["disease_id"], r["pmid"]))
     write_csv(OUT / "bonus_psychiatric.csv", psych_fields, unique_ctd)
 
     psych_counts = []
     for ik, name in by_key.items():
-        disease_rows = [r for r in unique_ctd if r["??"] == name and r["???"]]
+        disease_rows = [r for r in unique_ctd if r["substance"] == name and r["disease_name"]]
         conds = conditions.get(ik, set())
-        psych_counts.append({"??": name, "CTD_??????": len(disease_rows),
-                             "CTD_?????": len({r["??ID"] or r["???"] for r in disease_rows}),
-                             "ClinicalTrials_???": len(conds),
-                             "????": "?" if disease_rows or conds else "???"})
+        psych_counts.append({"substance": name, "ctd_disease_rows": len(disease_rows),
+                             "ctd_unique_diseases": len({r["disease_id"] or r["disease_name"] for r in disease_rows}),
+                             "clinicaltrials_conditions": len(conds),
+                             "psychiatric_link": "yes" if disease_rows or conds else "no"})
     write_csv(OUT / "bonus_psychiatric_counts.csv",
-              ["??", "CTD_??????", "CTD_?????", "ClinicalTrials_???", "????"],
-              sorted(psych_counts, key=lambda r: r["??"].casefold()))
+              ["substance", "ctd_disease_rows", "ctd_unique_diseases", "clinicaltrials_conditions", "psychiatric_link"],
+              sorted(psych_counts, key=lambda r: r["substance"].casefold()))
 
     # ClinPGx annotation rows, plus explicit query evidence for substances without an annotation.
     pgx = list(read_csv(DATA / "clinpgx.csv"))
@@ -111,22 +111,23 @@ def main():
             annotations[ik].append(r)
         elif r.get("record_type") == "no_annotation":
             no_ann[ik].append(r)
-    variability_fields = ["??", "???", "??", "???? ??", "????", "source_url", "retrieved"]
+    variability_fields = ["substance", "gene", "variant", "drug_response_annotation", "evidence_level", "source_url", "retrieved"]
     variability = []
     for ik, name in by_key.items():
         anns = annotations.get(ik, [])
         if anns:
             for r in anns:
-                variability.append({"??": name, "???": r.get("gene", ""), "??": r.get("variant", "") or r.get("genotype_allele", ""),
-                                    "???? ??": r.get("drug_response_annotation", ""),
-                                    "????": r.get("evidence_level", ""), "source_url": r.get("source_url", ""), "retrieved": r.get("retrieved", "")})
+                variability.append({"substance": name, "gene": r.get("gene", ""), "variant": r.get("variant", "") or r.get("genotype_allele", ""),
+                                    "drug_response_annotation": r.get("drug_response_annotation", ""),
+                                    "evidence_level": r.get("evidence_level", ""), "source_url": r.get("source_url", ""), "retrieved": r.get("retrieved", "")})
         else:
+            # Queried with no annotation -> "no_annotation (retrieved: <time>)"; no query record -> "not_queried".
             records = no_ann.get(ik, [])
             retrieved = max((r.get("retrieved", "") for r in records), default="")
             source_url = next((r.get("source_url", "") for r in reversed(records) if r.get("source_url")), "")
-            variability.append({"??": name, "???": "", "??": "", "???? ??": f"?? (???: {retrieved or '???'})",
-                                "????": "", "source_url": source_url, "retrieved": retrieved})
-    variability.sort(key=lambda r: (r["??"].casefold(), r["???"].casefold(), r["??"].casefold(), r["???? ??"]))
+            variability.append({"substance": name, "gene": "", "variant": "", "drug_response_annotation": f"no_annotation (retrieved: {retrieved or 'not_queried'})",
+                                "evidence_level": "", "source_url": source_url, "retrieved": retrieved})
+    variability.sort(key=lambda r: (r["substance"].casefold(), r["gene"].casefold(), r["variant"].casefold(), r["drug_response_annotation"]))
     write_csv(OUT / "bonus_variability.csv", variability_fields, variability)
 
     genes = defaultdict(lambda: {"substances": set(), "annotations": 0})
@@ -138,33 +139,44 @@ def main():
                 genes[gene]["annotations"] += 1
     gene_rows = []
     for gene, d in sorted(genes.items(), key=lambda x: (-len(x[1]["substances"]), x[0].casefold())):
-        role = "????" if gene.upper().startswith(("CYP", "UGT", "NAT", "DPYD", "TPMT", "CES", "FMO", "SULT", "GST", "COMT", "MAO")) else "??/?? ???"
-        gene_rows.append({"???": gene, "??": role, "???": len(d["substances"]),
-                          "??": "; ".join(sorted(d["substances"], key=str.casefold)), "????": d["annotations"]})
-    write_csv(OUT / "bonus_variability_genes.csv", ["???", "??", "???", "??", "????"], gene_rows)
+        role = "metabolizing_enzyme" if gene.upper().startswith(("CYP", "UGT", "NAT", "DPYD", "TPMT", "CES", "FMO", "SULT", "GST", "COMT", "MAO")) else "receptor_or_other"
+        gene_rows.append({"gene": gene, "role": role, "n_substances": len(d["substances"]),
+                          "substances": "; ".join(sorted(d["substances"], key=str.casefold)), "n_annotations": d["annotations"]})
+    write_csv(OUT / "bonus_variability_genes.csv", ["gene", "role", "n_substances", "substances", "n_annotations"], gene_rows)
 
-    psych_materials = {r["??"] for r in psych_counts if r["????"] == "?"}
+    psych_materials = {r["substance"] for r in psych_counts if r["psychiatric_link"] == "yes"}
     pgx_materials = {by_key[ik] for ik in annotations}
-    ctd_materials = {r["??"] for r in unique_ctd if r["???"]}
+    ctd_materials = {r["substance"] for r in unique_ctd if r["disease_name"]}
     trial_materials = {by_key[ik] for ik, values in conditions.items() if values}
-    direct_count = sum(1 for r in unique_ctd if r["???"] and r["direct/inferred"].lower() == "direct")
-    inferred_count = sum(1 for r in unique_ctd if r["???"] and r["direct/inferred"].lower() == "inferred")
-    summary = ["# ??? ?? ??", "", f"- ?? ??: MIE 667 ?? ?? {len(by_key)}?.", "",
-               "## ????? ???", "",
-               f"- ??? ?? CTD ?? ???: {sum(bool(r['???']) for r in unique_ctd)}?; ?? ??: {len({r['??ID'] or r['???'] for r in unique_ctd if r['???']})}?.",
-               f"- CTD direct {direct_count}?, inferred {inferred_count}?.",
-               f"- CTD ??? ?? ??: {len(ctd_materials)}/{len(by_key)}?; ??: {len(by_key)-len(ctd_materials)}?.",
-               f"- ClinicalTrials ?? ??? ??? ?? ??: {len(trial_materials)}/{len(by_key)}?; ??: {len(by_key)-len(trial_materials)}?; ?? ?? {sum(len(v) for v in conditions.values())}?.",
-               f"- CTD ?? ClinicalTrials ? ???? ??? ?? ??: {len(psych_materials)}/{len(by_key)}?; ?? ?? ??: {len(by_key)-len(psych_materials)}?.",
-               "- ??? ??? `bonus_psychiatric_counts.csv`? ??.", "",
-               "## ??? ???? ?? (ClinPGx)", "",
-               f"- annotation ?: {sum(len(v) for v in annotations.values())}; ??? ?? ??: {len(pgx_materials)}/{len(by_key)}?; ??: {len(by_key)-len(pgx_materials)}?.",
-               f"- ??? ?: {len(genes)}; ???? ?? ?? ??? ?? ? ?? `bonus_variability_genes.csv`? ??.",
-               "- ??? ?? ??? `bonus_variability.csv`? ??? (???: ?)? ? no_annotation ?? ??????? ??.", "",
-               "## ???", "", "- `bonus_psychiatric.csv`", "- `bonus_psychiatric_counts.csv`", "- `bonus_variability.csv`", "- `bonus_variability_genes.csv`", ""]
+    direct_count = sum(1 for r in unique_ctd if r["disease_name"] and r["evidence_type"].lower() == "direct")
+    inferred_count = sum(1 for r in unique_ctd if r["disease_name"] and r["evidence_type"].lower() == "inferred")
+    queried_no_ann = sum(1 for ik in by_key if ik not in annotations and no_ann.get(ik))
+    not_queried = sum(1 for ik in by_key if ik not in annotations and not no_ann.get(ik))
+    n = len(by_key)
+    summary = ["# Bonus analyses: psychiatric association and interindividual variability", "",
+               "## Scope", "",
+               f"- Substances: the {n} substances included in the MIE 667 network (`mie667_membership.csv`, call = included).",
+               "- Every value below is a database-recorded relation (observation); no new links are inferred here.",
+               "- A substance with no matching record was queried and returned nothing; it is not the same as not queried.", "",
+               "## Psychiatric association (CTD + ClinicalTrials)", "",
+               f"- CTD chemical-disease rows with a keyword-matched disease name: {sum(bool(r['disease_name']) for r in unique_ctd)}; unique diseases: {len({r['disease_id'] or r['disease_name'] for r in unique_ctd if r['disease_name']})}.",
+               f"- CTD evidence_type: direct {direct_count} rows, inferred {inferred_count} rows (inferred = CTD inference via a gene, not a curated chemical-disease statement).",
+               f"- Substances with a CTD match: {len(ctd_materials)}/{n}; queried with no match: {n-len(ctd_materials)}.",
+               f"- Substances with a keyword-matched ClinicalTrials.gov condition: {len(trial_materials)}/{n}; queried with no match: {n-len(trial_materials)}; matched conditions in total: {sum(len(v) for v in conditions.values())}.",
+               f"- Substances matched in CTD or ClinicalTrials (union): {len(psych_materials)}/{n}; matched in neither: {n-len(psych_materials)}.",
+               "- Per-substance counts are in `bonus_psychiatric_counts.csv` (psychiatric_link = yes / no).", "",
+               "## Interindividual variability (ClinPGx)", "",
+               f"- Annotation rows: {sum(len(v) for v in annotations.values())}; substances with at least one annotation: {len(pgx_materials)}/{n}; without: {n-len(pgx_materials)} (queried with no annotation: {queried_no_ann}; not queried: {not_queried}).",
+               f"- Genes: {len(genes)}; per-gene role (metabolizing_enzyme / receptor_or_other) and substance counts are in `bonus_variability_genes.csv`.",
+               "- Substances without an annotation appear in `bonus_variability.csv` as `no_annotation (retrieved: <time>)` and keep the source_url and retrieved of the no_annotation query record; `not_queried` would mark a substance with no query record.", "",
+               "## Output files", "",
+               "- `bonus_psychiatric.csv`: one row per CTD disease record (substance, disease_id, disease_name, evidence_type, pmid, source_url, retrieved) with the substance's matched ClinicalTrials conditions; rows with an empty disease_name carry ClinicalTrials-only evidence.",
+               "- `bonus_psychiatric_counts.csv`: per-substance counts and psychiatric_link.",
+               "- `bonus_variability.csv`: ClinPGx annotations per substance, gene and variant.",
+               "- `bonus_variability_genes.csv`: per-gene summary.", ""]
     (OUT / "bonus_summary.md").write_text("\n".join(summary), encoding="utf-8")
-    print("\n".join(summary[:15]))
-    print(f"\n??: {OUT}")
+    print("\n".join(summary[:20]))
+    print(f"\nOutput: {OUT}")
 
 
 if __name__ == "__main__":

@@ -43,14 +43,15 @@
 | CTD / AOP 10 stressors | 확인된 stressor 구조의 chem-gene / chem-disease 근거는? | 공식 CTD bulk gzip: `https://ctdbase.org/reports/CTD_chemicals.tsv.gz`, `https://ctdbase.org/reports/CTD_chem_gene_ixns.tsv.gz`, `https://ctdbase.org/reports/CTD_chemicals_diseases.tsv.gz`; CAS/CID/InChIKey exact mapping; `organism` 보존; 원시 JSON 열 제외; unresolved RDX는 조회하지 않고 상태로 기록 | chemicals 179,669행, chem-gene 3,201,495행, chem-disease 9,961,115행 스캔; chem-gene 12,043행, chem-disease 31,867행 출력 | 2026-12-16T01:44:07+09:00 | data/stressor_ctd_mapping.csv; data/stressor_ctd_chem_gene.csv; data/stressor_ctd_chem_disease.csv; data/stressor_collection_status.csv; data/stressor_query_status.csv |
 | PubChem BioAssay / AOP 10 stressors | 확인된 CID 6종의 assay summary는? | `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/{cid}/assaysummary/JSON`; outcome·값·단위와 target/species 필드 보존; 원시 JSON 열 제외; unresolved RDX는 query하지 않고 별도 이유 행으로 기록 | assay 15,616행; RDX 미조회 상태 1행 | 2026-12-16T01:45:19+09:00 | data/stressor_pubchem_assays.csv; data/stressor_no_pubchem_assays.csv; data/stressor_collection_status.csv; data/stressor_query_status.csv |
 
-### MIE 667 ??? ????? ? ????? ?? (2026-12-15)
+### MIE 667 포함 물질의 정신과적 연관 및 개인차 가산점 분석 (2026-12-15)
 
-| DB | ???? | ?? ?? | ?? |
+| DB | 처리방법 | 결과 요약 | 파일 |
 | --- | --- | --- | --- |
-| CTD Chemical-Disease | ?? MIE 667 22?? InChIKey? ?? `ctd_chem_disease.csv`? ???? ???? psychiat, depress, anxiet, schizophren, bipolar, psychos, addict, substance-related, cognit, dementia, seizure, epilep, sedation, respiratory ????? ??; `evidence_type`? direct/inferred ?? ?? | ??? ?? 371? (direct 171, inferred 200), 46? ?? ??, 16/22??? CTD ???? | `experiment/results/bonus_psychiatric.csv`; ??? ?? `bonus_psychiatric_counts.csv` |
-| ClinicalTrials.gov | ?? `clinicaltrials.csv` ? `record_type=trial`? ??; JSON condition ??? ? ??? ?? ???? ??? | 317? ?? ??, 15/22??? ???? | `experiment/results/bonus_psychiatric.csv`? `clinicaltrials_condition` |
-| ClinPGx | ?? `clinpgx.csv` ? ?? ??? `record_type=annotation` ? ??; ??? ??? `no_annotation` ?? source_url?retrieved? ?? | 136 annotation ?, 7/22??? ??; ??? 15?? ???? ?? ?? ???? ??; 17? ??? | `experiment/results/bonus_variability.csv`; ??? ?? `bonus_variability_genes.csv` |
+| CTD Chemical-Disease | 기존 MIE 667 포함 22종의 InChIKey로 기존 `ctd_chem_disease.csv`를 필터하고, 질병명에 psychiat, depress, anxiet, schizophren, bipolar, psychos, addict, substance-related, cognit, dementia, seizure, epilep, sedation, respiratory 중 하나가 들어간 행만 선택; `evidence_type`의 direct/inferred 구분 보존 | 질병 행 371행 (direct 171, inferred 200), 고유 질병 46개, 22종 중 16종에서 CTD 일치 | `experiment/results/bonus_psychiatric.csv`; 물질별 집계 `bonus_psychiatric_counts.csv` |
+| ClinicalTrials.gov | 기존 `clinicaltrials.csv` 중 `record_type=trial`만 사용; JSON condition 목록을 항목별로 풀어 같은 키워드로 필터 | 일치 condition 317개, 22종 중 15종에서 일치 | `experiment/results/bonus_psychiatric.csv`의 `clinicaltrials_condition` |
+| ClinPGx | 기존 `clinpgx.csv` 중 22종의 `record_type=annotation` 행 사용; 주석이 없는 물질은 `no_annotation` 조회 기록의 source_url·retrieved를 보존 | annotation 136행, 22종 중 7종에 주석; 나머지 15종은 조회했으나 주석 없음(미조회 0종); 유전자 17개 | `experiment/results/bonus_variability.csv`; 유전자별 요약 `bonus_variability_genes.csv` |
 
-- ?? ????: `experiment/03_bonus.py`; ??? Python?? `python -X utf8 experiment\03_bonus.py`.
-- ?? ? ??: `experiment/results/bonus_summary.md`. CTD ?? ClinicalTrials ?? ? ?? ?? ??? ?? ??? 19/22?, ?? ?? ?? ??? 3/22???. ClinPGx? ??? ?? ?? ???? ?? ??? ?? ?? ??? ???.
-- `condition`? JSON ??? ??? ? ???? ???? ????. ???? ??? ??? ???. ClinicalTrials ??? ?? ??/??? ??? ???, ??? ?? ????.
+- 실행 스크립트: `experiment/03_bonus.py`; 시스템 Python에서 `python -X utf8 experiment\03_bonus.py`. 새 수집은 하지 않고 기존 수집 파일만 필터한다.
+- 요약: `experiment/results/bonus_summary.md`. CTD 또는 ClinicalTrials 중 하나 이상에서 키워드가 일치한 물질은 19/22종, 둘 다 일치하지 않은 물질은 3/22종이다. ClinPGx 주석이 없는 15종은 `no_annotation (retrieved: …)`로 표시해 조회했으나 없음을 미조회(`not_queried`)와 구분한다.
+- `condition`은 JSON 목록으로 저장되어 있어 항목별로 풀어 비교했다. CTD inferred 행은 유전자를 거친 CTD의 추론 연결이며 direct와 구분해 보존한다. ClinicalTrials condition은 시험이 등록한 대상 질환/평가 조건일 뿐 부작용 관측이 아니다.
+- 2026-12-16: 스크립트의 한글 문자열이 cp949 변환 사고로 깨져 출력 열 이름이 `??`로 저장되고 같은 이름의 키가 겹쳐 열 값이 덮어써졌다. 열 이름을 영문(substance, gene, variant 등)으로 바꿔 복구했으며 행 수와 집계 수치는 변하지 않았다.
