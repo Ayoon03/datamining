@@ -1,20 +1,23 @@
-"""AOP 10(MIE 667)에 닿는 물질들의 네트워크를 만들고 쌍별 공통 노드를 센다.
+"""AOP 10(MIE 667)에 닿는 물질의 네트워크를 만들고 쌍별 공통 노드를 센다.
+
+v2 변경점 — 활성 판정 추가:
+    ChEMBL은 "측정했으나 반응 없음"도 레코드로 남긴다. 예: AC50 > 30 uM.
+    v1은 레코드 존재만으로 연결을 세어 코데인·옥시코돈 같은 오피오이드가
+    GABA-A에 결합하는 것처럼 나왔다. standard_relation을 읽어 걸러낸다.
+
+판정 규칙:
+    pchembl 있음                         -> active
+    주석에 not active / inactive 등      -> inactive
+    농도형 지표(IC50, Ki, Kd, EC50, AC50)
+        relation 이 > 또는 >=            -> inactive  (시험 농도까지 반응 없음)
+        값 있음                          -> active
+    백분율형 지표(INH, Activity 등) 값 있음 -> active
+    그 외                                -> unknown
 
 노드 세 종류:
-    UNIPROT:<acc>   ChEMBL이 기록한 물질의 표적          (실선, DB 기록)
-    SYMBOL:<gene>   CTD가 기록한 물질-유전자 상호작용     (실선, DB 기록)
-    KE:<id>         AOP-Wiki의 AOP 10 사건                (실선, DB 기록)
-
-물질과 KE를 잇는 변만 분석자의 제안(inferred, 점선)이다. 그 근거는
-ChEMBL 표적 UniProt이 MIE 667에 기재된 단백질과 같다는 것이다.
-
-주의: UniProt 일치는 '같은 단백질'을 뜻할 뿐 '같은 결합 부위'나 '같은 방향'을
-      뜻하지 않는다. MIE 667은 picrotoxin 부위이며, 벤조디아제핀은 같은 수용체의
-      다른 부위(BZD 부위)에 결합하는 양성 조절자다. caveats.md에 기록한다.
+    UNIPROT:<acc>  ChEMBL 표적      SYMBOL:<gene>  CTD 유전자     KE:<id>  AOP 사건
 
 실행: python -X utf8 experiment\\02_build_network.py
-출력: experiment/results/ 아래 evidence_table.csv, pair_shared_nodes.csv,
-      network_summary.md, caveats.md
 """
 import csv
 from collections import defaultdict
@@ -24,8 +27,12 @@ from pathlib import Path
 csv.field_size_limit(10_000_000)
 ROOT = Path(__file__).resolve().parent.parent
 DATA, OUT = ROOT / "data", ROOT / "experiment" / "results"
-TARGET_AOP, TARGET_MIE = "10", "667"
-PCHEMBL_MIN = 5.0
+OUT.mkdir(parents=True, exist_ok=True)
+AOP, MIE_KE = "10", "667"
+
+CONC = {"IC50", "KI", "KD", "EC50", "AC50", "GI50", "XC50", "ED50", "CC50", "POTENCY", "KB"}
+PCT = ("INH", "ACTIVITY", "EFFICACY", "CONTROL", "RESIDUAL")
+DEAD = ("not active", "inactive", "inconclusive", "not determined", "no activity")
 
 
 def rows(p):
@@ -37,168 +44,191 @@ def g(r, k):
     return (r.get(k) or "").strip()
 
 
-# ---- 0. 대상 물질: AOP 10 MIE 667에 닿는 것 --------------------------------
-focus, strong = set(), set()
-for r in rows(OUT / "chem_ke_links.csv"):
-    if r["aop_id"] == TARGET_AOP and r["ke_id"] == TARGET_MIE:
-        focus.add(r["inchikey"])
-        if r["best_pchembl"] and float(r["best_pchembl"]) >= PCHEMBL_MIN:
-            strong.add(r["inchikey"])
+def activity_call(r):
+    if g(r, "pchembl"):
+        return "active"
+    cmt = (g(r, "activity_comment") + " " + g(r, "data_validity_comment")).lower()
+    if any(k in cmt for k in DEAD):
+        return "inactive"
+    m = (g(r, "standard_measure") or g(r, "measure")).upper()
+    rel = g(r, "standard_relation") or g(r, "relation")
+    val = g(r, "standard_value") or g(r, "value")
+    base = m.split()[0] if m else ""
+    if base in CONC:
+        if rel in (">", ">="):
+            return "inactive"
+        return "active" if val else "unknown"
+    if any(k in m for k in PCT):
+        return "active" if val else "unknown"
+    return "unknown"
+
+
+# ---- MIE 667 단백질 ---------------------------------------------------------
+mie_prots, chain = set(), []
+for r in rows(DATA / "aop_events.csv"):
+    if r["aop_id"] != AOP:
+        continue
+    chain.append(r)
+    if r["ke_id"] == MIE_KE:
+        mie_prots = {p.strip() for p in g(r, "uniprot").split(";") if p.strip()}
+print(f"MIE 667 단백질 {len(mie_prots)}개")
+
 name_of = {g(r, "inchikey"): g(r, "substance_name") for r in rows(DATA / "chemicals_master.csv")}
-print(f"대상 물질 {len(focus)}종 (강한 결합 {len(strong)}종)")
 
-ev = []            # 근거표 행
-nodes = defaultdict(set)          # inchikey -> {node_id}
-nodes_human = defaultdict(set)
-
-# ---- 1. ChEMBL 표적 ---------------------------------------------------------
-seen = set()
+# ---- ChEMBL 1차 통과: MIE 소속 판정 + 노드 수집 ------------------------------
+mie_calls = defaultdict(lambda: {"active": 0, "inactive": 0, "unknown": 0, "prots": set(), "best": None})
+nodes_all, nodes_act = defaultdict(set), defaultdict(set)
+chembl_rows = []
 for r in rows(DATA / "chembl_activities.csv"):
     ik, up = g(r, "inchikey"), g(r, "target_uniprot")
-    if ik not in focus or not up:
+    if not ik or not up:
         continue
-    node, sp = "UNIPROT:" + up, g(r, "species")
-    nodes[ik].add(node)
-    if sp.lower().startswith("homo"):
-        nodes_human[ik].add(node)
-    key = (ik, up, g(r, "measure"), sp)
+    call = activity_call(r)
+    nodes_all[ik].add("UNIPROT:" + up)
+    if call == "active":
+        nodes_act[ik].add("UNIPROT:" + up)
+    if up in mie_prots:
+        d = mie_calls[ik]
+        d[call] += 1
+        if call == "active":
+            d["prots"].add(up)
+            p = g(r, "pchembl")
+            if p and (d["best"] is None or float(p) > d["best"]):
+                d["best"] = float(p)
+        chembl_rows.append((r, call))
+
+focus = {ik for ik, d in mie_calls.items() if d["active"] > 0}
+dropped = {ik for ik, d in mie_calls.items() if d["active"] == 0}
+print(f"MIE 667 기록 있는 물질 {len(mie_calls)} -> 활성 {len(focus)}, 제외 {len(dropped)}")
+
+# ---- 제외 목록 (반례 근거) --------------------------------------------------
+with open(OUT / "mie667_membership.csv", "w", encoding="utf-8-sig", newline="") as f:
+    w = csv.writer(f)
+    w.writerow(["inchikey", "substance_name", "call", "n_active", "n_inactive", "n_unknown",
+                "active_proteins", "best_pchembl"])
+    for ik, d in sorted(mie_calls.items(), key=lambda kv: (-kv[1]["active"], name_of.get(kv[0], ""))):
+        w.writerow([ik, name_of.get(ik, ""), "included" if ik in focus else "excluded_no_active",
+                    d["active"], d["inactive"], d["unknown"], ";".join(sorted(d["prots"])),
+                    "" if d["best"] is None else f"{d['best']:.2f}"])
+
+# ---- 근거표 -----------------------------------------------------------------
+ev, seen = [], set()
+for r, call in chembl_rows:
+    ik = g(r, "inchikey")
+    if ik not in focus:
+        continue
+    key = (ik, g(r, "target_uniprot"), g(r, "measure"), g(r, "species"), call)
     if key in seen:
         continue
     seen.add(key)
-    ev.append(dict(
-        source_db="ChEMBL", source_type="chemical", source_id=ik,
-        source_name=name_of.get(ik, ""), relation="binds_or_modulates",
-        direction="directed", target_type="protein", target_id=node,
-        target_name=g(r, "target_name"), edge_kind="observed", species=sp,
-        measure=g(r, "measure"), value=g(r, "value"), unit=g(r, "unit"),
-        evidence=g(r, "pchembl"), reference=g(r, "pmid"),
-        source_url=g(r, "source_url"), retrieved=g(r, "retrieved")))
+    ev.append(dict(source_db="ChEMBL", source_id=ik, source_name=name_of.get(ik, ""),
+                   relation="binds", direction="directed", target_type="protein",
+                   target_id="UNIPROT:" + g(r, "target_uniprot"), target_name=g(r, "target_name"),
+                   edge_kind="observed", activity_call=call, species=g(r, "species"),
+                   measure=g(r, "measure"), rel_sign=g(r, "standard_relation"),
+                   value=g(r, "value"), unit=g(r, "unit"), evidence=g(r, "pchembl"),
+                   reference=g(r, "pmid"), source_url=g(r, "source_url"), retrieved=g(r, "retrieved")))
 
-# ---- 2. CTD 유전자 ----------------------------------------------------------
 seen = set()
 for r in rows(DATA / "ctd_chem_gene.csv"):
     ik, gene = g(r, "inchikey"), g(r, "gene_name")
-    if ik not in focus or not gene:
+    if not gene or ik not in nodes_all:
         continue
-    node, sp = "SYMBOL:" + gene, g(r, "organism")
-    nodes[ik].add(node)
-    if sp.lower().startswith("homo"):
-        nodes_human[ik].add(node)
-    key = (ik, gene, g(r, "interaction_type"), sp)
+    nodes_all[ik].add("SYMBOL:" + gene)
+    nodes_act[ik].add("SYMBOL:" + gene)        # CTD는 보고된 상호작용만 수록
+    if ik not in focus:
+        continue
+    key = (ik, gene, g(r, "interaction_type"), g(r, "organism"))
     if key in seen:
         continue
     seen.add(key)
-    ev.append(dict(
-        source_db="CTD", source_type="chemical", source_id=ik,
-        source_name=name_of.get(ik, ""), relation=g(r, "interaction_type"),
-        direction="directed", target_type="gene", target_id=node, target_name=gene,
-        edge_kind="observed", species=sp, measure="", value="", unit="",
-        evidence=g(r, "interaction"), reference=g(r, "pmid"),
-        source_url=g(r, "source_url"), retrieved=g(r, "retrieved")))
+    ev.append(dict(source_db="CTD", source_id=ik, source_name=name_of.get(ik, ""),
+                   relation=g(r, "interaction_type"), direction="directed", target_type="gene",
+                   target_id="SYMBOL:" + gene, target_name=gene, edge_kind="observed",
+                   activity_call="reported", species=g(r, "organism"), measure="", rel_sign="",
+                   value="", unit="", evidence=g(r, "interaction"), reference=g(r, "pmid"),
+                   source_url=g(r, "source_url"), retrieved=g(r, "retrieved")))
 
-# ---- 3. AOP 10 사슬 + 물질->MIE 제안 변 -------------------------------------
-chain = [r for r in rows(DATA / "aop_events.csv") if r["aop_id"] == TARGET_AOP]
 for r in chain:
-    ev.append(dict(
-        source_db="AOP-Wiki", source_type="aop", source_id="AOP:" + TARGET_AOP,
-        source_name="AOP 10", relation="contains", direction="directed",
-        target_type=g(r, "role"), target_id="KE:" + g(r, "ke_id"),
-        target_name=g(r, "title"), edge_kind="observed", species="",
-        measure="", value="", unit="", evidence=g(r, "oecd_status"),
-        reference="", source_url=g(r, "source_url"), retrieved=g(r, "retrieved")))
+    ev.append(dict(source_db="AOP-Wiki", source_id="AOP:" + AOP, source_name="AOP 10",
+                   relation="contains", direction="directed", target_type=g(r, "role"),
+                   target_id="KE:" + g(r, "ke_id"), target_name=g(r, "title"),
+                   edge_kind="observed", activity_call="", species="", measure="", rel_sign="",
+                   value="", unit="", evidence=g(r, "oecd_status"), reference="",
+                   source_url=g(r, "source_url"), retrieved=g(r, "retrieved")))
 for r in rows(DATA / "aop_kers.csv"):
-    if r.get("aop_id") != TARGET_AOP:
+    if r.get("aop_id") != AOP:
         continue
-    ev.append(dict(
-        source_db="AOP-Wiki", source_type="KE", source_id="KE:" + g(r, "upstream_event_id"),
-        source_name=g(r, "upstream_title"), relation="leads_to", direction="directed",
-        target_type="KE", target_id="KE:" + g(r, "downstream_event_id"),
-        target_name=g(r, "downstream_title"), edge_kind="observed", species="",
-        measure="", value="", unit="", evidence=g(r, "evidence"), reference="",
-        source_url=g(r, "source_url"), retrieved=g(r, "retrieved")))
+    ev.append(dict(source_db="AOP-Wiki", source_id="KE:" + g(r, "upstream_event_id"),
+                   source_name=g(r, "upstream_title"), relation="leads_to", direction="directed",
+                   target_type="KE", target_id="KE:" + g(r, "downstream_event_id"),
+                   target_name=g(r, "downstream_title"), edge_kind="observed", activity_call="",
+                   species="", measure="", rel_sign="", value="", unit="",
+                   evidence=g(r, "evidence"), reference="", source_url=g(r, "source_url"),
+                   retrieved=g(r, "retrieved")))
 for ik in sorted(focus):
-    nodes[ik].add("KE:" + TARGET_MIE)
-    ev.append(dict(
-        source_db="ChEMBL+AOP-Wiki", source_type="chemical", source_id=ik,
-        source_name=name_of.get(ik, ""), relation="may_affect", direction="undirected",
-        target_type="MIE", target_id="KE:" + TARGET_MIE,
-        target_name="Binding at picrotoxin site, iGABAR chloride channel",
-        edge_kind="inferred",            # 점선: 두 DB를 이어 만든 제안
-        species="", measure="", value="", unit="",
-        evidence="ChEMBL 표적 UniProt이 MIE 667 기재 단백질과 일치 (결합 부위 미확인)",
-        reference="", source_url="", retrieved=""))
+    nodes_all[ik].add("KE:" + MIE_KE)
+    nodes_act[ik].add("KE:" + MIE_KE)
+    d = mie_calls[ik]
+    prots = ";".join(sorted(d["prots"]))
+    best = "" if d["best"] is None else ", 최고 pChEMBL {:.2f}".format(d["best"])
+    ev.append(dict(source_db="ChEMBL+AOP-Wiki", source_id=ik, source_name=name_of.get(ik, ""),
+                   relation="may_affect", direction="undirected", target_type="MIE",
+                   target_id="KE:" + MIE_KE,
+                   target_name="Binding at picrotoxin site, iGABAR chloride channel",
+                   edge_kind="inferred", activity_call="active", species="", measure="",
+                   rel_sign="", value="", unit="",
+                   evidence="활성 기록 {}건, 단백질 {}{}".format(d["active"], prots, best),
+                   reference="", source_url="", retrieved=""))
 
 with open(OUT / "evidence_table.csv", "w", encoding="utf-8-sig", newline="") as f:
     w = csv.DictWriter(f, fieldnames=list(ev[0].keys()))
     w.writeheader()
     w.writerows(ev)
 
-# ---- 4. 쌍별 공통 노드 ------------------------------------------------------
+# ---- 쌍별 공통 노드 ---------------------------------------------------------
 pairs = []
 for a, b in combinations(sorted(focus), 2):
-    sh = nodes[a] & nodes[b]
-    if not sh:
+    sa, sb = nodes_act[a] & nodes_act[b], nodes_all[a] & nodes_all[b]
+    if not sa:
         continue
-    up = {n for n in sh if n.startswith("UNIPROT:")}
-    sy = {n for n in sh if n.startswith("SYMBOL:")}
-    ke = {n for n in sh if n.startswith("KE:")}
-    dbs = sum(1 for s in (up, sy, ke) if s)
-    pairs.append(dict(
-        chem_a=name_of.get(a, a), chem_b=name_of.get(b, b), inchikey_a=a, inchikey_b=b,
-        shared_total=len(sh), shared_uniprot=len(up), shared_symbol=len(sy),
-        shared_ke=len(ke), shared_human_only=len(nodes_human[a] & nodes_human[b]),
-        n_db_types=dbs,
-        both_strong="yes" if a in strong and b in strong else "no",
-        jaccard=round(len(sh) / len(nodes[a] | nodes[b]), 4),
-        shared_examples="; ".join(sorted(sh)[:8])))
-
-pairs.sort(key=lambda d: (-d["n_db_types"], -d["shared_total"], d["chem_a"], d["chem_b"]))
+    up = {n for n in sa if n.startswith("UNIPROT:")}
+    sy = {n for n in sa if n.startswith("SYMBOL:")}
+    ke = {n for n in sa if n.startswith("KE:")}
+    pairs.append(dict(chem_a=name_of.get(a, a), chem_b=name_of.get(b, b),
+                      inchikey_a=a, inchikey_b=b, shared_active=len(sa),
+                      shared_uniprot=len(up), shared_symbol=len(sy), shared_ke=len(ke),
+                      shared_any_record=len(sb), n_db_types=sum(1 for s in (up, sy, ke) if s),
+                      jaccard=round(len(sa) / len(nodes_act[a] | nodes_act[b]), 4),
+                      shared_examples="; ".join(sorted(sa)[:8])))
+pairs.sort(key=lambda d: (-d["n_db_types"], -d["shared_active"], d["chem_a"], d["chem_b"]))
 with open(OUT / "pair_shared_nodes.csv", "w", encoding="utf-8-sig", newline="") as f:
     w = csv.DictWriter(f, fieldnames=list(pairs[0].keys()))
     w.writeheader()
     w.writerows(pairs)
 
-# ---- 5. 요약 ----------------------------------------------------------------
-tot = sorted({p["shared_total"] for p in pairs})
-tie = len([p for p in pairs if p["shared_total"] == pairs[0]["shared_total"]])
-L = ["# AOP 10 네트워크 — 쌍별 공통 노드", "",
-     f"- 대상 물질 {len(focus)}종 (pChEMBL>=5 강한 결합 {len(strong)}종)",
+# ---- 요약 -------------------------------------------------------------------
+vals = sorted({p["shared_active"] for p in pairs})
+tie = sum(1 for p in pairs if p["shared_active"] == pairs[0]["shared_active"])
+L = ["# AOP 10 네트워크 (v2 — 활성 판정 적용)", "",
+     f"- MIE 667 단백질 {len(mie_prots)}개",
+     f"- MIE 667에 기록이 있는 물질 {len(mie_calls)}종",
+     f"  - 활성 기록 있음 → 분석 대상 **{len(focus)}종**",
+     f"  - 비활성 기록뿐 → 제외 **{len(dropped)}종** (mie667_membership.csv)",
      f"- 근거표 {len(ev):,}행",
-     f"- 공통 노드가 1개 이상인 쌍: {len(pairs):,} / {len(focus)*(len(focus)-1)//2}",
-     f"- 공통 노드 수의 서로 다른 값: {len(tot)}가지 (최소 {tot[0]}, 최대 {tot[-1]})",
-     f"- 1위와 동점인 쌍: {tie}", "",
+     f"- 공통 노드 1개 이상인 쌍 {len(pairs):,} / {len(focus)*(len(focus)-1)//2}",
+     f"- 공통 노드 값 {len(vals)}가지 (최소 {vals[0]}, 최대 {vals[-1]}), 1위 동점 {tie}쌍", "",
      "## 상위 15쌍", "",
-     "| 물질 A | 물질 B | 공통 | UniProt | CTD | KE | 사람만 | DB종류 | Jaccard |",
-     "|---|---|---:|---:|---:|---:|---:|---:|---:|"]
+     "| A | B | 활성공통 | UniProt | CTD | KE | 전체기록 | Jaccard |",
+     "|---|---|---:|---:|---:|---:|---:|---:|"]
 for p in pairs[:15]:
-    L.append(f"| {p['chem_a'][:22]} | {p['chem_b'][:22]} | {p['shared_total']} "
-             f"| {p['shared_uniprot']} | {p['shared_symbol']} | {p['shared_ke']} "
-             f"| {p['shared_human_only']} | {p['n_db_types']} | {p['jaccard']} |")
-L += ["", "DB 종류가 2 이상인 쌍은 서로 다른 데이터베이스가 함께 지지하는 연결이다.",
-      "UNIPROT 노드와 SYMBOL 노드는 이 버전에서 통합하지 않았다 "
-      "(UniProt-Entrez 매핑 필요). 같은 단백질이 두 노드로 셀 수 있다."]
+    L.append(f"| {p['chem_a'][:20]} | {p['chem_b'][:20]} | {p['shared_active']} | "
+             f"{p['shared_uniprot']} | {p['shared_symbol']} | {p['shared_ke']} | "
+             f"{p['shared_any_record']} | {p['jaccard']} |")
+L += ["", "## 제외된 물질 (반례)", "",
+      "| 물질 | 비활성 기록 |", "|---|---:|"]
+for ik in sorted(dropped, key=lambda k: name_of.get(k, k)):
+    L.append(f"| {name_of.get(ik, ik)[:34]} | {mie_calls[ik]['inactive']} |")
 (OUT / "network_summary.md").write_text("\n".join(L), encoding="utf-8")
-
-(OUT / "caveats.md").write_text("\n".join([
-    "# 한계와 반례", "",
-    "## 1. UniProt 일치 != 결합 부위 일치",
-    "AOP 10의 MIE 667은 GABA-A 수용체의 **picrotoxin 부위** 결합이다. "
-    "ChEMBL이 기록한 GABA-A 표적 결합은 부위를 구분하지 않으므로, "
-    "벤조디아제핀(α/γ 경계의 BZD 부위, 양성 조절자)도 같은 UniProt으로 일치한다.",
-    "방향이 반대다. picrotoxin 부위 차단은 Cl- 전도를 낮춰 발작을 유도하고, "
-    "벤조디아제핀은 Cl- 전도를 높여 발작을 억제한다.",
-    "따라서 물질-MIE 변은 edge_kind=inferred로만 쓰고, 부위와 방향은 "
-    "문헌으로 따로 확인해야 한다.", "",
-    "## 2. 종 혼재",
-    "ChEMBL 활성에 사람과 설치류가 섞여 있다. pair_shared_nodes.csv의 "
-    "shared_human_only 열로 사람 자료만 쓴 경우를 따로 볼 수 있다.", "",
-    "## 3. 노드 통합 미실시",
-    "ChEMBL의 UNIPROT 노드와 CTD의 SYMBOL 노드를 합치지 않았다. "
-    "같은 단백질이 두 번 셀 수 있다. UniProt-Entrez 매핑으로 개선 가능.", "",
-    "## 4. AOP-Wiki 상태",
-    "현재 덤프에 author_status 필드가 없어 do_not_cite=unknown이다. "
-    "보고서에 쓰는 AOP는 해당 페이지에서 직접 확인한다.",
-]), encoding="utf-8")
-
-print("\n".join(L[:9]))
+print("\n".join(L[:10]))
 print(f"\n저장: {OUT}")

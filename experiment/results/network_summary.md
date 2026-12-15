@@ -1,30 +1,58 @@
-# AOP 10 네트워크 — 쌍별 공통 노드
+# AOP 10 네트워크 (v2 — 활성 판정 적용)
 
-- 대상 물질 46종 (pChEMBL>=5 강한 결합 21종)
-- 근거표 11,105행
-- 공통 노드가 1개 이상인 쌍: 1,035 / 1035
-- 공통 노드 수의 서로 다른 값: 58가지 (최소 27, 최대 345)
-- 1위와 동점인 쌍: 1
+- MIE 667 단백질 12개
+- MIE 667에 기록이 있는 물질 46종
+  - 활성 기록 있음 → 분석 대상 **22종**
+  - 비활성 기록뿐 → 제외 **24종** (mie667_membership.csv)
+- 근거표 553행
+- 공통 노드 1개 이상인 쌍 231 / 231
+- 공통 노드 값 17가지 (최소 1, 최대 29), 1위 동점 2쌍
 
 ## 상위 15쌍
 
-| 물질 A | 물질 B | 공통 | UniProt | CTD | KE | 사람만 | DB종류 | Jaccard |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| AMFETAMINE | COCAINE | 345 | 60 | 284 | 1 | 70 | 3 | 0.0961 |
-| DIAZEPAM | ALPRAZOLAM | 150 | 145 | 4 | 1 | 124 | 3 | 0.4792 |
-| DIAZEPAM | CLONAZEPAM | 148 | 143 | 4 | 1 | 118 | 3 | 0.5051 |
-| DIAZEPAM | LORAZEPAM | 141 | 135 | 5 | 1 | 114 | 3 | 0.4716 |
-| DIAZEPAM | NITRAZEPAM | 136 | 130 | 5 | 1 | 115 | 3 | 0.4533 |
-| NITRAZEPAM | ALPRAZOLAM | 126 | 123 | 2 | 1 | 106 | 3 | 0.6462 |
-| DIAZEPAM | AMOBARBITAL | 124 | 122 | 1 | 1 | 103 | 3 | 0.4218 |
-| PHENCYCLIDINE | COCAINE | 116 | 56 | 59 | 1 | 61 | 3 | 0.0711 |
-| DIAZEPAM | AMFETAMINE | 107 | 72 | 34 | 1 | 71 | 3 | 0.0422 |
-| DIAZEPAM | FLUNITRAZEPAM | 104 | 90 | 13 | 1 | 90 | 3 | 0.3502 |
-| DIAZEPAM | COCAINE | 97 | 60 | 36 | 1 | 60 | 3 | 0.0547 |
-| OXYCODONE | AMFETAMINE | 96 | 57 | 38 | 1 | 55 | 3 | 0.0382 |
-| PHENCYCLIDINE | AMFETAMINE | 95 | 56 | 38 | 1 | 55 | 3 | 0.0392 |
-| OXYCODONE | COCAINE | 90 | 58 | 31 | 1 | 58 | 3 | 0.0515 |
-| DIAZEPAM | MIDAZOLAM | 86 | 71 | 14 | 1 | 65 | 3 | 0.2493 |
+| A | B | 활성공통 | UniProt | CTD | KE | 전체기록 | Jaccard |
+|---|---|---:|---:|---:|---:|---:|---:|
+| DIAZEPAM | FLUNITRAZEPAM | 29 | 15 | 13 | 1 | 104 | 0.1871 |
+| DIAZEPAM | MIDAZOLAM | 23 | 8 | 14 | 1 | 86 | 0.1211 |
+| DIAZEPAM | TRIAZOLAM | 20 | 12 | 7 | 1 | 79 | 0.1299 |
+| DIAZEPAM | ALPRAZOLAM | 18 | 13 | 4 | 1 | 150 | 0.1104 |
+| FLUNITRAZEPAM | ALPRAZOLAM | 13 | 9 | 3 | 1 | 84 | 0.2031 |
+| TRIAZOLAM | ALPRAZOLAM | 13 | 8 | 4 | 1 | 77 | 0.2407 |
+| DIAZEPAM | CLONAZEPAM | 12 | 7 | 4 | 1 | 148 | 0.0811 |
+| MIDAZOLAM | TRIAZOLAM | 11 | 7 | 3 | 1 | 74 | 0.125 |
+| NITRAZEPAM | FLUNITRAZEPAM | 11 | 3 | 7 | 1 | 72 | 0.2444 |
+| TRIAZOLAM | FLUNITRAZEPAM | 11 | 9 | 1 | 1 | 69 | 0.1864 |
+| DIAZEPAM | MEDAZEPAM | 10 | 3 | 6 | 1 | 65 | 0.0654 |
+| DIAZEPAM | NITRAZEPAM | 10 | 4 | 5 | 1 | 136 | 0.0667 |
+| DIAZEPAM | NORDAZEPAM | 10 | 8 | 1 | 1 | 84 | 0.068 |
+| DIAZEPAM | ESTAZOLAM | 9 | 2 | 6 | 1 | 65 | 0.0621 |
+| DIAZEPAM | ETIZOLAM | 9 | 4 | 4 | 1 | 65 | 0.0621 |
 
-DB 종류가 2 이상인 쌍은 서로 다른 데이터베이스가 함께 지지하는 연결이다.
-UNIPROT 노드와 SYMBOL 노드는 이 버전에서 통합하지 않았다 (UniProt-Entrez 매핑 필요). 같은 단백질이 두 노드로 셀 수 있다.
+## 제외된 물질 (반례)
+
+| 물질 | 비활성 기록 |
+|---|---:|
+| AMFETAMINE | 2 |
+| AMINEPTINE | 2 |
+| AMOBARBITAL | 2 |
+| BENZFETAMINE | 2 |
+| BUTALBITAL | 2 |
+| CARISOPRODOL | 2 |
+| COCAINE | 2 |
+| CODEINE | 2 |
+| DEXTROPROPOXYPHENE | 2 |
+| DIHYDROCODEINE | 2 |
+| ETHINAMATE | 2 |
+| GLUTETHIMIDE | 2 |
+| HYDROCODONE | 2 |
+| LEVORPHANOL2 | 2 |
+| MAZINDOL | 2 |
+| MEPROBAMATE | 2 |
+| METHYPRYLON | 2 |
+| OXYCODONE | 2 |
+| PEMOLINE | 2 |
+| PETHIDINE | 2 |
+| PHENCYCLIDINE | 1 |
+| PHENMETRAZINE | 2 |
+| PHENTERMINE | 2 |
+| butobarbital | 1 |
