@@ -1,0 +1,7 @@
+﻿cid,inchikey,chemical_id,chemical_name,ctd_cas,ctd_cid,ctd_inchikey,mapping_method,mapping_status,source_url,retrieved,record_id
+969491,DFBKLUNHFCTMDC-PICURKEMSA-N,MESH:D004026,Dieldrin,60-57-1,CID:969491,,exact_pubchem_cid,resolved_unique_pubchem_cas,https://ctdbase.org/reports/CTD_chemicals.tsv.gz,2026-12-04T17:31:53+09:00,DFBKLUNHFCTMDC-PICURKEMSA-N:MESH:D004026
+3224,RDYMFSUJUZBWLH-UHFFFAOYSA-N,MESH:D004726,Endosulfan,115-29-7,,,exact_cas_only_unverified_structure,resolved_unique_pubchem_cas,https://ctdbase.org/reports/CTD_chemicals.tsv.gz,2026-12-04T17:31:53+09:00,RDYMFSUJUZBWLH-UHFFFAOYSA-N:MESH:D004726
+3352,ZOCSXAVNDGMNBV-UHFFFAOYSA-N,MESH:C082360,fipronil,120068-37-3,CID:3352,,exact_pubchem_cid,resolved_unique_pubchem_cas,https://ctdbase.org/reports/CTD_chemicals.tsv.gz,2026-12-04T17:31:53+09:00,ZOCSXAVNDGMNBV-UHFFFAOYSA-N:MESH:C082360
+3589,FRCCEHPWNOQAEU-UHFFFAOYSA-N,MESH:D006533,Heptachlor,76-44-8,CID:3589,,exact_pubchem_cid,resolved_unique_pubchem_cas,https://ctdbase.org/reports/CTD_chemicals.tsv.gz,2026-12-04T17:31:53+09:00,FRCCEHPWNOQAEU-UHFFFAOYSA-N:MESH:D006533
+31304,VJKUPQSHOVKBCO-ZTYBEOBUSA-N,MESH:D010852,Picrotoxin,,CID:31304,,exact_pubchem_cid,resolved_unique_pubchem_cas,https://ctdbase.org/reports/CTD_chemicals.tsv.gz,2026-12-04T17:31:53+09:00,VJKUPQSHOVKBCO-ZTYBEOBUSA-N:MESH:D010852
+727,JLYXXMFPNIAWKQ-UHFFFAOYSA-N,,,,,,no_accepted_identifier_match,resolved_unique_pubchem_cas,https://ctdbase.org/reports/CTD_chemicals.tsv.gz,2026-12-04T17:31:53+09:00,JLYXXMFPNIAWKQ-UHFFFAOYSA-N:no_accepted_mapping

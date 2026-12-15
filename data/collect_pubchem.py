@@ -1,7 +1,7 @@
 """CID assay-summary collection, preserving all SID/AID rows and raw outcomes."""
 import argparse
 import re
-from collection_common import Context, digest, js, master
+from collection_common import Context, digest, js, master, now
 
 BASE = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/"
 FIELDS = ["cid", "aid", "assay명", "target", "outcome", "value", "source_url", "retrieved",
@@ -13,12 +13,24 @@ def norm(value):
 
 
 def run(ctx):
-    ctx.output("pubchem_assays.csv", FIELDS)
-    ctx.output("no_pubchem_assays.csv", ["cid", "inchikey", "reason", "fault_json", "source_url", "retrieved"])
-    compounds = master()
+    assay_fields = FIELDS if ctx.include_raw else [field for field in FIELDS if field != "raw_summary_json"]
+    empty_fields = ["cid", "inchikey", "reason", "fault_json", "source_url", "retrieved"]
+    if not ctx.include_raw:
+        empty_fields.remove("fault_json")
+    ctx.output("pubchem_assays.csv", assay_fields)
+    ctx.output("no_pubchem_assays.csv", empty_fields)
+    compounds = master(ctx.master_path)
     for i, compound in enumerate(compounds, 1):
         cid = compound["pubchem_cid"]
-        if ctx.skip("pubchem", cid):
+        item = cid or compound.get("aop_stressor_id") or compound["ids_code"]
+        if ctx.skip("pubchem", item):
+            continue
+        if not cid:
+            source_url = compound.get("source_url") or compound.get("aop_source_url") or BASE
+            ctx.append("no_pubchem_assays.csv", item, dict(cid="", inchikey=compound.get("inchikey", ""),
+                reason="unresolved_master_missing_pubchem_cid", source_url=source_url, retrieved=now()))
+            ctx.mark("pubchem", item, "unresolved_mapping", source_url, mapping_status=compound.get("mapping_status", ""))
+            print(f"[pubchem] {i}/{len(compounds)} {item}: unresolved master, query not performed", flush=True)
             continue
         url = BASE + cid + "/assaysummary/JSON"
         try:
@@ -27,9 +39,11 @@ def run(ctx):
             if "Fault" in payload:
                 if response["http_status"] != 404 or payload["Fault"].get("Code") != "PUGREST.NotFound":
                     raise ValueError(js(payload["Fault"]))
-                ctx.append("no_pubchem_assays.csv", cid, dict(cid=cid, inchikey=compound["inchikey"],
-                    reason="no_assay_summary_returned", fault_json=js(payload["Fault"]),
-                    source_url=response["source_url"], retrieved=response["retrieved"]))
+                missing = dict(cid=cid, inchikey=compound["inchikey"], reason="no_assay_summary_returned",
+                    source_url=response["source_url"], retrieved=response["retrieved"])
+                if ctx.include_raw:
+                    missing["fault_json"] = js(payload["Fault"])
+                ctx.append("no_pubchem_assays.csv", cid, missing)
                 ctx.mark("pubchem", cid, "no_summary", url, records=0, fault=payload["Fault"])
                 print(f"[pubchem] {i}/{len(compounds)} CID {cid}: no summary", flush=True)
                 continue
@@ -60,7 +74,9 @@ def run(ctx):
                     value=raw.get(value_field, ""), source_url=response["source_url"], retrieved=response["retrieved"],
                     sid=field(raw, "SID"), value_field=value_field,
                     unit=(re.search(r"\[(.*?)\]", value_field).group(1) if re.search(r"\[(.*?)\]", value_field) else ""),
-                    inchikey=compound["inchikey"], mapping_status=compound["mapping_status"], raw_summary_json=js(raw))
+                    inchikey=compound["inchikey"], mapping_status=compound["mapping_status"])
+                if ctx.include_raw:
+                    output["raw_summary_json"] = js(raw)
                 if not output["aid"]:
                     raise ValueError("Assay summary row lacks AID")
                 ctx.append("pubchem_assays.csv", cid + ":" + str(number) + ":" + digest(js(raw)), output)

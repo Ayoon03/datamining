@@ -1,0 +1,2 @@
+﻿cid,inchikey,substance_name,reason,mapping_status,source_url,retrieved,record_id
+31304,VJKUPQSHOVKBCO-ZTYBEOBUSA-N,Picrotoxin,no_exact_full_inchikey_match,resolved_unique_pubchem_cas,https://www.ebi.ac.uk/chembl/api/data/molecule.json?molecule_structures__standard_inchi_key__in=VJKUPQSHOVKBCO-ZTYBEOBUSA-N%2CJLYXXMFPNIAWKQ-UHFFFAOYSA-N%2CDFBKLUNHFCTMDC-PICURKEMSA-N%2CFRCCEHPWNOQAEU-UHFFFAOYSA-N%2CRDYMFSUJUZBWLH-UHFFFAOYSA-N%2CZOCSXAVNDGMNBV-UHFFFAOYSA-N&limit=1000,2026-12-16T01:37:46+09:00,VJKUPQSHOVKBCO-ZTYBEOBUSA-N

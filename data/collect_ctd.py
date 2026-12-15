@@ -40,9 +40,18 @@ def tokens(value, prefix=""):
 
 def run(ctx):
     ctx.output("ctd_mapping.csv", MAP_FIELDS)
-    ctx.output("ctd_chem_gene.csv", GENE_FIELDS)
-    ctx.output("ctd_chem_disease.csv", DISEASE_FIELDS)
-    compounds = master()
+    gene_fields = GENE_FIELDS if ctx.include_raw else [field for field in GENE_FIELDS if field != "raw_ctd_json"]
+    disease_fields = DISEASE_FIELDS if ctx.include_raw else [field for field in DISEASE_FIELDS if field != "raw_ctd_json"]
+    ctx.output("ctd_chem_gene.csv", gene_fields)
+    ctx.output("ctd_chem_disease.csv", disease_fields)
+    all_compounds = master(ctx.master_path)
+    compounds = [row for row in all_compounds if row.get("inchikey") and row.get("pubchem_cid")]
+    for row in all_compounds:
+        if not row.get("inchikey") or not row.get("pubchem_cid"):
+            item = "unresolved:" + (row.get("aop_stressor_id") or row.get("ids_code", ""))
+            if not ctx.skip("ctd", item):
+                ctx.mark("ctd", item, "unresolved_mapping", row.get("source_url") or row.get("aop_source_url") or BASE,
+                         mapping_status=row.get("mapping_status", ""))
     by_key = {r["inchikey"]: r for r in compounds}
     by_cid = {r["pubchem_cid"]: r for r in compounds}
     by_cas = defaultdict(list)
@@ -104,7 +113,9 @@ def run(ctx):
                                 interaction_type=raw.get("InteractionActions", "") if kind == "gene" else raw.get("DirectEvidence", ""),
                                 organism=raw.get("Organism", "") if kind == "gene" else raw.get("OrganismTerms", ""),
                                 pmid=raw.get("PubMedIDs", ""), source_url=meta["source_url"], retrieved=meta["retrieved"],
-                                mapping_method=method, mapping_status=comp["mapping_status"], raw_ctd_json=js(raw))
+                                mapping_method=method, mapping_status=comp["mapping_status"])
+                    if ctx.include_raw:
+                        base["raw_ctd_json"] = js(raw)
                     if kind == "gene":
                         base.update(gene_id=raw.get("GeneID", ""), gene_name=raw.get("GeneSymbol", ""), organism_id=raw.get("OrganismID", ""),
                                     interaction=raw.get("Interaction", ""), gene_forms=raw.get("GeneForms", ""))
@@ -124,7 +135,7 @@ def run(ctx):
         # Use saved CSVs to reconcile per-master counts even after a restart.
         counts = {key: Counter() for key in by_key}
         for output, kind in [("ctd_chem_gene.csv", "gene"), ("ctd_chem_disease.csv", "disease")]:
-            with (DATA / output).open(encoding="utf-8-sig", newline="") as f:
+            with ctx.output_path(output).open(encoding="utf-8-sig", newline="") as f:
                 for row in csv.DictReader(f):
                     counts[row["inchikey"]][kind] += 1
         for comp in compounds:

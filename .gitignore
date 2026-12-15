@@ -12,6 +12,9 @@ data/raw/
 
 # ---- 수집 재개 상태 (55MB, 스크립트가 재생성) ----
 data/collection_state.sqlite
+data/stressor_collection_state.sqlite
+data/stressor_collection_state.sqlite-*
+data/stressor_collection.lock
 
 # ---- 대용량 수집 결과 ----
 # 전체 원본은 용량상 제외하고 분석용 46종 서브셋은 data/subset/에 커밋.

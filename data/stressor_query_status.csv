@@ -1,0 +1,36 @@
+﻿source,stressor_name,inchikey,status,record_count,source_url,retrieved,note
+PubChem PUG REST identity,Picrotoxin,VJKUPQSHOVKBCO-ZTYBEOBUSA-N,resolved,1,"https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/31304/property/CanonicalSMILES,IsomericSMILES,InChIKey,MolecularFormula,MolecularWeight/JSON",2026-12-16T01:59:23+09:00,resolved_unique_pubchem_cas
+ChEMBL activity,Picrotoxin,VJKUPQSHOVKBCO-ZTYBEOBUSA-N,no_exact_key_match,0,https://www.ebi.ac.uk/chembl/api/data/molecule.json?molecule_structures__standard_inchi_key__in=VJKUPQSHOVKBCO-ZTYBEOBUSA-N%2CJLYXXMFPNIAWKQ-UHFFFAOYSA-N%2CDFBKLUNHFCTMDC-PICURKEMSA-N%2CFRCCEHPWNOQAEU-UHFFFAOYSA-N%2CRDYMFSUJUZBWLH-UHFFFAOYSA-N%2CZOCSXAVNDGMNBV-UHFFFAOYSA-N&limit=1000,2026-12-16T01:59:23+09:00,no_exact_full_inchikey_match
+CTD chem-gene,Picrotoxin,VJKUPQSHOVKBCO-ZTYBEOBUSA-N,records,142,https://ctdbase.org/reports/CTD_chem_gene_ixns.tsv.gz,2026-12-16T01:59:23+09:00,
+CTD chem-disease,Picrotoxin,VJKUPQSHOVKBCO-ZTYBEOBUSA-N,records,817,https://ctdbase.org/reports/CTD_chemicals_diseases.tsv.gz,2026-12-16T01:59:23+09:00,
+PubChem BioAssay,Picrotoxin,VJKUPQSHOVKBCO-ZTYBEOBUSA-N,records,26,https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/31304/assaysummary/JSON,2026-12-16T01:59:23+09:00,
+PubChem PUG REST identity,Lindane,JLYXXMFPNIAWKQ-UHFFFAOYSA-N,resolved,1,"https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/727/property/CanonicalSMILES,IsomericSMILES,InChIKey,MolecularFormula,MolecularWeight/JSON",2026-12-16T01:59:23+09:00,resolved_unique_pubchem_cas
+ChEMBL activity,Lindane,JLYXXMFPNIAWKQ-UHFFFAOYSA-N,records,9,https://www.ebi.ac.uk/chembl/api/data/activity/3638704.json,2026-12-16T01:59:23+09:00,
+CTD chem-gene,Lindane,JLYXXMFPNIAWKQ-UHFFFAOYSA-N,no_accepted_identifier_mapping,0,https://ctdbase.org/reports/CTD_chem_gene_ixns.tsv.gz,2026-12-16T01:59:23+09:00,No accepted CTD identifier mapping
+CTD chem-disease,Lindane,JLYXXMFPNIAWKQ-UHFFFAOYSA-N,no_accepted_identifier_mapping,0,https://ctdbase.org/reports/CTD_chemicals_diseases.tsv.gz,2026-12-16T01:59:23+09:00,No accepted CTD identifier mapping
+PubChem BioAssay,Lindane,JLYXXMFPNIAWKQ-UHFFFAOYSA-N,records,7365,https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/727/assaysummary/JSON,2026-12-16T01:59:23+09:00,
+PubChem PUG REST identity,Dieldrin,DFBKLUNHFCTMDC-PICURKEMSA-N,resolved,1,"https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/969491/property/CanonicalSMILES,IsomericSMILES,InChIKey,MolecularFormula,MolecularWeight/JSON",2026-12-16T01:59:23+09:00,resolved_unique_pubchem_cas
+ChEMBL activity,Dieldrin,DFBKLUNHFCTMDC-PICURKEMSA-N,records,286,https://www.ebi.ac.uk/chembl/api/data/activity/199656.json,2026-12-16T01:59:23+09:00,
+CTD chem-gene,Dieldrin,DFBKLUNHFCTMDC-PICURKEMSA-N,records,1925,https://ctdbase.org/reports/CTD_chem_gene_ixns.tsv.gz,2026-12-16T01:59:23+09:00,
+CTD chem-disease,Dieldrin,DFBKLUNHFCTMDC-PICURKEMSA-N,records,7451,https://ctdbase.org/reports/CTD_chemicals_diseases.tsv.gz,2026-12-16T01:59:23+09:00,
+PubChem BioAssay,Dieldrin,DFBKLUNHFCTMDC-PICURKEMSA-N,records,1470,https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/969491/assaysummary/JSON,2026-12-16T01:59:23+09:00,
+PubChem PUG REST identity,Heptachlor,FRCCEHPWNOQAEU-UHFFFAOYSA-N,resolved,1,"https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/3589/property/CanonicalSMILES,IsomericSMILES,InChIKey,MolecularFormula,MolecularWeight/JSON",2026-12-16T01:59:23+09:00,resolved_unique_pubchem_cas
+ChEMBL activity,Heptachlor,FRCCEHPWNOQAEU-UHFFFAOYSA-N,records,53,https://www.ebi.ac.uk/chembl/api/data/activity/1605738.json,2026-12-16T01:59:23+09:00,
+CTD chem-gene,Heptachlor,FRCCEHPWNOQAEU-UHFFFAOYSA-N,records,258,https://ctdbase.org/reports/CTD_chem_gene_ixns.tsv.gz,2026-12-16T01:59:23+09:00,
+CTD chem-disease,Heptachlor,FRCCEHPWNOQAEU-UHFFFAOYSA-N,records,1922,https://ctdbase.org/reports/CTD_chemicals_diseases.tsv.gz,2026-12-16T01:59:23+09:00,
+PubChem BioAssay,Heptachlor,FRCCEHPWNOQAEU-UHFFFAOYSA-N,records,2299,https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/3589/assaysummary/JSON,2026-12-16T01:59:23+09:00,
+PubChem PUG REST identity,Endosulfan,RDYMFSUJUZBWLH-UHFFFAOYSA-N,resolved,1,"https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/3224/property/CanonicalSMILES,IsomericSMILES,InChIKey,MolecularFormula,MolecularWeight/JSON",2026-12-16T01:59:23+09:00,resolved_unique_pubchem_cas
+ChEMBL activity,Endosulfan,RDYMFSUJUZBWLH-UHFFFAOYSA-N,records,98,https://www.ebi.ac.uk/chembl/api/data/activity/1605737.json,2026-12-16T01:59:23+09:00,
+CTD chem-gene,Endosulfan,RDYMFSUJUZBWLH-UHFFFAOYSA-N,records,6042,https://ctdbase.org/reports/CTD_chem_gene_ixns.tsv.gz,2026-12-16T01:59:23+09:00,
+CTD chem-disease,Endosulfan,RDYMFSUJUZBWLH-UHFFFAOYSA-N,records,14369,https://ctdbase.org/reports/CTD_chemicals_diseases.tsv.gz,2026-12-16T01:59:23+09:00,
+PubChem BioAssay,Endosulfan,RDYMFSUJUZBWLH-UHFFFAOYSA-N,records,2027,https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/3224/assaysummary/JSON,2026-12-16T01:59:23+09:00,
+PubChem PUG REST identity,RDX,,unresolved,0,https://aopwiki.org/stressors/113,2026-12-16T01:59:23+09:00,unresolved_missing_cas_no_pubchem_query
+ChEMBL activity,RDX,,not_queried_unresolved_mapping,0,https://aopwiki.org/stressors/113,2026-12-16T01:59:23+09:00,unresolved_missing_cas_no_pubchem_query
+CTD chem-gene,RDX,,not_queried_unresolved_mapping,0,https://aopwiki.org/stressors/113,2026-12-16T01:59:23+09:00,unresolved_missing_cas_no_pubchem_query
+CTD chem-disease,RDX,,not_queried_unresolved_mapping,0,https://aopwiki.org/stressors/113,2026-12-16T01:59:23+09:00,unresolved_missing_cas_no_pubchem_query
+PubChem BioAssay,RDX,,not_queried_unresolved_mapping,0,https://aopwiki.org/stressors/113,2026-12-16T01:59:23+09:00,unresolved_missing_cas_no_pubchem_query
+PubChem PUG REST identity,Fipronil,ZOCSXAVNDGMNBV-UHFFFAOYSA-N,resolved,1,"https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/3352/property/CanonicalSMILES,IsomericSMILES,InChIKey,MolecularFormula,MolecularWeight/JSON",2026-12-16T01:59:23+09:00,resolved_unique_pubchem_cas
+ChEMBL activity,Fipronil,ZOCSXAVNDGMNBV-UHFFFAOYSA-N,records,109,https://www.ebi.ac.uk/chembl/api/data/activity/95265.json,2026-12-16T01:59:23+09:00,
+CTD chem-gene,Fipronil,ZOCSXAVNDGMNBV-UHFFFAOYSA-N,records,3676,https://ctdbase.org/reports/CTD_chem_gene_ixns.tsv.gz,2026-12-16T01:59:23+09:00,
+CTD chem-disease,Fipronil,ZOCSXAVNDGMNBV-UHFFFAOYSA-N,records,7308,https://ctdbase.org/reports/CTD_chemicals_diseases.tsv.gz,2026-12-16T01:59:23+09:00,
+PubChem BioAssay,Fipronil,ZOCSXAVNDGMNBV-UHFFFAOYSA-N,records,2429,https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/3352/assaysummary/JSON,2026-12-16T01:59:23+09:00,

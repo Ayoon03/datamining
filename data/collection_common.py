@@ -32,8 +32,8 @@ def digest(value):
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
 
-def master():
-    with (DATA / "chemicals_master.csv").open(encoding="utf-8-sig", newline="") as f:
+def master(path=None):
+    with (path or DATA / "chemicals_master.csv").open(encoding="utf-8-sig", newline="") as f:
         return list(csv.DictReader(f))
 
 
@@ -43,9 +43,13 @@ def batches(values, size=25):
 
 
 class Context:
-    def __init__(self, retry_failed=False):
+    def __init__(self, retry_failed=False, master_path=None, prefix="", include_raw=True, record_metadata=True):
         self.retry_failed = retry_failed
-        self.lock = (DATA / "collection.lock").open("a+b")
+        self.master_path = master_path or DATA / "chemicals_master.csv"
+        self.prefix = prefix
+        self.include_raw = include_raw
+        self.record_metadata = record_metadata
+        self.lock = (DATA / (prefix + "collection.lock")).open("a+b")
         self.lock.seek(0)
         if os.name == "nt":
             import msvcrt
@@ -57,7 +61,7 @@ class Context:
         else:
             import fcntl
             fcntl.flock(self.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        self.db = sqlite3.connect(DATA / "collection_state.sqlite")
+        self.db = sqlite3.connect(DATA / (prefix + "collection_state.sqlite"))
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA synchronous=FULL")
         self.db.executescript("""
@@ -67,7 +71,7 @@ class Context:
                                           PRIMARY KEY(stage,item));
           CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT);
         """)
-        current = hashlib.sha256((DATA / "chemicals_master.csv").read_bytes()).hexdigest()
+        current = hashlib.sha256(self.master_path.read_bytes()).hexdigest()
         old = self.db.execute("SELECT value FROM settings WHERE key='master_sha256'").fetchone()
         if old and old[0] != current:
             raise RuntimeError("Master changed: use a new collection workspace to avoid mixing inputs")
@@ -78,6 +82,12 @@ class Context:
         self.session.headers["User-Agent"] = "INCB-course-data-collector/1.0 (public-data educational research)"
         self.last = {}
 
+    def output_name(self, name):
+        return self.prefix + name
+
+    def output_path(self, name):
+        return DATA / self.output_name(name)
+
     def output(self, name, columns):
         if name in self.handles:
             return
@@ -85,6 +95,7 @@ class Context:
         for required in ("source_url", "retrieved", "record_id"):
             if required not in columns:
                 columns.append(required)
+        name = self.output_name(name)
         path = DATA / name
         old = self.db.execute("SELECT columns,offset FROM outputs WHERE name=?", (name,)).fetchone()
         if old:
@@ -127,6 +138,7 @@ class Context:
         self.handles[name] = (handle, columns)
 
     def append(self, name, key, row):
+        name = self.output_name(name)
         if self.db.execute("SELECT 1 FROM emitted WHERE name=? AND key=?", (name, key)).fetchone():
             return False
         handle, columns = self.handles[name]
@@ -144,6 +156,7 @@ class Context:
         return True
 
     def count(self, name):
+        name = self.output_name(name)
         return self.db.execute("SELECT count(*) FROM emitted WHERE name=?", (name,)).fetchone()[0]
 
     def skip(self, stage, item):
@@ -281,15 +294,17 @@ class Context:
                 time.sleep(2 ** (attempt + 1))
 
     def finish(self, stage, files, question, method, urls, details=None):
-        counts = {name: self.count(name) for name in files}
+        counts = {self.output_name(name): self.count(name) for name in files}
         statuses = dict(self.db.execute("SELECT status,count(*) FROM tasks WHERE stage=? GROUP BY status", (stage,)))
         info = dict(stage=stage, finished=now(), rows=counts, item_statuses=statuses, details=details or {})
-        (ROOT / "report" / f"collection_{stage}.json").write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
+        if self.record_metadata:
+            (ROOT / "report" / f"collection_{stage}.json").write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
         def md(path, values):
             with path.open("a", encoding="utf-8") as f:
                 f.write("| " + " | ".join(str(v).replace("|", "&#124;").replace("\n", "<br>") for v in values) + " |\n")
-        md(DATA / "SOURCES.md", [stage, question, method + "; " + "; ".join(urls), js(counts), info["finished"], "; ".join("data/" + x for x in files)])
-        md(ROOT / "experiment/attempt_log.md", [now() + " " + stage, js(counts) + "; " + js(statuses),
+        if self.record_metadata:
+            md(DATA / "SOURCES.md", [stage, question, method + "; " + "; ".join(urls), js(counts), info["finished"], "; ".join("data/" + x for x in files)])
+            md(ROOT / "experiment/attempt_log.md", [now() + " " + stage, js(counts) + "; " + js(statuses),
             "원문 측정값·상태 보존; 빈 결과와 실패 구분", "CSV 행별 fsync·중복키·체크포인트; --retry-failed로 실패 재시도",
             "실패/부분 포함" if statuses.get("failed") or statuses.get("partial") else "완료"])
         print(js(info), flush=True)
