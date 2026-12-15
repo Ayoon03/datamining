@@ -107,7 +107,7 @@ print(f"MIE 667 기록 있는 물질 {len(mie_calls)} -> 활성 {len(focus)}, �
 
 # ---- 제외 목록 (반례 근거) --------------------------------------------------
 with open(OUT / "mie667_membership.csv", "w", encoding="utf-8-sig", newline="") as f:
-    w = csv.writer(f)
+    w = csv.writer(f, lineterminator="\n")
     w.writerow(["inchikey", "substance_name", "call", "n_active", "n_inactive", "n_unknown",
                 "active_proteins", "best_pchembl"])
     for ik, d in sorted(mie_calls.items(), key=lambda kv: (-kv[1]["active"], name_of.get(kv[0], ""))):
@@ -186,7 +186,7 @@ for ik in sorted(focus):
                    reference="", source_url="", retrieved=""))
 
 with open(OUT / "evidence_table.csv", "w", encoding="utf-8-sig", newline="") as f:
-    w = csv.DictWriter(f, fieldnames=list(ev[0].keys()))
+    w = csv.DictWriter(f, fieldnames=list(ev[0].keys()), lineterminator="\n")
     w.writeheader()
     w.writerows(ev)
 
@@ -207,7 +207,7 @@ for a, b in combinations(sorted(focus), 2):
                       shared_examples="; ".join(sorted(sa)[:8])))
 pairs.sort(key=lambda d: (-d["n_db_types"], -d["shared_active"], d["chem_a"], d["chem_b"]))
 with open(OUT / "pair_shared_nodes.csv", "w", encoding="utf-8-sig", newline="") as f:
-    w = csv.DictWriter(f, fieldnames=list(pairs[0].keys()))
+    w = csv.DictWriter(f, fieldnames=list(pairs[0].keys()), lineterminator="\n")
     w.writeheader()
     w.writerows(pairs)
 
@@ -233,6 +233,6 @@ L += ["", "## 제외된 물질 (반례)", "",
       "| 물질 | 비활성 기록 |", "|---|---:|"]
 for ik in sorted(dropped, key=lambda k: name_of.get(k, k)):
     L.append(f"| {name_of.get(ik, ik)[:34]} | {mie_calls[ik]['inactive']} |")
-(OUT / "network_summary.md").write_text("\n".join(L), encoding="utf-8")
+(OUT / "network_summary.md").write_text("\n".join(L), encoding="utf-8", newline="\n")
 print("\n".join(L[:10]))
 print(f"\n저장: {OUT}")

@@ -29,7 +29,7 @@ def read_csv(path):
 
 def write_csv(path, fields, rows):
     with path.open("w", encoding="utf-8-sig", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
+        w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore", lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
 
@@ -174,7 +174,7 @@ def main():
                "- `bonus_psychiatric_counts.csv`: per-substance counts and psychiatric_link.",
                "- `bonus_variability.csv`: ClinPGx annotations per substance, gene and variant.",
                "- `bonus_variability_genes.csv`: per-gene summary.", ""]
-    (OUT / "bonus_summary.md").write_text("\n".join(summary), encoding="utf-8")
+    (OUT / "bonus_summary.md").write_text("\n".join(summary), encoding="utf-8", newline="\n")
     print("\n".join(summary[:20]))
     print(f"\nOutput: {OUT}")
 
