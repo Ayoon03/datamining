@@ -9,6 +9,11 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 OUT = ROOT / "experiment" / "results"
 OUT.mkdir(parents=True, exist_ok=True)
+
+def input_path(name):
+    subset = DATA / "subset" / name
+    return subset if subset.exists() else DATA / name
+
 KEYWORDS = (
     "psychiat", "depress", "anxiet", "schizophren", "bipolar", "psychos",
     "addict", "substance-related", "cognit", "dementia", "seizure", "epilep",
@@ -42,7 +47,7 @@ def main():
 
     # Psychiatric/disease terms from CTD and conditions from accepted ClinicalTrials records.
     conditions = defaultdict(set)
-    for r in read_csv(DATA / "clinicaltrials.csv"):
+    for r in read_csv(input_path("clinicaltrials.csv")):
         if r.get("record_type") == "trial" and r.get("inchikey") in by_key:
             raw_condition = (r.get("condition") or "").strip()
             try:
@@ -57,7 +62,7 @@ def main():
                     conditions[r["inchikey"]].add(condition)
 
     ctd = []
-    for r in read_csv(DATA / "ctd_chem_disease.csv"):
+    for r in read_csv(input_path("ctd_chem_disease.csv")):
         ik = r.get("inchikey", "")
         if ik in by_key and hit(r.get("disease_name", "")):
             ctd.append({
@@ -68,7 +73,7 @@ def main():
                 "clinicaltrials_condition": "; ".join(sorted(conditions[ik])),
             })
     # Keep condition-only evidence visible, even when CTD has no matching disease row.
-    disease_keys = {r["inchikey"] for r in read_csv(DATA / "ctd_chem_disease.csv")
+    disease_keys = {r["inchikey"] for r in read_csv(input_path("ctd_chem_disease.csv"))
                     if r.get("inchikey") in by_key and hit(r.get("disease_name", ""))}
     # Map the display name back to its key; membership names are unique in this set.
     for ik, conds in conditions.items():

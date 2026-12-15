@@ -14,12 +14,12 @@ data/raw/
 data/collection_state.sqlite
 
 # ---- 대용량 수집 결과 ----
-# 분석 후 보고서에 쓰는 부분만 추려서 커밋할 예정.
+# 전체 원본은 용량상 제외하고 분석용 46종 서브셋은 data/subset/에 커밋.
 # 전체 파일은 collect_all.py 재실행으로 복원 가능 (SOURCES.md에 조회 조건 기록됨).
+data/pubchem_assays.csv
 data/chembl_activities.csv
 data/ctd_chem_disease.csv
 data/ctd_chem_gene.csv
-data/pubchem_assays.csv
 data/clinicaltrials.csv
 
 # ---- AOP accession 수정 전 구버전 보관본 ----

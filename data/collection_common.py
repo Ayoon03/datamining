@@ -98,14 +98,31 @@ class Context:
             handle.seek(old[1])
         else:
             if path.exists():
-                raise ValueError(f"Untracked output already exists: {name}")
-            handle = path.open("w+b")
-            buffer = io.StringIO(newline="")
-            csv.writer(buffer).writerow(columns)
-            handle.write(b"\xef\xbb\xbf" + buffer.getvalue().encode("utf-8"))
-            handle.flush()
-            os.fsync(handle.fileno())
-            self.db.execute("INSERT INTO outputs VALUES(?,?,?)", (name, js(columns), handle.tell()))
+                # Collection state is intentionally ignored by Git. Rebuild its
+                # output index from durable CSVs when a clone already has them.
+                with path.open(encoding="utf-8-sig", newline="") as source:
+                    reader = csv.DictReader(source)
+                    if reader.fieldnames != columns:
+                        raise ValueError(f"Existing output schema mismatch: {name}")
+                    keys = []
+                    for row in reader:
+                        key = row.get("record_id", "")
+                        if not key:
+                            raise ValueError(f"Existing output lacks record_id: {name}")
+                        keys.append(key)
+                with self.db:
+                    self.db.execute("INSERT INTO outputs VALUES(?,?,?)", (name, js(columns), path.stat().st_size))
+                    self.db.executemany("INSERT INTO emitted VALUES(?,?)", ((name, key) for key in keys))
+                handle = path.open("r+b")
+                handle.seek(0, os.SEEK_END)
+            else:
+                handle = path.open("w+b")
+                buffer = io.StringIO(newline="")
+                csv.writer(buffer).writerow(columns)
+                handle.write(b"\xef\xbb\xbf" + buffer.getvalue().encode("utf-8"))
+                handle.flush()
+                os.fsync(handle.fileno())
+                self.db.execute("INSERT INTO outputs VALUES(?,?,?)", (name, js(columns), handle.tell()))
             self.db.commit()
         self.handles[name] = (handle, columns)
 

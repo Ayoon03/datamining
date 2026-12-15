@@ -34,6 +34,7 @@
 
 아래는 `.gitignore`로 제외했다. `data/collect_all.py` 재실행으로 복원되며,
 조회 조건과 원본 URL은 `data/SOURCES.md`에 기록돼 있다.
+분석에 쓰는 46종 서브셋은 `data/subset/`에 커밋됨.
 
 - `data/chembl_activities.csv` (88MB)
 - `data/ctd_chem_disease.csv` (61MB)
@@ -43,7 +44,7 @@
 - `data/collection_state.sqlite` (55MB, 재개 상태)
 - `data/raw/` (원본 DB 덤프)
 
-분석을 마친 뒤 보고서에 쓰는 부분만 추려서 커밋한다.
+서브셋은 MIE 667 기록이 있는 46종(InChIKey 기준)을 포함한다.
 
 ## 재현
 

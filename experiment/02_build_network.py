@@ -28,6 +28,10 @@ csv.field_size_limit(10_000_000)
 ROOT = Path(__file__).resolve().parent.parent
 DATA, OUT = ROOT / "data", ROOT / "experiment" / "results"
 OUT.mkdir(parents=True, exist_ok=True)
+
+def input_path(name):
+    subset = DATA / "subset" / name
+    return subset if subset.exists() else DATA / name
 AOP, MIE_KE = "10", "667"
 
 CONC = {"IC50", "KI", "KD", "EC50", "AC50", "GI50", "XC50", "ED50", "CC50", "POTENCY", "KB"}
@@ -79,7 +83,7 @@ name_of = {g(r, "inchikey"): g(r, "substance_name") for r in rows(DATA / "chemic
 mie_calls = defaultdict(lambda: {"active": 0, "inactive": 0, "unknown": 0, "prots": set(), "best": None})
 nodes_all, nodes_act = defaultdict(set), defaultdict(set)
 chembl_rows = []
-for r in rows(DATA / "chembl_activities.csv"):
+for r in rows(input_path("chembl_activities.csv")):
     ik, up = g(r, "inchikey"), g(r, "target_uniprot")
     if not ik or not up:
         continue
@@ -130,7 +134,7 @@ for r, call in chembl_rows:
                    reference=g(r, "pmid"), source_url=g(r, "source_url"), retrieved=g(r, "retrieved")))
 
 seen = set()
-for r in rows(DATA / "ctd_chem_gene.csv"):
+for r in rows(input_path("ctd_chem_gene.csv")):
     ik, gene = g(r, "inchikey"), g(r, "gene_name")
     if not gene or ik not in nodes_all:
         continue
