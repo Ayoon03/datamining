@@ -20,7 +20,7 @@ v2 변경점 — 활성 판정 추가:
 실행: python -X utf8 experiment\\02_build_network.py
 """
 import csv
-from collections import defaultdict
+from collections import Counter, defaultdict
 from itertools import combinations
 from pathlib import Path
 
@@ -69,10 +69,12 @@ def activity_call(r):
 
 # ---- MIE 667 단백질 ---------------------------------------------------------
 mie_prots, chain = set(), []
+ke_title = {}
 for r in rows(DATA / "aop_events.csv"):
     if r["aop_id"] != AOP:
         continue
     chain.append(r)
+    ke_title[g(r, "ke_id")] = g(r, "title")
     if r["ke_id"] == MIE_KE:
         mie_prots = {p.strip() for p in g(r, "uniprot").split(";") if p.strip()}
 print(f"MIE 667 단백질 {len(mie_prots)}개")
@@ -82,11 +84,14 @@ name_of = {g(r, "inchikey"): g(r, "substance_name") for r in rows(DATA / "chemic
 # ---- ChEMBL 1차 통과: MIE 소속 판정 + 노드 수집 ------------------------------
 mie_calls = defaultdict(lambda: {"active": 0, "inactive": 0, "unknown": 0, "prots": set(), "best": None})
 nodes_all, nodes_act = defaultdict(set), defaultdict(set)
+uniprot_name = {}
 chembl_rows = []
 for r in rows(input_path("chembl_activities.csv")):
     ik, up = g(r, "inchikey"), g(r, "target_uniprot")
     if not ik or not up:
         continue
+    if up not in uniprot_name and g(r, "target_name"):
+        uniprot_name[up] = g(r, "target_name")   # 복합체 표적은 accession 묶음이 그대로 키
     call = activity_call(r)
     nodes_all[ik].add("UNIPROT:" + up)
     if call == "active":
@@ -192,10 +197,12 @@ with open(OUT / "evidence_table.csv", "w", encoding="utf-8-sig", newline="") as 
 
 # ---- 쌍별 공통 노드 ---------------------------------------------------------
 pairs = []
+shared_sets = {}
 for a, b in combinations(sorted(focus), 2):
     sa, sb = nodes_act[a] & nodes_act[b], nodes_all[a] & nodes_all[b]
     if not sa:
         continue
+    shared_sets[(a, b)] = sa
     up = {n for n in sa if n.startswith("UNIPROT:")}
     sy = {n for n in sa if n.startswith("SYMBOL:")}
     ke = {n for n in sa if n.startswith("KE:")}
@@ -210,6 +217,45 @@ with open(OUT / "pair_shared_nodes.csv", "w", encoding="utf-8-sig", newline="") 
     w = csv.DictWriter(f, fieldnames=list(pairs[0].keys()), lineterminator="\n")
     w.writeheader()
     w.writerows(pairs)
+
+# ---- 쌍별 공통 노드 상세 (잘림 없이 한 노드 한 행) ---------------------------
+# pair_shared_nodes.csv의 shared_examples는 알파벳순 앞 8개만 담아 UniProt 노드가
+# 통째로 빠진다. 노드 ID 안에도 세미콜론이 있어(복합체 표적) 문자열 파싱으로는
+# 복원할 수 없으므로, 분류용 입력은 이 파일을 쓴다. 기존 열과 계산은 그대로 둔다.
+PREFIXES = {"UNIPROT:": "UNIPROT", "SYMBOL:": "SYMBOL", "KE:": "KE"}
+
+
+def node_detail(node):
+    prefix = next(p for p in PREFIXES if node.startswith(p))
+    body, kind = node[len(prefix):], PREFIXES[prefix]
+    if kind == "UNIPROT":
+        accs = [x for x in body.split(";") if x]
+        return kind, uniprot_name.get(body, ""), len(accs)
+    if kind == "SYMBOL":
+        return kind, body, 1
+    return kind, ke_title.get(body, ""), 1
+
+
+detail = []
+for p in pairs:
+    for node in sorted(shared_sets[(p["inchikey_a"], p["inchikey_b"])]):
+        kind, node_name, n_acc = node_detail(node)
+        detail.append(dict(chem_a=p["chem_a"], chem_b=p["chem_b"], node_id=node,
+                           node_type=kind, node_name=node_name, n_accessions=n_acc))
+
+seen_counts = Counter((d["chem_a"], d["chem_b"]) for d in detail)
+mismatch = [(p["chem_a"], p["chem_b"], p["shared_active"], seen_counts[(p["chem_a"], p["chem_b"])])
+            for p in pairs if seen_counts[(p["chem_a"], p["chem_b"])] != p["shared_active"]]
+if mismatch:
+    raise ValueError(f"상세 행 수가 shared_active와 다름: {mismatch[:5]}")
+with open(OUT / "pair_shared_nodes_detail.csv", "w", encoding="utf-8-sig", newline="") as f:
+    w = csv.DictWriter(f, fieldnames=list(detail[0].keys()), lineterminator="\n")
+    w.writeheader()
+    w.writerows(detail)
+print(f"공통 노드 상세 {len(detail):,}행 (쌍별 합계 = shared_active 확인)")
+missing_name = sum(1 for d in detail if not d["node_name"])
+if missing_name:
+    print(f"  이름 미상 노드 {missing_name}행 (node_name 공란)")
 
 # ---- 요약 -------------------------------------------------------------------
 vals = sorted({p["shared_active"] for p in pairs})
