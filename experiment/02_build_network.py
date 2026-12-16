@@ -180,14 +180,15 @@ for ik in sorted(focus):
     nodes_act[ik].add("KE:" + MIE_KE)
     d = mie_calls[ik]
     prots = ";".join(sorted(d["prots"]))
-    best = "" if d["best"] is None else ", 최고 pChEMBL {:.2f}".format(d["best"])
+    best = "" if d["best"] is None else ", best pChEMBL {:.2f}".format(d["best"])
     ev.append(dict(source_db="ChEMBL+AOP-Wiki", source_id=ik, source_name=name_of.get(ik, ""),
                    relation="may_affect", direction="undirected", target_type="MIE",
                    target_id="KE:" + MIE_KE,
                    target_name="Binding at picrotoxin site, iGABAR chloride channel",
                    edge_kind="inferred", activity_call="active", species="", measure="",
                    rel_sign="", value="", unit="",
-                   evidence="활성 기록 {}건, 단백질 {}{}".format(d["active"], prots, best),
+                   evidence="{} active record{}, proteins {}{}".format(
+                       d["active"], "" if d["active"] == 1 else "s", prots, best),
                    reference="", source_url="", retrieved=""))
 
 with open(OUT / "evidence_table.csv", "w", encoding="utf-8-sig", newline="") as f:
