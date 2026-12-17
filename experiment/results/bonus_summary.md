@@ -8,10 +8,10 @@
 
 ## Psychiatric association (CTD + ClinicalTrials)
 
-- CTD chemical-disease rows with a keyword-matched disease name: 371; unique diseases: 46.
-- CTD evidence_type: direct 171 rows, inferred 200 rows (inferred = CTD inference via a gene, not a curated chemical-disease statement).
+- CTD chemical-disease rows with a keyword-matched disease name: 425; unique diseases: 53.
+- CTD evidence_type: direct 175 rows, inferred 250 rows (inferred = CTD inference via a gene, not a curated chemical-disease statement).
 - Substances with a CTD match: 16/22; queried with no match: 6.
-- Substances with a keyword-matched ClinicalTrials.gov condition: 15/22; queried with no match: 7; matched conditions in total: 317.
+- Substances with a keyword-matched ClinicalTrials.gov condition: 15/22; queried with no match: 7; matched conditions in total: 328.
 - Substances matched in CTD or ClinicalTrials (union): 19/22; matched in neither: 3.
 - Per-substance counts are in `bonus_psychiatric_counts.csv` (psychiatric_link = yes / no).
 

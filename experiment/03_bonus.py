@@ -17,7 +17,9 @@ def input_path(name):
 KEYWORDS = (
     "psychiat", "depress", "anxiet", "schizophren", "bipolar", "psychos",
     "addict", "substance-related", "cognit", "dementia", "seizure", "epilep",
-    "sedation", "respiratory",
+    "sedation", "neurotox", "neurodegenerat", "neurodevelopment", "neurobehavior",
+    "neurolog", "neuropath", "parkinson", "alzheimer", "huntington",
+    "amyotrophic lateral sclerosis", "motor neuron disease", "multiple sclerosis",
 )
 PATTERN = re.compile("|".join(re.escape(x) for x in KEYWORDS), re.IGNORECASE)
 
