@@ -62,4 +62,4 @@ Added a human-only pathway collection layer for the ChEMBL target accessions, sc
     python -X utf8 data/collect_pathways.py
     python -X utf8 experiment/04_pathway_overlap.py
 
-The overlap layer adds 154 active/stressor pair rows and a detailed common-pathway table. It labels UniProt target-to-pathway edges `observed` and CTD chemical-to-pathway edges `inferred`. It is supplementary and does not change the existing final combination, 22 active compounds, or 6/154 pair result. Status distinguishes mapped, no results, and mapping failure. See `experiment/results/caveats.md` for interpretation limits.
+The overlap layer adds 154 active/stressor pair rows and a detailed common-pathway table. It labels UniProt target-to-pathway edges `observed` and CTD chemical-to-pathway edges `inferred`. It is supplementary and does not change the existing final combination, Fipronil × GABA-A 작용 약물(벤조디아제핀 4종, Zolpidem, Pentobarbital), 22 active compounds, or 6/154 pair result. Status distinguishes mapped, no results, and mapping failure. See `experiment/results/caveats.md` for interpretation limits.
