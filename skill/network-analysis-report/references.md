@@ -48,11 +48,11 @@ original publication rather than relying on the database export alone.
 
 ## R3 — Fipronil antagonises mammalian GABA-A, at a site distinct from picrotoxin
 
-Ikeda T, et al. Fipronil modulation of gamma-aminobutyric acid(A) receptors in
-rat dorsal root ganglion neurons.
-*Journal of Pharmacology and Experimental Therapeutics.* 2001.
-PMID: 11181924
-[volume/pages: verify on PubMed before submission]
+Ikeda T, Zhao X, Nagata K, Kono Y, Shono T, Yeh JZ, Narahashi T. Fipronil
+modulation of gamma-aminobutyric acid(A) receptors in rat dorsal root ganglion
+neurons. *Journal of Pharmacology and Experimental Therapeutics.*
+2001;296(3):914-921. PMID: 11181924
+(verified against the PubMed record, 2026-12-17)
 
 **Supports:** Fipronil suppresses GABA-induced whole-cell currents in both closed
 and activated receptor states. Co-application experiments with picrotoxinin
@@ -87,10 +87,10 @@ ChEMBL hit on Q16445 (GABRA6) for fipronil.
 
 ## R5 — Benzodiazepines as first-line for seizures from another AOP 10 stressor
 
-In-hospital outcomes and delayed neurologic sequelae of seizure-related
-endosulfan poisoning. *Seizure: European Journal of Epilepsy.* 2017.
-Article S1059-1311(17)30030-4
-[volume/pages: verify before submission]
+Moon JM, Chun BJ, Lee SD. In-hospital outcomes and delayed neurologic sequelae
+of seizure-related endosulfan poisoning. *Seizure: European Journal of
+Epilepsy.* 2017;51:43-49. DOI: 10.1016/j.seizure.2017.07.009
+(verified against the publisher record, 2026-12-17)
 
 **Supports:** Benzodiazepines are recommended as first-line agents for
 seizure-related endosulfan poisoning; lorazepam administration was independently

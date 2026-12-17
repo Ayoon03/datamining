@@ -3,7 +3,11 @@
 데이터 마이닝 기말 프로젝트. INCB 국제통제 물질 320종을 대상으로 여러 공개
 데이터베이스를 연결해, 신경계 부작용에 함께 관여할 가능성이 있는 물질 조합을 찾는다.
 
-**현재 상태: 데이터 수집 완료, 분석 착수 전**
+**현재 상태: 데이터 수집·분석·시각화 완료, 보고서 생성 전**
+
+최종 결과: AOP 10(GABA-A picrotoxin 부위 결합 → 발작) 경로에서, 교차쌍 154개 중
+공유 활성 GABA-A 표적이 있는 6쌍이 모두 **Fipronil × 벤조디아제핀 계열**이며
+방향은 **길항(antagonistic)** 이다. 근거는 `experiment/results/`, 한계는 `caveats.md`.
 
 ## 폴더
 
@@ -12,8 +16,11 @@
 | `source/` | 원본 자료 (INCB Yellow/Green List PDF, PubChem 대조표, 수업안내) |
 | `data/` | DB에서 추출한 CSV와 수집 스크립트. 모든 행에 `source_url`·`retrieved` 보존 |
 | `data/SOURCES.md` | DB별 질문·접근방법·레코드 수·조회일 |
-| `experiment/` | 검증 스크립트, `attempt_log.md` (시도·실수·개선 기록) |
-| `report/` | 수집 결과 요약과 검증 근거 JSON |
+| `data/subset/` | 분석용 46종 서브셋 (용량 때문에 제외한 전체 파일의 대체 입력) |
+| `scripts/` | ClinPGx·ClinicalTrials.gov 수집 스크립트 (`collect_clinical_sources.py`) |
+| `experiment/` | 분석·검증 스크립트, `attempt_log.md` (시도·실수·개선 기록) |
+| `experiment/results/` | 분석 산출 CSV·요약 MD와 `figures/` 의 matplotlib 그림 6장 |
+| `report/` | 수집 결과 요약과 검증 근거 JSON. **최종 보고서는 아직 없다** |
 | `skill/network-analysis-report/` | 보고서 작성 지침 (Solar Pro 4가 읽는다) |
 
 ## 수집 현황

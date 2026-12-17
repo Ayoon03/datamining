@@ -23,8 +23,29 @@ OUT.mkdir(parents=True, exist_ok=True)
 PCHEMBL_MIN = 5.0          # pChEMBL 5 = IC50/Ki/EC50 10 uM. 고신뢰 부분집합 기준
 
 
+def require(name):
+    """이 스크립트는 전체 파일이 있어야 한다.
+
+    02_build_network.py / 03_bonus.py 는 `data/subset/` 의 46종 서브셋으로도 돌지만,
+    01은 그 46종을 **찾아내는** 선별 단계다. 서브셋으로 돌리면 입력이 곧 출력이 되어
+    (320종 중 92종 -> 46종) 숫자가 달라지므로 서브셋 대체를 허용하지 않는다.
+    커밋된 `experiment/results/` 의 산출물이 전체 파일로 돌린 공식 결과다.
+    """
+    path = DATA / name
+    if not path.exists():
+        raise SystemExit(
+            f"[01_target_overlap] 필요한 전체 파일이 없다: {path}\n"
+            "  이 파일은 용량 때문에 .gitignore 로 제외돼 있다 (README '용량 때문에 제외한 파일').\n"
+            "  복원: python -X utf8 data/collect_all.py  (조회 조건은 data/SOURCES.md)\n"
+            "  data/subset/ 의 서브셋은 이 선별 단계의 결과물이므로 입력으로 쓰지 않는다.\n"
+            "  재수집 없이 결과만 필요하면 커밋된 experiment/results/overlap_summary.md,\n"
+            "  chem_ke_links.csv, ao_candidates.csv 를 그대로 쓴다. 보고서 작성에는 이 산출물만 있으면 된다."
+        )
+    return path
+
+
 def rows(name):
-    with open(DATA / name, encoding="utf-8-sig", newline="") as f:
+    with open(require(name), encoding="utf-8-sig", newline="") as f:
         yield from csv.DictReader(f)
 
 
