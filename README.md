@@ -6,7 +6,7 @@
 **현재 상태: 데이터 수집·분석·시각화 완료, 보고서 생성 전**
 
 최종 결과: AOP 10(GABA-A picrotoxin 부위 결합 → 발작) 경로에서, 교차쌍 154개 중
-공유 활성 GABA-A 표적이 있는 6쌍이 모두 **Fipronil × 벤조디아제핀 계열**이며
+공유 활성 GABA-A 표적이 있는 6쌍이 모두 **Fipronil × GABA-A 작용 약물(벤조디아제핀 4종, Zolpidem, Pentobarbital)**이며
 방향은 **길항(antagonistic)** 이다. 근거는 `experiment/results/`, 한계는 `caveats.md`.
 
 ## 폴더
