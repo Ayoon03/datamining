@@ -1,0 +1,13 @@
+uniprot,species,hgnc_symbol,query_status,pathway_count,pathway_ids,pathway_names,db,release,source_sha256,source_url,retrieved
+P08219,Bos taurus,,no_results,0,,,Reactome,98,e16cf600292fc592957daf696ab5ffd9373ed6b49582def5988ec5bedfcc48cf,https://reactome.org/download/current/UniProt2Reactome.txt,2026-12-17T18:33:01+09:00
+P14867,Homo sapiens,GABRA1,mapped,2,R-HSA-1236394;R-HSA-977443,Signaling by ERBB4;GABA receptor activation,Reactome,98,e16cf600292fc592957daf696ab5ffd9373ed6b49582def5988ec5bedfcc48cf,https://reactome.org/download/current/UniProt2Reactome.txt,2026-12-17T18:33:01+09:00
+P16305,Mus musculus,,no_results,0,,,Reactome,98,e16cf600292fc592957daf696ab5ffd9373ed6b49582def5988ec5bedfcc48cf,https://reactome.org/download/current/UniProt2Reactome.txt,2026-12-17T18:33:01+09:00
+P19150,Gallus gallus,,no_results,0,,,Reactome,98,e16cf600292fc592957daf696ab5ffd9373ed6b49582def5988ec5bedfcc48cf,https://reactome.org/download/current/UniProt2Reactome.txt,2026-12-17T18:33:01+09:00
+P19969,Rattus norvegicus,,no_results,0,,,Reactome,98,e16cf600292fc592957daf696ab5ffd9373ed6b49582def5988ec5bedfcc48cf,https://reactome.org/download/current/UniProt2Reactome.txt,2026-12-17T18:33:01+09:00
+P30191,Rattus norvegicus,,no_results,0,,,Reactome,98,e16cf600292fc592957daf696ab5ffd9373ed6b49582def5988ec5bedfcc48cf,https://reactome.org/download/current/UniProt2Reactome.txt,2026-12-17T18:33:01+09:00
+P31644,Homo sapiens,GABRA5,mapped,1,R-HSA-977443,GABA receptor activation,Reactome,98,e16cf600292fc592957daf696ab5ffd9373ed6b49582def5988ec5bedfcc48cf,https://reactome.org/download/current/UniProt2Reactome.txt,2026-12-17T18:33:01+09:00
+P62812,Mus musculus,,no_results,0,,,Reactome,98,e16cf600292fc592957daf696ab5ffd9373ed6b49582def5988ec5bedfcc48cf,https://reactome.org/download/current/UniProt2Reactome.txt,2026-12-17T18:33:01+09:00
+P62813,Rattus norvegicus,,no_results,0,,,Reactome,98,e16cf600292fc592957daf696ab5ffd9373ed6b49582def5988ec5bedfcc48cf,https://reactome.org/download/current/UniProt2Reactome.txt,2026-12-17T18:33:01+09:00
+Q16445,Homo sapiens,GABRA6,mapped,1,R-HSA-977443,GABA receptor activation,Reactome,98,e16cf600292fc592957daf696ab5ffd9373ed6b49582def5988ec5bedfcc48cf,https://reactome.org/download/current/UniProt2Reactome.txt,2026-12-17T18:33:01+09:00
+Q8BHJ7,Mus musculus,,no_results,0,,,Reactome,98,e16cf600292fc592957daf696ab5ffd9373ed6b49582def5988ec5bedfcc48cf,https://reactome.org/download/current/UniProt2Reactome.txt,2026-12-17T18:33:01+09:00
+Q90845,Gallus gallus,,no_results,0,,,Reactome,98,e16cf600292fc592957daf696ab5ffd9373ed6b49582def5988ec5bedfcc48cf,https://reactome.org/download/current/UniProt2Reactome.txt,2026-12-17T18:33:01+09:00

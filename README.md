@@ -53,3 +53,13 @@
     .venv/Scripts/python -X utf8 data/collect_all.py
 
 완료된 항목은 건너뛰고 이어서 수집한다.
+
+
+## Pathway data layer (2026-12-17)
+
+Added a human-only pathway collection layer for the ChEMBL target accessions, scoped CTD human genes, and mapped CTD chemicals, including the MIE 667 nodes and stressors. Reactome release 98, CTD pathway bulk files, and the latest official human WikiPathways GMT (2026-12-11) are recorded in `data/SOURCES.md`. KEGG was not collected. The collector is resumable and reuses its pinned source snapshot; run it with:
+
+    python -X utf8 data/collect_pathways.py
+    python -X utf8 experiment/04_pathway_overlap.py
+
+The overlap layer adds 154 active/stressor pair rows and a detailed common-pathway table. It labels UniProt target-to-pathway edges `observed` and CTD chemical-to-pathway edges `inferred`. It is supplementary and does not change the existing final combination, 22 active compounds, or 6/154 pair result. Status distinguishes mapped, no results, and mapping failure. See `experiment/results/caveats.md` for interpretation limits.

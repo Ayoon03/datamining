@@ -31,3 +31,7 @@ data/clinicaltrials.csv
 report/aop_accession_format_revision/collection_state_before.sqlite
 report/aop_accession_format_revision/aop_events.csv
 report/aop_accession_format_revision/aop_kers.csv
+
+# Pathway collector resumable local state
+data/pathway_collection_state.sqlite*
+data/pathway_collection.lock

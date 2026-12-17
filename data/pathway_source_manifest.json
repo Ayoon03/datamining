@@ -1,0 +1,50 @@
+{
+  "snapshot_created": "2026-12-17T18:33:01+09:00",
+  "reactome_release": "98",
+  "reactome_version_url": "https://reactome.org/ContentService/data/database/version",
+  "sources": {
+    "reactome_uniprot": {
+      "url": "https://reactome.org/download/current/UniProt2Reactome.txt",
+      "filename": "pathway_UniProt2Reactome.txt",
+      "sha256": "e16cf600292fc592957daf696ab5ffd9373ed6b49582def5988ec5bedfcc48cf",
+      "retrieved": "2026-12-17T18:32:37+09:00"
+    },
+    "reactome_pathways": {
+      "url": "https://reactome.org/download/current/ReactomePathways.txt",
+      "filename": "pathway_ReactomePathways.txt",
+      "sha256": "b8103a50d625ffb6acd18cddffcce0ceb0fdf36b19392d104c32bb1fcc7e2f9f",
+      "retrieved": "2026-12-17T18:32:38+09:00"
+    },
+    "reactome_hierarchy": {
+      "url": "https://reactome.org/download/current/ReactomePathwaysRelation.txt",
+      "filename": "pathway_ReactomePathwaysRelation.txt",
+      "sha256": "aa3609ee852442899b400bf4817b36311d820883ecd75259ed77531d93d8f1dc",
+      "retrieved": "2026-12-17T18:32:38+09:00"
+    },
+    "ctd_gene_pathways": {
+      "url": "https://ctdbase.org/reports/CTD_genes_pathways.tsv.gz",
+      "filename": "pathway_CTD_genes_pathways.tsv.gz",
+      "sha256": "d8066a4ddff4ab509b236917d685e4b30a64a6092a1aa1aaa4d3313e160b1763",
+      "retrieved": "2026-12-17T18:32:41+09:00"
+    },
+    "ctd_chemical_pathways": {
+      "url": "https://ctdbase.org/reports/CTD_chem_pathways_enriched.tsv.gz",
+      "filename": "pathway_CTD_chem_pathways_enriched.tsv.gz",
+      "sha256": "0c41ebbd73d580f7c39f87d82a9b14f54cad498f22af65c93a5366288bed765d",
+      "retrieved": "2026-12-17T18:33:00+09:00"
+    },
+    "wikipathways": {
+      "url": "https://data.wikipathways.org/current/gmt/wikipathways-20261211-gmt-Homo_sapiens.gmt",
+      "filename": "pathway_wikipathways-20261211-gmt-Homo_sapiens.gmt",
+      "sha256": "1266d03c6e1ec2db52a36d06d82c3679b63482c1cfb4eafebf7ef2f16c478c18",
+      "retrieved": "2026-12-17T18:33:00+09:00"
+    }
+  },
+  "wikipathways": {
+    "url": "https://data.wikipathways.org/current/gmt/wikipathways-20261211-gmt-Homo_sapiens.gmt",
+    "filename": "wikipathways-20261211-gmt-Homo_sapiens.gmt",
+    "retrieved": "2026-12-17T18:33:00+09:00",
+    "sha256": "1266d03c6e1ec2db52a36d06d82c3679b63482c1cfb4eafebf7ef2f16c478c18"
+  },
+  "reactome_version_retrieved": "2026-12-17T18:33:01+09:00"
+}

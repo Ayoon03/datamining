@@ -13,3 +13,13 @@ ChEMBL의 UNIPROT 노드와 CTD의 SYMBOL 노드를 합치지 않았다. 같은 
 
 ## 4. AOP-Wiki 상태
 현재 덤프에 author_status 필드가 없어 do_not_cite=unknown이다. 보고서에 쓰는 AOP는 해당 페이지에서 직접 확인한다.
+
+## Pathway layer (2026-12-17)
+
+- Reactome and WikiPathways outputs are restricted to human pathways. The input source organism is retained; non-human UniProt accessions therefore commonly have `no_results` in the human Reactome mapping.
+- `observed` means the ChEMBL target UniProt accession has a Reactome pathway mapping. It does not establish that the tested chemical activated, inhibited, or caused that pathway response.
+- `inferred` means CTD supplies a chemical-to-pathway enrichment record. It is an association derived from CTD's gene/pathway evidence, not a direct chemical perturbation measurement.
+- CTD bulk pathway files contain both Reactome and KEGG records. Only `REACT:` records were emitted. KEGG was not queried or collected.
+- WikiPathways human GMT encodes NCBI Gene IDs. The join to gene symbols uses exact GeneID values from the existing CTD records; aliases were not inferred.
+- CTD chemical status is per input chemical key: 92 mapped to at least one pathway, 96 had a completed query with no pathway rows, and 139 could not be assigned one unique CTD identifier (132 absent, six ambiguous, and unresolved RDX).
+- A pathway shared by a compound and stressor is a supplemental overlap only. It does not alter the existing compound screen, interaction interpretation, or original 22-compound/6-of-154 result.
