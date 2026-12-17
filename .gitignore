@@ -35,3 +35,8 @@ report/aop_accession_format_revision/aop_kers.csv
 # Pathway collector resumable local state
 data/pathway_collection_state.sqlite*
 data/pathway_collection.lock
+
+# Disease-layer local resume state and oversized uncompressed partial output
+data/disease_collection_state.sqlite*
+data/disease_collection.lock
+data/disease_genes.csv
