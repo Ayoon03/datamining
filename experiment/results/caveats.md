@@ -23,3 +23,4 @@ ChEMBL의 UNIPROT 노드와 CTD의 SYMBOL 노드를 합치지 않았다. 같은 
 - WikiPathways human GMT encodes NCBI Gene IDs. The join to gene symbols uses exact GeneID values from the existing CTD records; aliases were not inferred.
 - CTD chemical status is per input chemical key: 92 mapped to at least one pathway, 96 had a completed query with no pathway rows, and 139 could not be assigned one unique CTD identifier (132 absent, six ambiguous, and unresolved RDX).
 - A pathway shared by a compound and stressor is a supplemental overlap only. It does not alter the existing compound screen, interaction interpretation, or original 22-compound/6-of-154 result.
+- Shared pathway counts reflect research volume and must not be used to rank combinations. The highest shared-pathway count is Endosulfan × Pentobarbital, not Fipronil.

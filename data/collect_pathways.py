@@ -13,6 +13,7 @@ import re
 import sys
 from collections import defaultdict
 from datetime import datetime
+from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -62,6 +63,13 @@ def sha256(path: Path):
     return h.hexdigest()
 
 
+def release_date(meta):
+    value = meta.get("last_modified", "")
+    if not value:
+        return ""
+    return parsedate_to_datetime(value).date().isoformat()
+
+
 def current_wikipathways_url(session):
     class Links(HTMLParser):
         def __init__(self):
@@ -102,7 +110,8 @@ def main():
             filename = "pathway_" + (wp_name if key == "wikipathways" else Path(url).name)
             path, info = context.download(url, filename, "pathways")
             downloaded[key] = {"path": path, "url": url, "filename": filename,
-                               "sha256": info["sha256"], "retrieved": info["retrieved"]}
+                               "sha256": info["sha256"], "retrieved": info["retrieved"],
+                               "last_modified": info.get("last_modified", "")}
 
         if manifest_old.get("reactome_release"):
             reactome_release = manifest_old["reactome_release"]
@@ -294,6 +303,7 @@ def main():
 
         # CTD gene-pathway annotations. Only target human genes are emitted.
         ctd_gene_meta = downloaded["ctd_gene_pathways"]
+        ctd_gene_release = release_date(ctd_gene_meta)
         gene_pathway_counts = defaultdict(int)
         for row in as_csv(ctd_gene_meta["path"], comments=("#",)):
             if len(row) < 4:
@@ -306,7 +316,7 @@ def main():
             context.append("ctd_gene_pathways.csv", digest(js([geneid, pid, ctd_gene_meta["sha256"]])), {
                 "gene_id": geneid, "gene_symbol": symbol, "organism": "Homo sapiens", "pathway_id": pid, "pathway_name": pname,
                 "inference_score": "", "inference_gene_symbols": "", "pubmed_ids": "", "db": "CTD",
-                "release": "", "source_sha256": ctd_gene_meta["sha256"], "source_url": ctd_gene_meta["url"], "retrieved": ctd_gene_meta["retrieved"]})
+                "release": ctd_gene_release, "source_sha256": ctd_gene_meta["sha256"], "source_url": ctd_gene_meta["url"], "retrieved": ctd_gene_meta["retrieved"]})
         # WikiPathways human GMT. Gene symbols are exact tokens; no aliases inferred.
         wp_meta = downloaded["wikipathways"]
         wp_counts = defaultdict(int)
@@ -337,6 +347,7 @@ def main():
 
         # CTD chemical-pathway enrichment file, scoped to mapped project chemicals.
         chem_meta = downloaded["ctd_chemical_pathways"]
+        ctd_chemical_release = release_date(chem_meta)
         chem_pathway_counts = defaultdict(int)
         queried_cids = set(chemical_ids)
         for row in as_csv(chem_meta["path"], comments=("#",)):
@@ -355,7 +366,7 @@ def main():
                 "pathway_id": pid, "pathway_name": row[3], "p_value": row[5], "corrected_p_value": row[6],
                 "inference_gene_count": row[7], "pathway_gene_count": row[8], "background_gene_count": row[9],
                 "inference_gene_ids": row[10],
-                "organism": "Homo sapiens", "db": "CTD", "release": "", "source_sha256": chem_meta["sha256"],
+                "organism": "Homo sapiens", "db": "CTD", "release": ctd_chemical_release, "source_sha256": chem_meta["sha256"],
                 "source_url": chem_meta["url"], "retrieved": chem_meta["retrieved"]})
 
         # Coverage status: separate invalid/unresolved identifiers from valid queries with no rows.
@@ -382,11 +393,11 @@ def main():
 
         source_by_query = {
             ("Reactome", "UniProt"): (reactome_meta["url"], retrieved, release, reactome_meta["sha256"]),
-            ("CTD", "gene_symbol"): (ctd_gene_meta["url"], ctd_gene_meta["retrieved"], "", ctd_gene_meta["sha256"]),
+            ("CTD", "gene_symbol"): (ctd_gene_meta["url"], ctd_gene_meta["retrieved"], ctd_gene_release, ctd_gene_meta["sha256"]),
             ("WikiPathways", "gene_symbol"): (wp_meta["url"], wp_meta["retrieved"], wp_name.split("-")[1], wp_meta["sha256"]),
             ("CTD", "chemical"): (
                 chem_meta["url"] + ";" + ";".join(sorted(chemical_mapping_urls)),
-                chem_meta["retrieved"] + ";" + ";".join(sorted(chemical_mapping_retrieved)), "",
+                chem_meta["retrieved"] + ";" + ";".join(sorted(chemical_mapping_retrieved)), ctd_chemical_release,
                 chem_meta["sha256"] + ";" + sha256(DATA / "ctd_mapping.csv")),
         }
         # Stable target inventory supports exact node accounting by node type.

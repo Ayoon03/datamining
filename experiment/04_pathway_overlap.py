@@ -17,6 +17,11 @@ def read_csv(path):
         return list(csv.DictReader(f))
 
 
+def normalize_pathway_id(pathway_id):
+    """Strip the CTD namespace for comparison without losing source IDs."""
+    return pathway_id.removeprefix("REACT:")
+
+
 def write_csv(path, columns, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".part")
@@ -41,18 +46,22 @@ def main():
     ctd_chemical = read_csv(DATA / "pathway_ctd_chemical_pathways.csv")
     status = read_csv(DATA / "pathway_collection_status.csv")
     pathways = read_csv(DATA / "pathway_reactome_pathways.csv")
-    pathway_name = {r["pathway_id"]: r["pathway_name"] for r in pathways}
+    pathway_name = {normalize_pathway_id(r["pathway_id"]): r["pathway_name"] for r in pathways}
     accession_to_pathways = defaultdict(set)
     reactome_prov = {}
     for row in reactome:
-        accession_to_pathways[row["node_id"]].add(row["pathway_id"])
-        reactome_prov[row["pathway_id"]] = row
+        pid = normalize_pathway_id(row["pathway_id"])
+        accession_to_pathways[row["node_id"]].add(pid)
+        reactome_prov[pid] = row
     chemical_to_pathways = defaultdict(set)
     ctd_prov = {}
+    ctd_original_ids = defaultdict(set)
     for row in ctd_chemical:
+        pid = normalize_pathway_id(row["pathway_id"])
         for key in filter(None, row["inchikeys"].split(";")):
-            chemical_to_pathways[key].add(row["pathway_id"])
-            ctd_prov[(key, row["pathway_id"])] = row
+            chemical_to_pathways[key].add(pid)
+            ctd_prov[(key, pid)] = row
+            ctd_original_ids[(key, pid)].add(row["pathway_id"])
 
     active_targets = {r["inchikey"]: set(filter(None, r["active_proteins"].split(";"))) for r in membership}
     stressor_targets = defaultdict(set)
@@ -71,14 +80,16 @@ def main():
                 prov = reactome_prov[pid]
                 edges[(key, pid, "observed")] = {
                     "chemical_name": compound["substance_name"], "inchikey": key, "node_id": accession,
-                    "pathway_id": pid, "pathway_name": pathway_name.get(pid, ""), "edge_kind": "observed",
+                    "pathway_id": pid, "pathway_id_original": prov["pathway_id"],
+                    "pathway_name": pathway_name.get(pid, ""), "edge_kind": "observed",
                     "db": "Reactome", "release": prov["release"], "source_sha256": prov["source_sha256"],
                     "source_url": prov["source_url"], "retrieved": prov["retrieved"]}
         for pid in sorted(chemical_to_pathways.get(key, ())):
             prov = ctd_prov[(key, pid)]
             edges[(key, pid, "inferred")] = {
                 "chemical_name": compound["substance_name"], "inchikey": key, "node_id": prov["chemical_id"],
-                "pathway_id": pid, "pathway_name": prov["pathway_name"], "edge_kind": "inferred", "db": "CTD",
+                "pathway_id": pid, "pathway_id_original": ";".join(sorted(ctd_original_ids[(key, pid)])),
+                "pathway_name": pathway_name.get(pid) or prov["pathway_name"], "edge_kind": "inferred", "db": "CTD",
                 "release": prov["release"], "source_sha256": prov["source_sha256"],
                 "source_url": prov["source_url"], "retrieved": prov["retrieved"]}
     for compound in stressors:
@@ -90,24 +101,28 @@ def main():
                 prov = reactome_prov[pid]
                 edges[(key, pid, "observed")] = {
                     "chemical_name": compound["substance_name"], "inchikey": key, "node_id": accession,
-                    "pathway_id": pid, "pathway_name": pathway_name.get(pid, ""), "edge_kind": "observed",
+                    "pathway_id": pid, "pathway_id_original": prov["pathway_id"],
+                    "pathway_name": pathway_name.get(pid, ""), "edge_kind": "observed",
                     "db": "Reactome", "release": prov["release"], "source_sha256": prov["source_sha256"],
                     "source_url": prov["source_url"], "retrieved": prov["retrieved"]}
         for pid in sorted(chemical_to_pathways.get(key, ())):
             prov = ctd_prov[(key, pid)]
             edges[(key, pid, "inferred")] = {
                 "chemical_name": compound["substance_name"], "inchikey": key, "node_id": prov["chemical_id"],
-                "pathway_id": pid, "pathway_name": prov["pathway_name"], "edge_kind": "inferred", "db": "CTD",
+                "pathway_id": pid, "pathway_id_original": ";".join(sorted(ctd_original_ids[(key, pid)])),
+                "pathway_name": pathway_name.get(pid) or prov["pathway_name"], "edge_kind": "inferred", "db": "CTD",
                 "release": prov["release"], "source_sha256": prov["source_sha256"],
                 "source_url": prov["source_url"], "retrieved": prov["retrieved"]}
 
     write_csv(RESULTS / "pathway_edges.csv",
-              ["chemical_name", "inchikey", "node_id", "pathway_id", "pathway_name", "edge_kind", "db", "release", "source_sha256", "source_url", "retrieved"],
+              ["chemical_name", "inchikey", "node_id", "pathway_id", "pathway_id_original", "pathway_name", "edge_kind", "db", "release", "source_sha256", "source_url", "retrieved"],
               [edges[k] for k in sorted(edges)])
 
     by_key_path_kind = defaultdict(set)
+    by_key_path_original = defaultdict(set)
     for key, pid, kind in edges:
         by_key_path_kind[(key, pid)].add(kind)
+        by_key_path_original[(key, pid)].add(edges[(key, pid, kind)]["pathway_id_original"])
     overlap = []
     common = []
     edge_meta = {"Reactome": None, "CTD": None}
@@ -133,6 +148,8 @@ def main():
                 "stressor_name": stressor["substance_name"], "stressor_inchikey": skey,
                 "active_pathway_count": len(apaths), "stressor_pathway_count": len(spaths),
                 "shared_pathway_count": len(shared), "shared_pathway_ids": ";".join(shared),
+                "shared_pathway_ids_original": ";".join(sorted({original for pid in shared for original in
+                    by_key_path_original[(akey, pid)] | by_key_path_original[(skey, pid)]})),
                 "shared_pathway_names": ";".join(pathway_name.get(pid, "") for pid in shared),
                 "edge_kind": "shared observed/inferred pathway membership", "db": "Reactome;CTD",
                 "release": all_releases, "source_sha256": all_hashes, "source_url": all_source_url,
@@ -143,7 +160,11 @@ def main():
                 common.append({
                     "active_name": active["substance_name"], "active_inchikey": akey,
                     "stressor_name": stressor["substance_name"], "stressor_inchikey": skey,
-                    "pathway_id": pid, "pathway_name": pathway_name.get(pid, ""),
+                    "pathway_id": pid,
+                    "pathway_id_original": ";".join(sorted(by_key_path_original[(akey, pid)] | by_key_path_original[(skey, pid)])),
+                    "active_pathway_id_original": ";".join(sorted(by_key_path_original[(akey, pid)])),
+                    "stressor_pathway_id_original": ";".join(sorted(by_key_path_original[(skey, pid)])),
+                    "pathway_name": pathway_name.get(pid, "") or ctd_prov.get((akey, pid), {}).get("pathway_name", "") or ctd_prov.get((skey, pid), {}).get("pathway_name", ""),
                     "active_edge_kind": ";".join(a_kinds), "stressor_edge_kind": ";".join(s_kinds),
                     "edge_kind": ";".join(sorted(set(a_kinds + s_kinds))), "db": "Reactome;CTD",
                     "release": all_releases, "source_sha256": all_hashes, "source_url": all_source_url,
@@ -152,7 +173,8 @@ def main():
         raise AssertionError(f"Expected 154 active/stressor pairs; got {len(overlap)}")
     write_csv(RESULTS / "pathway_overlap.csv", list(overlap[0]), overlap)
     write_csv(RESULTS / "pathway_common_pathways.csv", list(common[0]) if common else [
-        "active_name", "active_inchikey", "stressor_name", "stressor_inchikey", "pathway_id", "pathway_name",
+        "active_name", "active_inchikey", "stressor_name", "stressor_inchikey", "pathway_id", "pathway_id_original",
+        "active_pathway_id_original", "stressor_pathway_id_original", "pathway_name",
         "active_edge_kind", "stressor_edge_kind", "edge_kind", "db", "release", "source_sha256", "source_url", "retrieved"], common)
 
     statuses = {(r["db"], r["node_id"]): r for r in status if r["node_type"] == "UniProt"}
@@ -169,6 +191,16 @@ def main():
                          "source_url": state.get("source_url", ""), "retrieved": state.get("retrieved", "")})
     if len(mie_rows) != 12:
         raise AssertionError(f"Expected 12 MIE 667 UniProt lookup rows; got {len(mie_rows)}")
+    common_keys = [(r["active_inchikey"], r["stressor_inchikey"], r["pathway_id"]) for r in common]
+    if len(common_keys) != len(set(common_keys)):
+        raise AssertionError("Duplicate aggregate active/stressor/pathway rows remain")
+    if any(not r["pathway_name"].strip() for r in common):
+        raise AssertionError("A shared pathway is missing its Reactome pathway name")
+    pair_counts = defaultdict(int)
+    for r in common:
+        pair_counts[(r["stressor_name"], r["active_name"])] += 1
+    if pair_counts and max(pair_counts, key=pair_counts.get) != ("Endosulfan", "PENTOBARBITAL"):
+        raise AssertionError(f"Unexpected top pair by shared pathways: {max(pair_counts, key=pair_counts.get)}")
     write_csv(RESULTS / "pathway_mie667.csv", list(mie_rows[0]), mie_rows)
     print("MIE 667 UniProt pathway lookup (Reactome human release)")
     print("UniProt | Species | Status | Pathways")
