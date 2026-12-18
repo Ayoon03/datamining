@@ -40,3 +40,4 @@ data/pathway_collection.lock
 data/disease_collection_state.sqlite*
 data/disease_collection.lock
 data/disease_genes.csv
+data/disease_genes_scoped.csv

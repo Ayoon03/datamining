@@ -24,3 +24,13 @@ ChEMBL의 UNIPROT 노드와 CTD의 SYMBOL 노드를 합치지 않았다. 같은 
 - CTD chemical status is per input chemical key: 92 mapped to at least one pathway, 96 had a completed query with no pathway rows, and 139 could not be assigned one unique CTD identifier (132 absent, six ambiguous, and unresolved RDX).
 - A pathway shared by a compound and stressor is a supplemental overlap only. It does not alter the existing compound screen, interaction interpretation, or original 22-compound/6-of-154 result.
 - Shared pathway counts reflect research volume and must not be used to rank combinations. The highest shared-pathway count is Endosulfan × Pentobarbital, not Fipronil.
+
+
+## CTD disease-gene layer (2026-12-18)
+
+- The CTD disease-gene full scan was not completed. The handoff's `7,525,597` is a source rows scanned counter, not the number of collected associations. The current local association CSV contains 13,426,223 rows, but no persisted scan offset or source-row denominator is available, so the scan percentage cannot be reconstructed.
+- Coverage is partial. A gene missing from these results does not mean that the gene has no disease association.
+- The local `disease_genes.csv` has blank `gene_symbol` values. The scoped file therefore uses only unambiguous, exact GeneID-to-symbol pairs from the existing CTD gene-pathway table; that crosswalk covers 2,572 of 4,494 project symbols. It maps 1,364 disease-associated symbols in the available partial data.
+- Disease-to-pathway and disease collection-status files are header-only because the scan was interrupted. The reported disease-pathway overlap is therefore zero observed joins, not evidence of no shared pathways.
+- `MESH:D012640` (Seizures) is flagged for the AOP 10 AO (Epileptic seizure). Direct and inferred CTD evidence counts are reported separately; neither establishes causation.
+- The zero disease-pathway joins likely reflect an identifier-system mismatch between CTD GeneIDs and symbol-keyed pathway joins; this diagnosis is unconfirmed and was not corrected.
