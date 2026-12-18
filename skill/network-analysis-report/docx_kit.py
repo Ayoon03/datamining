@@ -365,6 +365,47 @@ def table_from_csv(doc, rel: str, columns: list[str], caption: str,
     return table(doc, headers or columns, rows, caption, f"`{rel}`".replace("`", ""), col_widths_mm)
 
 
+def table_mie667_membership(doc, caption: str =
+                            "Active MIE 667 substances and the species recorded for their active accessions."):
+    """Add Table 2 with species labels sourced from existing active evidence rows."""
+    members = read_csv("experiment/results/mie667_membership.csv")
+    evidence = read_csv("experiment/results/evidence_table.csv")
+
+    species_by_compound_accession: dict[tuple[str, str], set[str]] = {}
+    for row in evidence:
+        if row.get("activity_call") != "active" or row.get("target_type") != "protein":
+            continue
+        target_id = row.get("target_id", "")
+        species = row.get("species", "").strip()
+        if target_id.startswith("UNIPROT:") and species:
+            accession = target_id.removeprefix("UNIPROT:")
+            species_by_compound_accession.setdefault((row["source_id"], accession), set()).add(species)
+
+    rows = []
+    for member in members:
+        if member.get("call") != "included":
+            continue
+        accessions = [value for value in member.get("active_proteins", "").split(";") if value]
+        species_labels = sorted({
+            species
+            for accession in accessions
+            for species in species_by_compound_accession.get((member["inchikey"], accession), set())
+        })
+        rows.append([
+            member["substance_name"],
+            "; ".join(accessions),
+            "; ".join(species_labels) if species_labels else "Not recorded",
+        ])
+
+    return table(
+        doc,
+        ["INCB substance", "Active UniProt accessions", "Species"],
+        rows,
+        caption,
+        "experiment/results/mie667_membership.csv; experiment/results/evidence_table.csv (species)",
+    )
+
+
 def references(doc, refs: list[str]):
     heading(doc, "References", 1)
     for r in refs:
