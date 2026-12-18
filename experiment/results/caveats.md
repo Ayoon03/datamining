@@ -34,3 +34,11 @@ ChEMBL의 UNIPROT 노드와 CTD의 SYMBOL 노드를 합치지 않았다. 같은 
 - Disease-to-pathway and disease collection-status files are header-only because the scan was interrupted. The reported disease-pathway overlap is therefore zero observed joins, not evidence of no shared pathways.
 - `MESH:D012640` (Seizures) is flagged for the AOP 10 AO (Epileptic seizure). Direct and inferred CTD evidence counts are reported separately; neither establishes causation.
 - The zero disease-pathway joins likely reflect an identifier-system mismatch between CTD GeneIDs and symbol-keyed pathway joins; this diagnosis is unconfirmed and was not corrected.
+
+
+## Metabolism overlap (2026-12-18)
+
+- This analysis uses existing CSVs only. The 117 CYP rows in `evidence_table.csv` all have `activity_call=reported`; this is a different criterion from an active binding call. Interpret the records as CTD-reported substrate, inhibition, metabolism, or other enzyme relationships, not binding affinity.
+- Shared enzyme symbols are database-record overlaps across sources. Species are source-specific; only explicit matching species are counted in the stricter field, and no orthology is inferred. ClinPGx records do not provide a species field here.
+- GABA-A receptor sharing and CYP/UGT metabolism sharing are distinct mechanisms and may have different directions. Neither by itself determines the net effect of a mixture.
+- The database records do not establish exposure, concentration, dose, clinical impact, or toxicity magnitude; none is estimated. Absence of a recorded enzyme association is not evidence that no relationship exists.
