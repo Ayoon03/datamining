@@ -344,20 +344,54 @@ def _page_count(out: Path):
         return None
 
 
-def save_and_check(doc, out: Path = OUT, max_pages: int = 20) -> bool:
-    """report/report.docx 로 저장하고 점검 결과를 출력한다. 실패 항목이 있으면 종료코드 1."""
-    out.parent.mkdir(parents=True, exist_ok=True)
-    doc.save(str(out))
-    ok = True
-    print(f"saved: {out}")
+def _text_width_emu(doc) -> int:
+    sec = doc.sections[0]
+    return int(sec.page_width - sec.left_margin - sec.right_margin)
 
+
+def fit_images(doc) -> int:
+    """문서의 모든 그림을 본문 폭(여백 안)과 높이 상한 안으로 줄인다. 비율은 유지한다.
+
+    add_picture(height=...) 처럼 높이만 정해 넣으면 가로로 긴 그림이 여백 밖으로 나간다.
+    save_and_check 가 저장 직전에 자동으로 부른다. 줄인 그림 수를 돌려준다.
+    """
+    max_w = _text_width_emu(doc)
+    max_h = int(Mm(MAX_FIG_H_MM))
+    n = 0
+    for shp in doc.inline_shapes:
+        w, h = int(shp.width), int(shp.height)
+        if w <= 0 or h <= 0:
+            continue
+        scale = min(1.0, max_w / w, max_h / h)
+        if scale < 0.999:
+            shp.width, shp.height = int(w * scale), int(h * scale)
+            n += 1
+    return n
+
+
+def _check(doc, out: Path, max_pages: int) -> bool:
+    ok = True
     with zipfile.ZipFile(out) as z:
         media = [n for n in z.namelist() if n.startswith("word/media/")]
         xml = z.read("word/document.xml").decode("utf-8")
     n_media = len(media)
-    good = n_media == len(FIGURES) and sorted(set(_state["figs_used"])) == sorted(FIGURES)
-    print(f"[{'OK' if good else 'FAIL'}] 삽입된 그림 {n_media}개 (기대 {len(FIGURES)}), 사용 {_state['figs_used']}")
+    good = n_media == len(FIGURES)
+    if _state["figs_used"]:
+        good &= sorted(set(_state["figs_used"])) == sorted(FIGURES)
+    print(f"[{'OK' if good else 'FAIL'}] 삽입된 그림 {n_media}개 (기대 {len(FIGURES)}: {', '.join(FIGURES)})")
     ok &= good
+
+    max_w = _text_width_emu(doc)
+    wide = [i + 1 for i, s in enumerate(doc.inline_shapes) if int(s.width) > max_w + 635]
+    print(f"[{'FAIL' if wide else 'OK'}] 그림 폭이 본문 폭({max_w / 36000:.0f}mm) 이내 {wide or ''}")
+    ok &= not wide
+
+    texts = [p.text.strip() for p in doc.paragraphs]
+    for label in ("Figure", "Table"):
+        nums = [int(m.group(1)) for t in texts if (m := re.match(rf"{label} (\d+)\.", t))]
+        seq = nums == list(range(1, len(nums) + 1))
+        print(f"[{'OK' if seq else 'FAIL'}] {label} 번호가 1부터 차례대로: {nums}")
+        ok &= seq
 
     bad_line = 'w:line="0"' in xml
     print(f"[{'FAIL' if bad_line else 'OK'}] 줄간격 0 없음")
@@ -376,12 +410,14 @@ def save_and_check(doc, out: Path = OUT, max_pages: int = 20) -> bool:
     print(f"[{'FAIL' if hangul else 'OK'}] 한글 없음 (영문 보고서) {hangul[:5] if hangul else ''}")
     ok &= not hangul
 
+    n_fig = len(doc.inline_shapes)
+    n_tab = len(doc.tables)
     body_chars = sum(len(p.text) for p in doc.paragraphs)
-    print(f"[INFO] 본문 글자 수(표 제외) {body_chars:,}, 표 {_state['tab']}개, 그림 {_state['fig']}개")
+    print(f"[INFO] 본문 글자 수(표 제외) {body_chars:,}, 표 {n_tab}개, 그림 {n_fig}개")
 
     pages = _page_count(out)
     if pages is None:
-        est = body_chars / 3300 + _state["fig"] * 0.45 + _state["tab"] * 0.3
+        est = body_chars / 3300 + n_fig * 0.45 + n_tab * 0.3
         print(f"[INFO] 쪽수 측정 도구 없음. 추정 {est:.1f}쪽 (본문 3,300자/쪽 + 그림·표)")
         if est > max_pages - 2:
             print("[FAIL] 추정 쪽수가 18쪽을 넘는다. 문장을 줄이고 다시 만든다.")
@@ -389,8 +425,40 @@ def save_and_check(doc, out: Path = OUT, max_pages: int = 20) -> bool:
     else:
         print(f"[{'OK' if pages <= max_pages else 'FAIL'}] 쪽수 {pages} (상한 {max_pages})")
         ok &= pages <= max_pages
+    return ok
 
+
+def save_and_check(doc, out: Path = OUT, max_pages: int = 20) -> bool:
+    """그림 크기를 본문 폭에 맞춘 뒤 report/report.docx 로 저장하고 점검한다. 실패하면 종료코드 1."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    n_fit = fit_images(doc)
+    if n_fit:
+        print(f"[INFO] 본문 폭을 넘는 그림 {n_fit}개를 비율 유지로 줄였다")
+    doc.save(str(out))
+    print(f"saved: {out}")
+    ok = _check(doc, out, max_pages)
     print("RESULT:", "PASS" if ok else "FAIL — 위 FAIL 항목을 고쳐 다시 실행한다")
     if not ok:
         sys.exit(1)
     return ok
+
+
+def check_file(out: Path = OUT, max_pages: int = 20) -> bool:
+    """이미 저장된 DOCX 를 다시 점검한다. 넘치는 그림은 줄여서 같은 파일에 다시 저장한다.
+
+        python -X utf8 skill/network-analysis-report/docx_kit.py report/report.docx
+    """
+    out = Path(out)
+    doc = Document(str(out))
+    n_fit = fit_images(doc)
+    if n_fit:
+        doc.save(str(out))
+        print(f"[INFO] 본문 폭을 넘는 그림 {n_fit}개를 비율 유지로 줄여 다시 저장했다: {out}")
+    ok = _check(doc, out, max_pages)
+    print("RESULT:", "PASS" if ok else "FAIL — 위 FAIL 항목을 고쳐 다시 실행한다")
+    return ok
+
+
+if __name__ == "__main__":
+    target = Path(sys.argv[1]) if len(sys.argv) > 1 else OUT
+    sys.exit(0 if check_file(target) else 1)

@@ -10,3 +10,6 @@
 5. 스크립트가 에러나 `RESULT: FAIL` 로 끝나면 `build_report.py` 를 고쳐 다시 실행한다.
    에러를 이유로 채팅 출력이나 Markdown 으로 넘어가지 않는다.
 6. 작업 중 사람에게 묻지 않는다. 저장 위치·구성은 지침이 정해 두었다.
+7. 그림은 `kit.figure(doc, "fig1")` ~ `"fig8"` 로만 넣는다. `add_picture` 를 직접 부르거나
+   `docx_kit` 함수를 build_report.py 에 다시 만들지 않는다(가로로 긴 그림이 본문 밖으로 나간다).
+   저장은 `kit.save_and_check(doc)`, 마지막에 `python -X utf8 skill/network-analysis-report/docx_kit.py report/report.docx` 로 한 번 더 확인한다.

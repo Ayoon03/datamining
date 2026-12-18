@@ -40,6 +40,14 @@ description: 이 저장소의 추출 자료와 분석 결과만 근거로 영문
 7. **보고서를 채팅에 출력했다.** 파일이 아니라 답변 본문으로 보고서가 나오면 실패다. 결과물은 `report/report.docx` 뿐이다.
 8. **스크립트가 에러로 멈추자 채팅 출력으로 넘어갔다.** `build_report.py` 가 예외(KeyError 등)나 `RESULT: FAIL` 로
    끝나면 에러 메시지를 읽고 `build_report.py` 를 고쳐 다시 실행한다. 에러는 중단 조건이 아니다.
+9. **그림이 본문 밖으로 나갔다.** `add_picture(..., height=Mm(105))` 처럼 높이만 주고 그림을 직접 넣어
+   가로로 긴 그림이 오른쪽 여백을 넘었다. 그림은 **`kit.figure(doc, "figN")` 로만** 넣는다.
+   `doc.add_picture`·`run.add_picture` 를 build_report.py 에서 직접 부르지 않는다.
+10. **`docx_kit` 함수를 build_report.py 안에 다시 만들었다.** 그 결과 그림 번호가 전부 `Figure 1.` 이 되고
+   그림이 6장만 들어갔다. `import docx_kit as kit` 로 불러 쓰기만 하고, 같은 일을 하는 함수를 새로 쓰지 않는다.
+11. **마지막 점검을 건너뛰었다.** 저장은 반드시 `kit.save_and_check(doc)` 로 한다(넘치는 그림을 본문 폭에 맞추고
+   그림 8장·번호 순서·폭을 검사한다). 끝난 뒤 `python -X utf8 skill/network-analysis-report/docx_kit.py report/report.docx`
+   를 한 번 더 실행해 `RESULT: PASS` 를 확인한다.
 
 # 0. 시작 전에
 
@@ -249,6 +257,14 @@ References 절에서 저자·연도·DOI 또는 PMID를 적는다. 블로그와 
 
 스크립트만 쓰고 끝내지 않는다. 실행이 `RESULT: FAIL` 로 끝나면 FAIL 항목을 고치고 다시 실행한다.
 
+그다음 저장된 파일을 독립적으로 다시 점검한다. 이 명령도 `RESULT: PASS` 여야 끝난다.
+
+    python -X utf8 skill/network-analysis-report/docx_kit.py report/report.docx
+
+**그림 크기 규칙:** 그림은 본문 폭(A4, 여백 25.4mm → 159mm)을 넘으면 안 된다. `kit.figure` 가 폭 160mm·높이 105mm
+상한 안에서 비율을 유지해 넣고, `save_and_check` 가 저장 직전에 넘치는 그림을 다시 줄인다. 그러므로 그림 크기를
+build_report.py 에서 따로 정하지 않는다(`width=`/`height=` 를 쓰지 않는다).
+
 ## build_report.py 의 뼈대
 
 아래 뼈대를 그대로 쓰고, `...` 자리에 4절 구조대로 영문 문장을 채운다.
@@ -296,7 +312,7 @@ kit.table_from_csv(doc, "experiment/results/aop10_stressor_incb_cross_pairs.csv"
 
 ...
 kit.references(doc, ["[R1] Mohamed F, et al. ... 2004;42(7). DOI: 10.1081/CLT-200041784.", ...])
-| `save_and_check(doc)` | Checks the saved report: eight figures, no zero line spacing, prohibited terms or Korean, required terms, and page count (measured with LibreOffice/Word when available, estimated otherwise) |
+| `save_and_check(doc)` | Shrinks any figure wider than the text width, then checks the saved report: eight figures, figure width, Figure/Table numbering, no zero line spacing, prohibited terms or Korean, required terms, and page count (measured with LibreOffice/Word when available, estimated otherwise) |
 ```
 
 ## docx_kit 함수
@@ -313,7 +329,7 @@ kit.references(doc, ["[R1] Mohamed F, et al. ... 2004;42(7). DOI: 10.1081/CLT-20
 | `read_csv(rel_path)` | CSV 를 dict 목록으로 (BOM 처리) |
 | `fmt(n)` | 천 단위 쉼표 |
 | `references(doc, refs)` | References 절 |
-| `save_and_check(doc)` | Checks the saved report: eight figures, no zero line spacing, prohibited terms or Korean, required terms, and page count (measured with LibreOffice/Word when available, estimated otherwise) |
+| `save_and_check(doc)` | Shrinks any figure wider than the text width, then checks the saved report: eight figures, figure width, Figure/Table numbering, no zero line spacing, prohibited terms or Korean, required terms, and page count (measured with LibreOffice/Word when available, estimated otherwise) |
 
 - 그림·표 번호는 도구가 등장 순서대로 붙인다. 본문에서 가리킬 때는 4절 표의 순서
   (fig1 -> Figure 1, fig2 -> Figure 2, fig3 -> Figure 3, fig5 -> Figure 4, fig4 -> Figure 5, fig6 -> Figure 6, fig7 -> Figure 7, fig8 -> Figure 8) follows section 4 order.
