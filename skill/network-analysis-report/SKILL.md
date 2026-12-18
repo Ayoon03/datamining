@@ -1,24 +1,69 @@
 ---
 name: network-analysis-report
-description: 이 저장소의 추출 자료와 분석 결과만 근거로 영문 보고서(20쪽 이하)를 작성한다. 저장소를 받아 보고서를 만들거나 다시 만들 때 가장 먼저 읽는다.
+description: 이 저장소의 추출 자료와 분석 결과만 근거로 영문 보고서(20쪽 이하)를 report/report.docx 로 만든다(Markdown 금지). 저장소를 받아 보고서를 만들거나 다시 만들 때 가장 먼저 읽는다.
 ---
 
 # 이 스킬이 하는 일
 
-저장소에 이미 들어 있는 DB 추출 자료와 분석 결과를 근거로 **영문 보고서**를 쓴다.
+저장소에 이미 들어 있는 DB 추출 자료와 분석 결과를 근거로 **영문 보고서를 DOCX 파일로** 만든다.
 새로 수집하거나 계산하지 않는다. 근거가 없는 내용은 지어내지 말고 빠진 것을 목록으로 돌려준다.
 
-## 결과물은 파일이다
+**이 지침을 수행하는 동안 사람에게 묻지 않는다.** 어디서 읽을지, 어디에 저장할지, 어떤 구성으로 쓸지는
+모두 이 지침이 정해 두었다. 정하지 않은 사소한 선택은 스스로 하고 마지막에 한 줄 적는다.
+멈추는 경우는 0.3절의 중단 조건뿐이며, 그때도 묻지 말고 이유를 출력하고 끝낸다.
 
-**보고서 본문을 답변에 출력하지 않는다.** 아래 두 파일을 저장소에 저장하는 것이 이 작업의 결과물이다.
+## 결과물은 DOCX 파일이다 — Markdown 은 실패다
 
 | 파일 | 무엇 |
 |---|---|
-| `report/build_report.py` | python-docx로 보고서를 조립하는 스크립트 |
-| `report/report.docx` | 그 스크립트를 실행해 만든 보고서 |
+| `report/build_report.py` | 보고서 문장을 담고 `docx_kit.py` 로 DOCX 를 조립하는 스크립트 (이 작업에서 새로 쓴다) |
+| `report/report.docx` | 그 스크립트를 **실행해서** 만든 최종 보고서 (제출물) |
+| `report/report.pdf` | LibreOffice 가 있으면 쪽수 검사 중 함께 생긴다. 없어도 된다 |
 
-답변에는 저장한 경로와 10절의 점검표만 쓴다. 본문을 채팅에 길게 풀어 쓰면 이 작업은 실패한 것이다.
-자세한 작성 방법은 10절에 있다. **10절을 먼저 읽고 시작한다.**
+- **`.md`, `.txt` 로 보고서를 저장하지 않는다.** 이전 실행에서 보고서를 `datamining_report.md` 로
+  홈 폴더에 저장해 실패했다. 제출 형식은 DOCX/PDF 이고, Markdown 에는 그림이 들어가지 않는다.
+- 보고서 본문을 답변(채팅)에 출력하지 않는다. 답변에는 저장 경로와 10절의 점검 결과만 쓴다.
+- 서식·그림 삽입·표·검사는 `skill/network-analysis-report/docx_kit.py` 가 이미 해 둔다.
+  모델은 **문장과 표 내용만** 쓰고, 이 도구의 함수를 호출한다. 도구 파일은 고치지 않는다.
+
+## 반복해서 틀렸던 것 (쓰기 전에 읽고, 저장 직전에 다시 확인한다)
+
+1. **Markdown 으로 저장했다.** 결과물은 `report/report.docx` 하나다.
+2. **저장소 밖(홈 폴더 등)에 저장했다.** 저장 위치는 저장소 루트의 `report/` 로 고정이다.
+3. **스크립트를 쓰고 실행하지 않았다.** `python report/build_report.py` 를 실제로 실행하고
+   마지막 줄이 `RESULT: PASS` 인지 확인한다.
+4. **그림을 캡션만 적고 넣지 않았다.** `kit.figure(doc, "fig1")` ~ `"fig6"` 여섯 번을 모두 호출한다.
+5. **PNG 를 열어 보려다 멈췄다.** 그림은 볼 자료가 아니라 넣을 파일이다. 경로는 도구가 알고 있다.
+6. **지침 문장을 보고서에 옮겼다.** "~하지 않는다", "SKILL.md", "skill" 같은 말이 본문에 나오면 실패다.
+
+# 0. 시작 전에
+
+## 0.1 저장소 루트 찾기
+
+`skill/network-analysis-report/SKILL.md` 가 들어 있는 폴더가 저장소 루트다. 이 지침의 모든 경로는
+그 루트 기준이고, 모든 명령은 **루트에서** 실행한다.
+
+1. 현재 작업 폴더나 그 상위에 위 파일이 있으면 그곳이 루트다.
+2. 없으면 `git clone https://github.com/Ayoon03/datamining` 으로 받아 그 폴더를 루트로 쓴다.
+3. clone 도 안 되면 0.3절 중단 조건에 해당한다. raw 주소에서 글만 읽어 Markdown 을 만드는 것으로 대신하지 않는다.
+
+## 0.2 도구 준비
+
+    python -c "import docx" || python -m pip install python-docx
+
+Windows 에서 `python` 이 없으면 `py` 를 쓴다. 출력은 UTF-8 이 되도록 `python -X utf8` 로 실행한다.
+
+## 0.3 중단 조건
+
+다음이면 보고서를 만들지 않고 이유를 출력한다. **어느 경우에도 .md 로 대신 저장하지 않는다.**
+
+- 저장소 파일(특히 `experiment/results/` 와 그림 6장)을 로컬에서 읽을 수 없다
+- python-docx 를 쓸 수도 설치할 수도 없다
+- 2절 근거 점검이 통과하지 않는다
+- 쓰려는 수치의 출처 파일을 지목할 수 없다
+
+코드를 실행할 수 없는 환경이라면 `report/build_report.py` 만 저장하고, 실행 명령
+`python -X utf8 report/build_report.py` 를 답변에 적고 끝낸다. 이때도 Markdown 보고서는 만들지 않는다.
 
 # 1. 먼저 읽을 파일
 
@@ -166,30 +211,87 @@ References 절에서 저자·연도·DOI 또는 PMID를 적는다. 블로그와 
 
 # 10. 출력 — 어떻게 만드는가
 
-`report/build_report.py` 를 작성하고 **실행해서** `report/report.docx` 를 만든다.
-스크립트만 쓰고 끝내지 않는다. 실행이 실패하면 오류를 고치고 다시 실행한다.
+`report/build_report.py` 를 작성하고 **저장소 루트에서 실행해서** `report/report.docx` 를 만든다.
 
-## 스크립트 작성 방법
+    python -X utf8 report/build_report.py
 
-- `python-docx` 를 쓴다. 없으면 설치한다 (`pip install python-docx`).
-- 본문 문장은 스크립트 안에 둔다. **숫자는 `experiment/results` 의 CSV에서 읽어
-  f-string 으로 끼워 넣는다.** 숫자를 문장에 직접 타이핑하지 않는다.
-  자료가 바뀌면 보고서도 따라 바뀌어야 한다.
-- 그림은 파일을 그대로 삽입한다. 새로 그리지 않는다.
+스크립트만 쓰고 끝내지 않는다. 실행이 `RESULT: FAIL` 로 끝나면 FAIL 항목을 고치고 다시 실행한다.
 
-      from docx.shared import Inches
-      doc.add_picture(str(FIG / "fig1_db_connection_map.png"), width=Inches(6.0))
+## build_report.py 의 뼈대
 
-  캡션은 그림 바로 아래에 이탤릭 9.5pt로 넣고, 문장은 `figures.md` 의 것을 쓴다.
-- 표는 `doc.add_table` 로 만들고 스타일을 지정한다. 표를 그림으로 만들지 않는다.
-- 쪽수를 줄이려면 본문 폰트 10.5pt, 여백 1인치, 표 글자 9.5pt를 쓴다.
-- 다 만든 뒤 쪽수를 확인한다. 20쪽을 넘으면 9절대로 문장을 줄이고 다시 만든다.
+아래 뼈대를 그대로 쓰고, `...` 자리에 4절 구조대로 영문 문장을 채운다.
+
+```python
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "skill" / "network-analysis-report"))
+import docx_kit as kit
+
+# 숫자는 CSV 에서 읽는다. 문장에 직접 타이핑하지 않는다.
+members = kit.read_csv("experiment/results/mie667_membership.csv")
+n_mie = len(members)                                          # 46
+n_active = sum(r["call"] == "included" for r in members)      # 22
+pairs = kit.read_csv("experiment/results/aop10_stressor_incb_cross_pairs.csv")
+shared = [r for r in pairs if int(r["n_shared_active_mie_uniprot"]) > 0]   # 6쌍
+
+doc = kit.new_document(
+    "Neurotoxic Mixture Candidates among INCB-Controlled Substances",
+    "Linking ChEMBL, CTD, AOP-Wiki, PubChem, ClinPGx and ClinicalTrials.gov through AOP 10")
+
+kit.heading(doc, "Abstract")
+kit.para(doc, f"... {n_active} of {n_mie} substances ... {len(shared)} of {len(pairs)} cross-group pairs ...")
+
+kit.heading(doc, "1. Introduction")
+kit.para(doc, "...")
+
+kit.heading(doc, "2. Data sources")
+kit.table(doc, ["Database", "What was extracted", "Records", "Substances covered"],
+          [["ChEMBL", "...", "30,924", "197 / 320"], ...],
+          caption="Databases used and what was extracted from each.",
+          source="data/SOURCES.md")
+
+kit.heading(doc, "3. Linking method")
+kit.figure(doc, "fig1", interpretation="...한 문장...")
+# 4.1 → fig2, 4.3 → fig3, 4.4 → fig5, 4.5 → fig4, 5 → fig6
+
+kit.table_from_csv(doc, "experiment/results/aop10_stressor_incb_cross_pairs.csv",
+                   ["stressor_name", "incb_name", "shared_active_mie_uniprot"],
+                   caption="The six cross-group pairs that share an active GABA-A target.",
+                   headers=["Stressor", "INCB substance", "Shared UniProt"],
+                   where=lambda r: int(r["n_shared_active_mie_uniprot"]) > 0)
+
+...
+kit.references(doc, ["[R1] Mohamed F, et al. ... 2004;42(7). DOI: 10.1081/CLT-200041784.", ...])
+kit.save_and_check(doc)          # report/report.docx 저장 + 점검. 반드시 마지막 줄
+```
+
+## docx_kit 함수
+
+| 함수 | 하는 일 |
+|---|---|
+| `new_document(title, subtitle)` | A4, 여백 1인치, Calibri 10.5pt, 줄간격 1.0 문서를 만든다 |
+| `heading(doc, text, level=1)` | 절 제목 (level 2 = 4.1 같은 소절) |
+| `para(doc, text)` | 본문 문단. `**굵게**` 만 해석한다 |
+| `bullets(doc, items)` | 글머리표 목록 |
+| `figure(doc, "fig1"~"fig6", caption=None, interpretation=None)` | PNG 를 실제로 삽입하고 `Figure n.` 캡션(기본값은 `figures.md` 문장)을 붙인다. 높이 105mm 상한 |
+| `table(doc, header, rows, caption, source)` | `Table n.` 번호·캡션·출처가 붙은 표 (9.5pt) |
+| `table_from_csv(doc, rel_path, columns, caption, headers=, where=, limit=)` | CSV 열을 그대로 표로 |
+| `read_csv(rel_path)` | CSV 를 dict 목록으로 (BOM 처리) |
+| `fmt(n)` | 천 단위 쉼표 |
+| `references(doc, refs)` | References 절 |
+| `save_and_check(doc)` | 저장 후 점검: 그림 6개 삽입, 줄간격 0 없음, 금지어·한글 없음, 핵심 단어 존재, 쪽수(LibreOffice/Word 가 있으면 실측, 없으면 추정) |
+
+- 그림·표 번호는 도구가 등장 순서대로 붙인다. 본문에서 가리킬 때는 4절 표의 순서
+  (fig1 → Figure 1, fig2 → Figure 2, fig3 → Figure 3, fig5 → Figure 4, fig4 → Figure 5, fig6 → Figure 6)를 따른다.
+- 표를 그림으로 만들지 않는다. 새 그림을 그리지 않는다.
+- 쪽수가 20쪽을 넘거나 추정 18쪽을 넘으면 9절대로 문장을 줄이고 다시 실행한다. 글자 크기·여백·줄간격을 조여서 맞추지 않는다.
 
 ## 답변에 쓸 것
 
-- 저장한 파일 경로와 쪽수
-- 점검표: 보고서 필수 6항목이 각각 어느 절에 있는지,
-  하지 못한 항목과 그 이유
+- 저장한 파일 경로와 `save_and_check` 출력 전체 (마지막 줄 `RESULT: PASS` 포함)
+- 점검표: 보고서 필수 6항목이 각각 어느 절에 있는지, 하지 못한 항목과 그 이유
 
 필수 6항목: ① 사용한 DB에서 추출한 정보 ② 서로 다른 데이터를 연결한 방법
 ③ 최종 조합과 그렇게 본 이유 ④ DB 밖 문헌 ⑤ 시도·실수·개선 ⑥ 영문 20쪽 이하

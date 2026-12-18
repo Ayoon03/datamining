@@ -1,0 +1,394 @@
+"""보고서 DOCX 조립 도구 (report/build_report.py 가 import 해서 쓴다).
+
+이 파일은 서식·그림 삽입·표·검사만 맡는다. 보고서 문장은 build_report.py 에 둔다.
+보고서를 쓰는 모델은 이 파일을 고치지 말고 함수만 호출한다.
+
+    import sys
+    from pathlib import Path
+    ROOT = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(ROOT / "skill" / "network-analysis-report"))
+    import docx_kit as kit
+
+    doc = kit.new_document("Title", "subtitle line")
+    kit.heading(doc, "1. Introduction")
+    kit.para(doc, f"... {kit.read_csv('experiment/results/mie667_membership.csv').__len__()} ...")
+    kit.figure(doc, "fig1")
+    kit.table(doc, ["DB", "Records"], [["ChEMBL", "30,924"]], caption="...", source="data/SOURCES.md")
+    kit.save_and_check(doc)
+"""
+from __future__ import annotations
+
+import csv
+import re
+import struct
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+
+try:
+    from docx import Document
+    from docx.enum.section import WD_ORIENT
+    from docx.enum.table import WD_TABLE_ALIGNMENT
+    from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.shared import Mm, Pt, RGBColor
+except ImportError:  # 설치를 시도하고 그래도 안 되면 멈춘다 (.md 로 대신 저장 금지)
+    subprocess.call([sys.executable, "-m", "pip", "install", "-q", "python-docx"])
+    try:
+        from docx import Document
+        from docx.enum.section import WD_ORIENT
+        from docx.enum.table import WD_TABLE_ALIGNMENT
+        from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
+        from docx.oxml import OxmlElement
+        from docx.oxml.ns import qn
+        from docx.shared import Mm, Pt, RGBColor
+    except ImportError:
+        sys.exit("STOP: python-docx 를 쓸 수도 설치할 수도 없다. .md 로 대신 저장하지 않는다.")
+
+ROOT = Path(__file__).resolve().parents[2]
+FIG_DIR = ROOT / "experiment" / "results" / "figures"
+OUT = ROOT / "report" / "report.docx"
+
+FIGURES = {
+    "fig1": "fig1_db_connection_map.png",
+    "fig2": "fig2_aop10_pathway.png",
+    "fig3": "fig3_cross_group_pairs.png",
+    "fig4": "fig4_stressor_evidence_coverage.png",
+    "fig5": "fig5_shared_nodes_incb.png",
+    "fig6": "fig6_bonus_analyses.png",
+}
+
+BODY_PT = 10.5
+TABLE_PT = 9.5
+CAPTION_PT = 9.5
+FONT = "Calibri"
+MAX_FIG_W_MM = 160.0
+MAX_FIG_H_MM = 105.0
+
+# 보고서에 나오면 안 되는 말 (작성 과정·지침을 가리키는 말)
+BANNED = ["SKILL.md", "skill", "Skill", "prompt", "Solar", "docx_kit", "build_report",
+          "this guideline", "instruction", "as instructed"]
+# 보고서에 반드시 나와야 하는 핵심 결론
+REQUIRED = ["Fipronil", "antagonis", "154", "22", "AOP 10", "MIE 667",
+            "ChEMBL", "CTD", "AOP-Wiki", "PubChem", "ClinPGx", "ClinicalTrials.gov",
+            "References", "Limitations"]
+
+_state = {"fig": 0, "tab": 0, "figs_used": []}
+
+
+# ------------------------------------------------------------------ 자료 읽기
+def path(rel: str) -> Path:
+    """저장소 루트 기준 상대경로를 절대경로로."""
+    return ROOT / rel
+
+
+def read_csv(rel: str) -> list[dict]:
+    """experiment/results 등의 CSV 를 dict 목록으로 읽는다 (BOM 처리)."""
+    with open(path(rel), encoding="utf-8-sig", newline="") as fh:
+        return list(csv.DictReader(fh))
+
+
+def fig_captions() -> dict:
+    """figures.md 표에서 파일명 → 캡션을 읽는다."""
+    caps = {}
+    md = path("experiment/results/figures/figures.md").read_text(encoding="utf-8")
+    for line in md.splitlines():
+        m = re.match(r"\|\s*`([^`]+\.png)`\s*\|\s*(.+?)\s*\|", line)
+        if m:
+            caps[m.group(1)] = m.group(2)
+    return caps
+
+
+def fmt(n) -> str:
+    """정수는 천 단위 쉼표."""
+    try:
+        return f"{int(n):,}"
+    except (TypeError, ValueError):
+        return str(n)
+
+
+# ------------------------------------------------------------------ 서식
+def _set_run_font(run, size, bold=None, italic=None):
+    run.font.name = FONT
+    run._element.get_or_add_rPr().get_or_add_rFonts().set(qn("w:eastAsia"), FONT)
+    run.font.size = Pt(size)
+    if bold is not None:
+        run.bold = bold
+    if italic is not None:
+        run.italic = italic
+
+
+def _spacing(p, before=2, after=4):
+    pf = p.paragraph_format
+    pf.line_spacing = 1.0          # 0 을 넣지 않는다 (w:line="0" 은 쪽수를 폭증시킨다)
+    pf.space_before = Pt(before)
+    pf.space_after = Pt(after)
+
+
+def new_document(title: str, subtitle: str = "") -> "Document":
+    _state.update(fig=0, tab=0, figs_used=[])
+    doc = Document()
+    sec = doc.sections[0]
+    sec.orientation = WD_ORIENT.PORTRAIT
+    sec.page_width, sec.page_height = Mm(210), Mm(297)
+    for side in ("left_margin", "right_margin", "top_margin", "bottom_margin"):
+        setattr(sec, side, Mm(25.4))
+    normal = doc.styles["Normal"]
+    normal.font.name = FONT
+    normal.font.size = Pt(BODY_PT)
+    normal.element.get_or_add_rPr().get_or_add_rFonts().set(qn("w:eastAsia"), FONT)
+    normal.paragraph_format.line_spacing = 1.0
+    normal.paragraph_format.space_before = Pt(2)
+    normal.paragraph_format.space_after = Pt(4)
+    for lvl, size in ((1, 14), (2, 12), (3, 11)):
+        st = doc.styles[f"Heading {lvl}"]
+        st.font.name = FONT
+        st.font.size = Pt(size)
+        st.font.color.rgb = RGBColor(0x1F, 0x3A, 0x5F)
+        st.paragraph_format.space_before = Pt(10 if lvl == 1 else 6)
+        st.paragraph_format.space_after = Pt(3)
+        st.paragraph_format.line_spacing = 1.0
+        st.paragraph_format.keep_with_next = True
+
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    _set_run_font(p.add_run(title), 16, bold=True)
+    _spacing(p, 0, 2)
+    if subtitle:
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        _set_run_font(p.add_run(subtitle), BODY_PT, italic=True)
+        _spacing(p, 0, 8)
+    return doc
+
+
+def heading(doc, text: str, level: int = 1):
+    h = doc.add_heading(text, level=level)
+    for r in h.runs:
+        r.font.name = FONT
+    return h
+
+
+def _add_inline(p, text: str, size: float):
+    """**굵게** 만 해석한다. 나머지는 그대로 쓴다."""
+    for i, chunk in enumerate(re.split(r"\*\*(.+?)\*\*", text)):
+        if chunk:
+            _set_run_font(p.add_run(chunk), size, bold=(i % 2 == 1))
+
+
+def para(doc, text: str, size: float = BODY_PT, align_justify: bool = True):
+    p = doc.add_paragraph()
+    _add_inline(p, text, size)
+    _spacing(p)
+    if align_justify:
+        p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    return p
+
+
+def bullets(doc, items: list[str], size: float = BODY_PT):
+    for it in items:
+        p = doc.add_paragraph(style="List Bullet")
+        _add_inline(p, it, size)
+        _spacing(p, 0, 2)
+
+
+def _caption(doc, label: str, text: str, source: str | None = None):
+    p = doc.add_paragraph()
+    _set_run_font(p.add_run(label + " "), CAPTION_PT, bold=True, italic=True)
+    _set_run_font(p.add_run(text), CAPTION_PT, italic=True)
+    if source:
+        _set_run_font(p.add_run(f" Source: {source}."), CAPTION_PT, italic=True)
+    _spacing(p, 2, 8)
+    return p
+
+
+def _png_size(fp: Path):
+    with open(fp, "rb") as fh:
+        head = fh.read(24)
+    if head[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ValueError(f"PNG 아님: {fp}")
+    return struct.unpack(">II", head[16:24])
+
+
+def figure(doc, key: str, caption: str | None = None, interpretation: str | None = None):
+    """fig1~fig6 을 실제 PNG 바이트로 삽입한다. 캡션 기본값은 figures.md 의 문장.
+
+    PNG 를 열어 보지 않는다. 경로만 넘긴다. 파일이 없거나 0 바이트면 멈춘다.
+    """
+    name = FIGURES[key]
+    fp = FIG_DIR / name
+    if not fp.exists() or fp.stat().st_size == 0:
+        sys.exit(f"STOP: 그림 파일을 읽을 수 없다: {fp}. 캡션만 남기고 넘어가지 않는다.")
+    w, h = _png_size(fp)
+    width_mm = MAX_FIG_W_MM
+    if width_mm * h / w > MAX_FIG_H_MM:
+        width_mm = MAX_FIG_H_MM * w / h
+    _state["fig"] += 1
+    _state["figs_used"].append(key)
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.keep_with_next = True
+    _spacing(p, 6, 0)
+    p.add_run().add_picture(str(fp), width=Mm(width_mm))
+    cap = caption or fig_captions().get(name, "")
+    _caption(doc, f"Figure {_state['fig']}.", cap)
+    if interpretation:
+        para(doc, interpretation)
+    return _state["fig"]
+
+
+def _shade(cell, hex_fill="D9E2F3"):
+    tcPr = cell._tc.get_or_add_tcPr()
+    shd = OxmlElement("w:shd")
+    shd.set(qn("w:val"), "clear")
+    shd.set(qn("w:color"), "auto")
+    shd.set(qn("w:fill"), hex_fill)
+    tcPr.append(shd)
+
+
+def table(doc, header: list[str], rows: list[list], caption: str, source: str,
+          col_widths_mm: list[float] | None = None, right_align_numbers: bool = True):
+    """번호가 붙은 표. 캡션은 표 위, 출처는 캡션 끝에 붙는다. 표를 그림으로 만들지 않는다."""
+    _state["tab"] += 1
+    cap = _caption(doc, f"Table {_state['tab']}.", caption, source)
+    cap.paragraph_format.keep_with_next = True
+    t = doc.add_table(rows=1, cols=len(header))
+    t.style = "Table Grid"
+    t.alignment = WD_TABLE_ALIGNMENT.CENTER
+    for i, h in enumerate(header):
+        c = t.rows[0].cells[i]
+        c.text = ""
+        _set_run_font(c.paragraphs[0].add_run(str(h)), TABLE_PT, bold=True)
+        _shade(c)
+    for row in rows:
+        cells = t.add_row().cells
+        for i, v in enumerate(row):
+            s = "" if v is None else str(v)
+            cells[i].text = ""
+            pp = cells[i].paragraphs[0]
+            _add_inline(pp, s, TABLE_PT)
+            if right_align_numbers and re.fullmatch(r"[-+]?[\d,]+(\.\d+)?%?( / [\d,]+)?", s):
+                pp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    for r in t.rows:
+        for c in r.cells:
+            for pp in c.paragraphs:
+                pp.paragraph_format.line_spacing = 1.0
+                pp.paragraph_format.space_before = Pt(0)
+                pp.paragraph_format.space_after = Pt(0)
+    if col_widths_mm:
+        for r in t.rows:
+            for i, wmm in enumerate(col_widths_mm):
+                r.cells[i].width = Mm(wmm)
+    sp = doc.add_paragraph()
+    _spacing(sp, 0, 2)
+    return _state["tab"]
+
+
+def table_from_csv(doc, rel: str, columns: list[str], caption: str,
+                   headers: list[str] | None = None, where=None, limit: int | None = None,
+                   col_widths_mm: list[float] | None = None):
+    """CSV 열을 그대로 표로 옮긴다. where 는 행(dict)을 받아 bool 을 돌려주는 함수."""
+    data = read_csv(rel)
+    if where:
+        data = [r for r in data if where(r)]
+    if limit:
+        data = data[:limit]
+    rows = [[r.get(c, "") for c in columns] for r in data]
+    return table(doc, headers or columns, rows, caption, f"`{rel}`".replace("`", ""), col_widths_mm)
+
+
+def references(doc, refs: list[str]):
+    heading(doc, "References", 1)
+    for r in refs:
+        p = para(doc, r, size=CAPTION_PT + 0.5, align_justify=False)
+        p.paragraph_format.left_indent = Mm(6)
+        p.paragraph_format.first_line_indent = Mm(-6)
+
+
+# ------------------------------------------------------------------ 저장과 검사
+def _doc_text(doc) -> str:
+    parts = [p.text for p in doc.paragraphs]
+    for t in doc.tables:
+        for r in t.rows:
+            for c in r.cells:
+                parts.append(c.text)
+    return "\n".join(parts)
+
+
+def _page_count(out: Path):
+    """LibreOffice 가 있으면 PDF 로 바꿔 쪽수를 센다. 없으면 None."""
+    for exe in ("soffice", "libreoffice",
+                r"C:\Program Files\LibreOffice\program\soffice.exe"):
+        try:
+            subprocess.run([exe, "--headless", "--convert-to", "pdf", "--outdir",
+                            str(out.parent), str(out)], check=True, capture_output=True,
+                           timeout=180)
+            pdf = out.with_suffix(".pdf")
+            n = len(re.findall(rb"/Type\s*/Page[^s]", pdf.read_bytes()))
+            return n
+        except Exception:
+            continue
+    try:  # Windows + MS Word
+        import win32com.client  # type: ignore
+        word = win32com.client.Dispatch("Word.Application")
+        d = word.Documents.Open(str(out.resolve()))
+        n = d.ComputeStatistics(2)
+        d.Close(False)
+        word.Quit()
+        return int(n)
+    except Exception:
+        return None
+
+
+def save_and_check(doc, out: Path = OUT, max_pages: int = 20) -> bool:
+    """report/report.docx 로 저장하고 점검 결과를 출력한다. 실패 항목이 있으면 종료코드 1."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    doc.save(str(out))
+    ok = True
+    print(f"saved: {out}")
+
+    with zipfile.ZipFile(out) as z:
+        media = [n for n in z.namelist() if n.startswith("word/media/")]
+        xml = z.read("word/document.xml").decode("utf-8")
+    n_media = len(media)
+    good = n_media == len(FIGURES) and sorted(set(_state["figs_used"])) == sorted(FIGURES)
+    print(f"[{'OK' if good else 'FAIL'}] 삽입된 그림 {n_media}개 (기대 {len(FIGURES)}), 사용 {_state['figs_used']}")
+    ok &= good
+
+    bad_line = 'w:line="0"' in xml
+    print(f"[{'FAIL' if bad_line else 'OK'}] 줄간격 0 없음")
+    ok &= not bad_line
+
+    text = _doc_text(doc)
+    hits = [w for w in BANNED if w in text]
+    print(f"[{'FAIL' if hits else 'OK'}] 금지어: {hits or '없음'}")
+    ok &= not hits
+
+    missing = [w for w in REQUIRED if w not in text]
+    print(f"[{'FAIL' if missing else 'OK'}] 필수 단어 누락: {missing or '없음'}")
+    ok &= not missing
+
+    hangul = re.findall(r"[가-힣]+", text)
+    print(f"[{'FAIL' if hangul else 'OK'}] 한글 없음 (영문 보고서) {hangul[:5] if hangul else ''}")
+    ok &= not hangul
+
+    body_chars = sum(len(p.text) for p in doc.paragraphs)
+    print(f"[INFO] 본문 글자 수(표 제외) {body_chars:,}, 표 {_state['tab']}개, 그림 {_state['fig']}개")
+
+    pages = _page_count(out)
+    if pages is None:
+        est = body_chars / 3300 + _state["fig"] * 0.45 + _state["tab"] * 0.3
+        print(f"[INFO] 쪽수 측정 도구 없음. 추정 {est:.1f}쪽 (본문 3,300자/쪽 + 그림·표)")
+        if est > max_pages - 2:
+            print("[FAIL] 추정 쪽수가 18쪽을 넘는다. 문장을 줄이고 다시 만든다.")
+            ok = False
+    else:
+        print(f"[{'OK' if pages <= max_pages else 'FAIL'}] 쪽수 {pages} (상한 {max_pages})")
+        ok &= pages <= max_pages
+
+    print("RESULT:", "PASS" if ok else "FAIL — 위 FAIL 항목을 고쳐 다시 실행한다")
+    if not ok:
+        sys.exit(1)
+    return ok
