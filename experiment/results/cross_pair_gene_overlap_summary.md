@@ -35,6 +35,13 @@ The following rows are descriptive database-record counts only and must not be u
 | Fipronil | OXAZEPAM | 14 | 0.0044 | 5 | 9 | 0 | 6 |
 | Endosulfan | FLUNITRAZEPAM | 12 | 0.0023 | 11 | 1 | 0 | 3 |
 
+## Direct neuropsychiatric disease-gene overlap
+
+- Direct CTD disease associations come from the project's MeSH C10/F03 scope; disease names are carried from the existing direct-association CSV.
+- Exact GeneID intersection with `disease_genes_direct.csv` (1,639 rows; 537 unique genes) annotates 51 of 154 existing pairs, with 226 pair–gene hits.
+- AOP 10 AO seizure (`MESH:D012640`, Seizures) is shown separately: 50 pairs and 180 pair–gene hits.
+- The CSV lists shared IDs, symbols, disease names, and per-gene details; the seizure-specific columns identify only direct records for the AO-linked MeSH term.
+- A missing disease annotation is not evidence of no disease relation. Coverage is limited both by the interrupted A2M–MDK alphabetic collection span and by the CTD pathway GeneID-to-symbol crosswalk: only 537 direct genes are represented, and genes absent from that crosswalk (including BDNF) were excluded. BDNF, APOE, and CYP3A4 lie within the alphabetic span but are absent; SCN1A, SLC6A4, OPRM1, SNCA, and PSEN1 lie beyond it. Do not rank combinations by these counts.
 ## Limits
 
 CTD relationship records may describe expression, activity, reaction, cotreatment, or other associations. This analysis preserves recorded relation types and organisms; it does not infer causal direction, effect size, dose, concentration, clinical consequence, or toxicity. A missing shared ID means no overlap was found in these selected files, not that no biological relationship exists.
