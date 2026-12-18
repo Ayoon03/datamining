@@ -1,0 +1,54 @@
+name,role,pharmacological_class,chemical_class,mechanism_note
+ALPRAZOLAM,INCB substance,Benzodiazepine anxiolytic,benzodiazepine (triazolo),GABA-A positive allosteric modulator at the benzodiazepine site
+BROMAZEPAM,INCB substance,Benzodiazepine anxiolytic,benzodiazepine,GABA-A positive allosteric modulator at the benzodiazepine site
+CAMAZEPAM,INCB substance,Benzodiazepine anxiolytic,benzodiazepine,GABA-A positive allosteric modulator at the benzodiazepine site
+CLOBAZAM,INCB substance,Benzodiazepine anticonvulsant,"1,5-benzodiazepine",GABA-A positive allosteric modulator at the benzodiazepine site
+CLONAZEPAM,INCB substance,Benzodiazepine anticonvulsant,benzodiazepine (nitro),GABA-A positive allosteric modulator at the benzodiazepine site
+DIAZEPAM,INCB substance,Benzodiazepine anxiolytic,benzodiazepine,GABA-A positive allosteric modulator at the benzodiazepine site
+ESTAZOLAM,INCB substance,Benzodiazepine hypnotic,benzodiazepine (triazolo),GABA-A positive allosteric modulator at the benzodiazepine site
+ETIZOLAM,INCB substance,Thienodiazepine anxiolytic,thienodiazepine,GABA-A positive allosteric modulator at the benzodiazepine site
+FLUNITRAZEPAM,INCB substance,Benzodiazepine hypnotic,benzodiazepine (nitro),GABA-A positive allosteric modulator at the benzodiazepine site
+FLURAZEPAM,INCB substance,Benzodiazepine hypnotic,benzodiazepine,GABA-A positive allosteric modulator at the benzodiazepine site
+HALAZEPAM,INCB substance,Benzodiazepine anxiolytic,benzodiazepine,GABA-A positive allosteric modulator at the benzodiazepine site
+LORAZEPAM,INCB substance,Benzodiazepine anxiolytic,benzodiazepine,GABA-A positive allosteric modulator at the benzodiazepine site
+LORMETAZEPAM,INCB substance,Benzodiazepine hypnotic,benzodiazepine,GABA-A positive allosteric modulator at the benzodiazepine site
+MEDAZEPAM,INCB substance,Benzodiazepine anxiolytic,benzodiazepine,GABA-A positive allosteric modulator at the benzodiazepine site
+MIDAZOLAM,INCB substance,Benzodiazepine hypnotic,benzodiazepine (imidazo),GABA-A positive allosteric modulator at the benzodiazepine site
+NITRAZEPAM,INCB substance,Benzodiazepine hypnotic,benzodiazepine (nitro),GABA-A positive allosteric modulator at the benzodiazepine site
+NORDAZEPAM,INCB substance,Benzodiazepine anxiolytic,benzodiazepine,GABA-A positive allosteric modulator at the benzodiazepine site; active metabolite of diazepam
+OXAZEPAM,INCB substance,Benzodiazepine anxiolytic,benzodiazepine,GABA-A positive allosteric modulator at the benzodiazepine site
+TEMAZEPAM,INCB substance,Benzodiazepine hypnotic,benzodiazepine,GABA-A positive allosteric modulator at the benzodiazepine site
+TRIAZOLAM,INCB substance,Benzodiazepine hypnotic,benzodiazepine (triazolo),GABA-A positive allosteric modulator at the benzodiazepine site
+ZOLPIDEM,INCB substance,Non-benzodiazepine hypnotic (Z-drug),imidazopyridine,"GABA-A positive allosteric modulator, benzodiazepine site, alpha1-preferring"
+AMOBARBITAL,INCB substance,Barbiturate sedative-hypnotic,barbiturate,GABA-A positive allosteric modulator at the barbiturate site; channel opening at high concentration
+BUTALBITAL,INCB substance,Barbiturate sedative,barbiturate,GABA-A positive allosteric modulator at the barbiturate site
+butobarbital,INCB substance,Barbiturate sedative-hypnotic,barbiturate,GABA-A positive allosteric modulator at the barbiturate site
+PENTOBARBITAL,INCB substance,Barbiturate sedative-hypnotic,barbiturate,GABA-A positive allosteric modulator at the barbiturate site; channel opening at high concentration
+ETHINAMATE,INCB substance,Carbamate hypnotic,carbamate ester,Sedative-hypnotic acting on GABA-A signalling
+MEPROBAMATE,INCB substance,Carbamate anxiolytic,dicarbamate,GABA-A positive allosteric modulator; barbiturate-like
+CARISOPRODOL,INCB substance,Centrally acting muscle relaxant,dicarbamate,GABA-A positive allosteric modulator; metabolised to meprobamate
+GLUTETHIMIDE,INCB substance,Piperidinedione hypnotic,piperidinedione,Non-barbiturate sedative-hypnotic acting on GABA-A signalling
+METHYPRYLON,INCB substance,Piperidinedione hypnotic,piperidinedione,Non-barbiturate sedative-hypnotic acting on GABA-A signalling
+CODEINE,INCB substance,Opioid analgesic,morphinan alkaloid,Mu-opioid receptor agonist; prodrug of morphine via CYP2D6
+DIHYDROCODEINE,INCB substance,Opioid analgesic,morphinan,Mu-opioid receptor agonist
+HYDROCODONE,INCB substance,Opioid analgesic,morphinan,Mu-opioid receptor agonist
+OXYCODONE,INCB substance,Opioid analgesic,morphinan,Mu-opioid receptor agonist
+LEVORPHANOL2,INCB substance,Opioid analgesic,morphinan,Mu-opioid receptor agonist; also NMDA antagonist
+PETHIDINE,INCB substance,Opioid analgesic,phenylpiperidine,Mu-opioid receptor agonist (meperidine)
+DEXTROPROPOXYPHENE,INCB substance,Opioid analgesic,4-diphenylpropylamine,Mu-opioid receptor agonist
+COCAINE,INCB substance,CNS stimulant and local anaesthetic,tropane alkaloid,"Monoamine (dopamine, noradrenaline, serotonin) reuptake inhibitor; voltage-gated sodium channel blocker. NOT an opioid"
+AMFETAMINE,INCB substance,CNS stimulant,phenethylamine,Monoamine releasing agent
+BENZFETAMINE,INCB substance,CNS stimulant (anorectic),phenethylamine,Monoamine releasing agent; prodrug of amfetamine
+PHENMETRAZINE,INCB substance,CNS stimulant (anorectic),morpholine,Monoamine releasing agent
+PHENTERMINE,INCB substance,CNS stimulant (anorectic),phenethylamine,Noradrenaline releasing agent
+MAZINDOL,INCB substance,CNS stimulant (anorectic),imidazoisoindole,Monoamine reuptake inhibitor
+PEMOLINE,INCB substance,CNS stimulant,oxazolidinone,Dopaminergic stimulant
+AMINEPTINE,INCB substance,Atypical antidepressant,tricyclic,Dopamine reuptake inhibitor
+PHENCYCLIDINE,INCB substance,Dissociative anaesthetic,arylcyclohexylamine,NMDA receptor channel blocker
+Picrotoxin,AOP 10 stressor,GABA-A channel blocker (convulsant),sesquiterpene lactone mixture,Blocks the GABA-A chloride channel at the picrotoxin site
+Lindane,AOP 10 stressor,Organochlorine insecticide,hexachlorocyclohexane,Blocks the GABA-A chloride channel at the picrotoxin site
+Dieldrin,AOP 10 stressor,Organochlorine insecticide,cyclodiene,Blocks the GABA-A chloride channel at the picrotoxin site
+Heptachlor,AOP 10 stressor,Organochlorine insecticide,cyclodiene,Blocks the GABA-A chloride channel at the picrotoxin site
+Endosulfan,AOP 10 stressor,Organochlorine insecticide,cyclodiene sulfite,Blocks the GABA-A chloride channel at the picrotoxin site
+RDX,AOP 10 stressor,Nitramine explosive,cyclic nitramine,Convulsant acting on GABA-A signalling
+Fipronil,AOP 10 stressor,Phenylpyrazole insecticide,phenylpyrazole,Blocks the GABA-A / RDL chloride channel at the picrotoxin site

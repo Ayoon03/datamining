@@ -57,6 +57,9 @@ description: 이 저장소의 추출 자료와 분석 결과만 근거로 영문
    그림은 `experiment/results/figures/` 의 8장(fig1~fig8)뿐이다. 새 그림·새 PNG 를 만들지 않는다. 9장 이상이면 실패다.
 13. **글자를 11pt 보다 작게 썼다.** 본문·표·캡션 모두 **11pt** 다(과제 요건). `size=` 인자를 넘기지 않으면 도구가 11pt 로 쓴다.
    글자 크기를 줄여 쪽수를 맞추지 않는다.
+14. **물질의 약리 분류를 기억으로 적었다.** 코카인을 오피오이드로 적은 보고서가 나왔다. 코카인은 자극제이자
+   국소마취제다. 오피오이드·벤조디아제핀·바르비투르산염·자극제 같은 분류는 **어느 DB 추출 파일에도 없으므로**
+   `data/substance_classes.csv` 에서만 읽는다. 아래 7절의 분류 규칙을 따른다.
 
 # 0. 시작 전에
 
@@ -219,6 +222,23 @@ observed(DB가 기록한 관계) · inferred(분석자가 제안한 연결)
 
 # 7. 판단 규칙
 
+## 7.0 물질의 분류는 분류표에서만 읽는다
+
+물질의 약리 분류(오피오이드, 벤조디아제핀, 바르비투르산염, 자극제, 살충제 …)는 수집한 DB 자료에 들어 있지 않다.
+기억으로 분류를 붙이면 틀린다. 분류는 `data/substance_classes.csv` 의 `pharmacological_class`,
+`chemical_class`, `mechanism_note` 열에서만 읽고, 문장에 직접 타이핑하지 않는다.
+
+    kit.class_of("COCAINE")                      # 'CNS stimulant and local anaesthetic'
+    kit.class_of("FIPRONIL", "chemical_class")   # 'phenylpyrazole'
+
+- 분류표에 없는 물질이면 `kit.class_of` 가 멈춘다. 그때는 `data/substance_classes_curated.csv` 에 행을 추가하고
+  `python -X utf8 data/build_substance_classes.py` 를 실행해 분류표를 다시 만든다. 추측해서 쓰지 않는다.
+- 물질을 묶어 부를 때도 분류표의 말을 쓴다. 예: 코카인은 자극제·국소마취제이며 **오피오이드가 아니다.**
+- 분류표의 `class_source` 가 밝히듯 이 분류는 DB 추출이 아니라 분석자 큐레이션이다. 보고서에서 분류를 근거로
+  내세울 때는 출처를 `data/substance_classes.csv` 로 적는다.
+- `save_and_check` 가 본문을 문장 단위로 훑어 물질 이름과 어긋난 분류어가 같은 문장에 있으면 FAIL 로 알린다.
+
+
 - 기본 판단: 공통 노드에 많이 연결되는 조합일수록 상호작용 가능성이 높다고 본다.
   공통 노드 수와 그 노드가 나온 DB를 함께 쓴다.
 - **결론을 바꾸지 않는다.** 최종 조합은 **Fipronil × GABA-A 작용 약물(벤조디아제핀 4종, Zolpidem, Pentobarbital)**이고,
@@ -349,6 +369,7 @@ kit.references(doc, ["[R1] Mohamed F, et al. ... 2004;42(7). DOI: 10.1081/CLT-20
 | `table_from_csv(doc, rel_path, columns, caption, headers=, where=, limit=)` | CSV 열을 그대로 표로 |
 | `read_csv(rel_path)` | CSV 를 dict 목록으로 (BOM 처리) |
 | `fmt(n)` | 천 단위 쉼표 |
+| `class_of(name, field='pharmacological_class')` | 물질의 약리·화학 분류를 `data/substance_classes.csv` 에서 읽는다 |
 | `references(doc, refs)` | References 절 |
 | `save_and_check(doc)` | Shrinks any figure wider than the text width, then checks the saved report: eight figures, figure width, Figure/Table numbering, no zero line spacing, prohibited terms or Korean, required terms, and page count (measured with LibreOffice/Word when available, estimated otherwise) |
 

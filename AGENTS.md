@@ -21,3 +21,5 @@
    저장은 `kit.save_and_check(doc)`, 마지막에 `python -X utf8 skill/network-analysis-report/docx_kit.py report/report.docx` 로 한 번 더 확인한다.
 8. 그림을 새로 그리지 않는다. 그림은 `experiment/results/figures/` 의 fig1~fig8 여덟 장뿐이다.
 9. 글자는 본문·표·캡션 모두 11pt 다. 글자 크기를 줄여 쪽수를 맞추지 않는다.
+10. 물질의 약리 분류(오피오이드·벤조디아제핀·자극제 등)는 `data/substance_classes.csv` 에서만 읽는다.
+    `kit.class_of("COCAINE")` 처럼 쓰고 기억으로 분류하지 않는다. 코카인은 오피오이드가 아니라 자극제·국소마취제다.

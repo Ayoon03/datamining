@@ -104,6 +104,21 @@ def fig_captions() -> dict:
     return caps
 
 
+def substance_classes() -> dict:
+    """data/substance_classes.csv 를 {이름(대문자): 행} 으로 읽는다. 분류는 여기서만 가져온다."""
+    return {r["name"].upper(): r for r in read_csv("data/substance_classes.csv")}
+
+
+def class_of(name: str, field: str = "pharmacological_class") -> str:
+    """물질의 약리 분류를 분류표에서 읽는다. 기억으로 분류를 쓰지 않는다 (코카인은 오피오이드가 아니다)."""
+    row = substance_classes().get(name.upper())
+    if row is None:
+        sys.exit(f"STOP: '{name}' 의 분류가 data/substance_classes.csv 에 없다. "
+                 f"data/substance_classes_curated.csv 에 추가하고 "
+                 f"python -X utf8 data/build_substance_classes.py 를 실행한다.")
+    return row[field]
+
+
 def fmt(n) -> str:
     """정수는 천 단위 쉼표."""
     try:
@@ -433,6 +448,56 @@ if not getattr(_dd.Document.save, "_kit_hooked", False):
     _dd.Document.save = _save
 
 
+_CLASS_WORDS = {
+    "opioid": "opioid", "opiate": "opioid",
+    "benzodiazepine": "benzodiazepine", "thienodiazepine": "benzodiazepine",
+    "barbiturate": "barbiturate",
+    "stimulant": "stimulant", "amphetamine-type": "stimulant",
+    "cannabinoid": "cannabinoid", "hallucinogen": "hallucinogen",
+    "antidepressant": "antidepressant", "muscle relaxant": "muscle relaxant",
+    "dissociative": "dissociative", "insecticide": "insecticide",
+}
+
+
+# 분류어 뒤에 보통명사가 오면 수식어다 ("opioid receptor", "opioid trials"): 분류로 보지 않는다.
+_HEAD_AFTER = r"(?:$|[^a-z]*$|[\s,.;:)]+(?:that|which|and|or|but|in|on|at|by|with|for|from|than|as|to|of|while|whereas|the|a|an|is|are|was|were|do|does|did)\b|[,.;:)])"
+
+
+def _used_as_class(low: str, word: str) -> bool:
+    return bool(re.search(rf"\b{re.escape(word)}s?\b{_HEAD_AFTER}", low))
+
+
+def _own_class_words(row: dict) -> set:
+    blob = f"{row['pharmacological_class']} {row['chemical_class']}".lower()
+    return {v for k, v in _CLASS_WORDS.items() if k in blob}
+
+
+def _wrong_class_sentences(text: str) -> list:
+    """물질 이름과 그 물질의 분류가 아닌 분류어가 같은 문장에 있고, 맞는 분류어는 없는 경우를 찾는다.
+
+    코카인을 오피오이드로 적는 식의 오류를 잡는다. 분류는 data/substance_classes.csv 가 정한다.
+    """
+    try:
+        rows = substance_classes()
+    except Exception:
+        return []
+    bad = []
+    for sent in re.split(r"(?<=[.;:])\s+|\n", text):
+        low = sent.lower()
+        present = {v for k, v in _CLASS_WORDS.items() if _used_as_class(low, k)}
+        if not present:
+            continue
+        for name, row in rows.items():
+            if not re.search(rf"\b{re.escape(name.lower())}\b", low):
+                continue
+            own = _own_class_words(row)
+            wrong = present - own
+            if wrong and not (own & present):
+                bad.append(f"{name.title()} ({row['pharmacological_class']}) <-> "
+                           f"{'/'.join(sorted(wrong))}: {sent.strip()[:120]}")
+    return bad[:8]
+
+
 def _check(doc, out: Path, max_pages: int) -> bool:
     ok = True
     with zipfile.ZipFile(out) as z:
@@ -457,6 +522,11 @@ def _check(doc, out: Path, max_pages: int) -> bool:
         seq = nums == list(range(1, len(nums) + 1))
         print(f"[{'OK' if seq else 'FAIL'}] {label} 번호가 1부터 차례대로: {nums}")
         ok &= seq
+
+    bad_class = _wrong_class_sentences(_doc_text(doc))
+    print(f"[{'FAIL' if bad_class else 'OK'}] 물질 분류 오류 없음"
+          + ("".join(f"\n        - {t}" for t in bad_class) if bad_class else ""))
+    ok &= not bad_class
 
     small = sorted({sz for sz in re.findall(r'<w:sz w:val="(\d+)"', xml) if int(sz) < MIN_PT * 2})
     print(f"[{'FAIL' if small else 'OK'}] {MIN_PT}pt 보다 작은 글자 없음 {[int(x) / 2 for x in small] or ''}")

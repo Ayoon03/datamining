@@ -28,6 +28,7 @@
 |---|---|
 | `source/` | 원본 자료 (INCB Yellow/Green List PDF, PubChem 대조표, 수업안내) |
 | `data/` | DB에서 추출한 CSV와 수집 스크립트. 모든 행에 `source_url`·`retrieved` 보존 |
+| `data/substance_classes.csv` | 물질의 약리·화학 분류표 (분석자 큐레이션 + INCB 목록). 보고서의 분류는 여기서만 읽는다 |
 | `data/SOURCES.md` | DB별 질문·접근방법·레코드 수·조회일 |
 | `data/subset/` | 분석용 46종 서브셋 (용량 때문에 제외한 전체 파일의 대체 입력) |
 | `scripts/` | ClinPGx·ClinicalTrials.gov 수집 스크립트 (`collect_clinical_sources.py`) |
