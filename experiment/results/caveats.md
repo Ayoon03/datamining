@@ -42,3 +42,4 @@ ChEMBL의 UNIPROT 노드와 CTD의 SYMBOL 노드를 합치지 않았다. 같은 
 - Shared enzyme symbols are database-record overlaps across sources. Species are source-specific; only explicit matching species are counted in the stricter field, and no orthology is inferred. ClinPGx records do not provide a species field here.
 - GABA-A receptor sharing and CYP/UGT metabolism sharing are distinct mechanisms and may have different directions. Neither by itself determines the net effect of a mixture.
 - The database records do not establish exposure, concentration, dose, clinical impact, or toxicity magnitude; none is estimated. Absence of a recorded enzyme association is not evidence that no relationship exists.
+- The long stressor enzyme lists (Endosulfan 62; Fipronil 55) reflect differences in CTD study coverage, not the magnitude of metabolic relevance. Do not rank combinations by the number of shared enzymes.
