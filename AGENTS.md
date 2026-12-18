@@ -19,3 +19,5 @@
 7. 그림은 `kit.figure(doc, "fig1")` ~ `"fig8"` 로만 넣는다. `add_picture` 를 직접 부르거나
    `docx_kit` 함수를 build_report.py 에 다시 만들지 않는다(가로로 긴 그림이 본문 밖으로 나간다).
    저장은 `kit.save_and_check(doc)`, 마지막에 `python -X utf8 skill/network-analysis-report/docx_kit.py report/report.docx` 로 한 번 더 확인한다.
+8. 그림을 새로 그리지 않는다. 그림은 `experiment/results/figures/` 의 fig1~fig8 여덟 장뿐이다.
+9. 글자는 본문·표·캡션 모두 11pt 다. 글자 크기를 줄여 쪽수를 맞추지 않는다.

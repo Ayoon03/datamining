@@ -62,9 +62,10 @@ FIGURES = {
     "fig8": "fig8_disease_pathway_coverage.png",
 }
 
-BODY_PT = 10.5
-TABLE_PT = 9.5
-CAPTION_PT = 9.5
+BODY_PT = 11      # 본문·표·캡션 모두 11pt (과제 요건). 제목·소제목만 더 크다
+TABLE_PT = 11
+CAPTION_PT = 11
+MIN_PT = 11
 FONT = "Calibri"
 MAX_FIG_W_MM = 160.0
 MAX_FIG_H_MM = 105.0
@@ -304,7 +305,7 @@ def table_from_csv(doc, rel: str, columns: list[str], caption: str,
 def references(doc, refs: list[str]):
     heading(doc, "References", 1)
     for r in refs:
-        p = para(doc, r, size=CAPTION_PT + 0.5, align_justify=False)
+        p = para(doc, r, size=BODY_PT, align_justify=False)
         p.paragraph_format.left_indent = Mm(6)
         p.paragraph_format.first_line_indent = Mm(-6)
 
@@ -349,24 +350,87 @@ def _text_width_emu(doc) -> int:
     return int(sec.page_width - sec.left_margin - sec.right_margin)
 
 
-def fit_images(doc) -> int:
-    """문서의 모든 그림을 본문 폭(여백 안)과 높이 상한 안으로 줄인다. 비율은 유지한다.
+_WP = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"
+_A = "http://schemas.openxmlformats.org/drawingml/2006/main"
 
-    add_picture(height=...) 처럼 높이만 정해 넣으면 가로로 긴 그림이 여백 밖으로 나간다.
-    save_and_check 가 저장 직전에 자동으로 부른다. 줄인 그림 수를 돌려준다.
+
+def fit_images(doc) -> int:
+    """문서의 모든 그림(인라인·떠 있는 그림 모두)을 본문 폭과 높이 상한 안으로 줄인다. 비율 유지.
+
+    add_picture(height=...) 처럼 높이만 정하거나, 새로 그린 넓은 그림을 넣으면 여백 밖으로 나간다.
+    이 도구를 import 한 뒤의 모든 doc.save() 가 저장 직전에 자동으로 부른다. 줄인 그림 수를 돌려준다.
     """
     max_w = _text_width_emu(doc)
     max_h = int(Mm(MAX_FIG_H_MM))
     n = 0
-    for shp in doc.inline_shapes:
-        w, h = int(shp.width), int(shp.height)
+    body = doc.element.body
+    for box in list(body.iter(f"{{{_WP}}}inline")) + list(body.iter(f"{{{_WP}}}anchor")):
+        ext = box.find(f"{{{_WP}}}extent")
+        if ext is None:
+            continue
+        w, h = int(ext.get("cx", 0)), int(ext.get("cy", 0))
         if w <= 0 or h <= 0:
             continue
         scale = min(1.0, max_w / w, max_h / h)
+        if box.tag.endswith("anchor"):  # 떠 있는 그림은 본문 안 인라인처럼 왼쪽 여백 기준으로 둔다
+            for tag in ("positionH",):
+                pos = box.find(f"{{{_WP}}}{tag}")
+                if pos is not None:
+                    pos.set("relativeFrom", "column")
+                    for c in list(pos):
+                        pos.remove(c)
+                    al = OxmlElement("wp:align")
+                    al.text = "center"
+                    pos.append(al)
         if scale < 0.999:
-            shp.width, shp.height = int(w * scale), int(h * scale)
+            nw, nh = int(w * scale), int(h * scale)
+            ext.set("cx", str(nw)); ext.set("cy", str(nh))
+            for e in box.iter(f"{{{_A}}}ext"):
+                if e.get("cx") is not None:
+                    e.set("cx", str(nw)); e.set("cy", str(nh))
             n += 1
     return n
+
+
+def fix_fonts(doc) -> int:
+    """11pt 보다 작게 지정된 글자를 11pt 로 올린다 (본문·표·캡션). 제목처럼 큰 글자는 그대로 둔다."""
+    doc.styles["Normal"].font.size = Pt(BODY_PT)
+    n = 0
+    paras = list(doc.paragraphs)
+    for t in doc.tables:
+        for r in t.rows:
+            for c in r.cells:
+                paras.extend(c.paragraphs)
+    for p in paras:
+        for r in p.runs:
+            if r.font.size is not None and r.font.size < Pt(MIN_PT):
+                r.font.size = Pt(MIN_PT)
+                n += 1
+    for st in doc.styles:
+        try:
+            if st.type == 1 and st.font.size is not None and st.font.size < Pt(MIN_PT):
+                st.font.size = Pt(MIN_PT)
+        except Exception:
+            pass
+    return n
+
+
+def normalize(doc) -> tuple[int, int]:
+    """저장 직전 보정: 그림을 본문 폭 안으로, 글자를 11pt 이상으로."""
+    return fit_images(doc), fix_fonts(doc)
+
+
+# 이 도구를 import 하면 어떤 방식으로 저장하든(doc.save) 저장 직전에 normalize 가 먼저 돈다.
+import docx.document as _dd  # noqa: E402
+if not getattr(_dd.Document.save, "_kit_hooked", False):
+    _orig_save = _dd.Document.save
+
+    def _save(self, path_or_stream):
+        normalize(self)
+        return _orig_save(self, path_or_stream)
+
+    _save._kit_hooked = True
+    _dd.Document.save = _save
 
 
 def _check(doc, out: Path, max_pages: int) -> bool:
@@ -382,7 +446,8 @@ def _check(doc, out: Path, max_pages: int) -> bool:
     ok &= good
 
     max_w = _text_width_emu(doc)
-    wide = [i + 1 for i, s in enumerate(doc.inline_shapes) if int(s.width) > max_w + 635]
+    exts = [int(e.get("cx", 0)) for e in doc.element.body.iter(f"{{{_WP}}}extent")]
+    wide = [i + 1 for i, cx in enumerate(exts) if cx > max_w + 635]
     print(f"[{'FAIL' if wide else 'OK'}] 그림 폭이 본문 폭({max_w / 36000:.0f}mm) 이내 {wide or ''}")
     ok &= not wide
 
@@ -392,6 +457,10 @@ def _check(doc, out: Path, max_pages: int) -> bool:
         seq = nums == list(range(1, len(nums) + 1))
         print(f"[{'OK' if seq else 'FAIL'}] {label} 번호가 1부터 차례대로: {nums}")
         ok &= seq
+
+    small = sorted({sz for sz in re.findall(r'<w:sz w:val="(\d+)"', xml) if int(sz) < MIN_PT * 2})
+    print(f"[{'FAIL' if small else 'OK'}] {MIN_PT}pt 보다 작은 글자 없음 {[int(x) / 2 for x in small] or ''}")
+    ok &= not small
 
     bad_line = 'w:line="0"' in xml
     print(f"[{'FAIL' if bad_line else 'OK'}] 줄간격 0 없음")
@@ -417,8 +486,8 @@ def _check(doc, out: Path, max_pages: int) -> bool:
 
     pages = _page_count(out)
     if pages is None:
-        est = body_chars / 3300 + n_fig * 0.45 + n_tab * 0.3
-        print(f"[INFO] 쪽수 측정 도구 없음. 추정 {est:.1f}쪽 (본문 3,300자/쪽 + 그림·표)")
+        est = body_chars / 3000 + n_fig * 0.45 + n_tab * 0.3
+        print(f"[INFO] 쪽수 측정 도구 없음. 추정 {est:.1f}쪽 (본문 3,000자/쪽 + 그림·표)")
         if est > max_pages - 2:
             print("[FAIL] 추정 쪽수가 18쪽을 넘는다. 문장을 줄이고 다시 만든다.")
             ok = False
@@ -431,10 +500,7 @@ def _check(doc, out: Path, max_pages: int) -> bool:
 def save_and_check(doc, out: Path = OUT, max_pages: int = 20) -> bool:
     """그림 크기를 본문 폭에 맞춘 뒤 report/report.docx 로 저장하고 점검한다. 실패하면 종료코드 1."""
     out.parent.mkdir(parents=True, exist_ok=True)
-    n_fit = fit_images(doc)
-    if n_fit:
-        print(f"[INFO] 본문 폭을 넘는 그림 {n_fit}개를 비율 유지로 줄였다")
-    doc.save(str(out))
+    doc.save(str(out))  # 저장 직전에 normalize 가 그림 폭·글자 크기를 맞춘다
     print(f"saved: {out}")
     ok = _check(doc, out, max_pages)
     print("RESULT:", "PASS" if ok else "FAIL — 위 FAIL 항목을 고쳐 다시 실행한다")
@@ -450,10 +516,10 @@ def check_file(out: Path = OUT, max_pages: int = 20) -> bool:
     """
     out = Path(out)
     doc = Document(str(out))
-    n_fit = fit_images(doc)
-    if n_fit:
+    n_fit, n_font = normalize(doc)
+    if n_fit or n_font:
         doc.save(str(out))
-        print(f"[INFO] 본문 폭을 넘는 그림 {n_fit}개를 비율 유지로 줄여 다시 저장했다: {out}")
+        print(f"[INFO] 그림 {n_fit}개를 본문 폭 안으로 줄이고, 글자 {n_font}곳을 {MIN_PT}pt 로 올려 다시 저장했다: {out}")
     ok = _check(doc, out, max_pages)
     print("RESULT:", "PASS" if ok else "FAIL — 위 FAIL 항목을 고쳐 다시 실행한다")
     return ok

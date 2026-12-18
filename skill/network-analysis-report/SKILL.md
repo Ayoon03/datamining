@@ -53,6 +53,10 @@ description: 이 저장소의 추출 자료와 분석 결과만 근거로 영문
 11. **마지막 점검을 건너뛰었다.** 저장은 반드시 `kit.save_and_check(doc)` 로 한다(넘치는 그림을 본문 폭에 맞추고
    그림 8장·번호 순서·폭을 검사한다). 끝난 뒤 `python -X utf8 skill/network-analysis-report/docx_kit.py report/report.docx`
    를 한 번 더 실행해 `RESULT: PASS` 를 확인한다.
+12. **그림을 새로 그려 넣었다.** matplotlib 등으로 DB 연결도 같은 그림을 직접 그려 넣었고, 그 그림이 여백 밖으로 잘렸다.
+   그림은 `experiment/results/figures/` 의 8장(fig1~fig8)뿐이다. 새 그림·새 PNG 를 만들지 않는다. 9장 이상이면 실패다.
+13. **글자를 11pt 보다 작게 썼다.** 본문·표·캡션 모두 **11pt** 다(과제 요건). `size=` 인자를 넘기지 않으면 도구가 11pt 로 쓴다.
+   글자 크기를 줄여 쪽수를 맞추지 않는다.
 
 # 0. 시작 전에
 
@@ -336,12 +340,12 @@ kit.references(doc, ["[R1] Mohamed F, et al. ... 2004;42(7). DOI: 10.1081/CLT-20
 
 | 함수 | 하는 일 |
 |---|---|
-| `new_document(title, subtitle)` | A4, 여백 1인치, Calibri 10.5pt, 줄간격 1.0 문서를 만든다 |
+| `new_document(title, subtitle)` | A4, 여백 1인치, Calibri 11pt, 줄간격 1.0 문서를 만든다 |
 | `heading(doc, text, level=1)` | 절 제목 (level 2 = 4.1 같은 소절) |
 | `para(doc, text)` | 본문 문단. `**굵게**` 만 해석한다 |
 | `bullets(doc, items)` | 글머리표 목록 |
 | `figure(doc, "fig1"~"fig8", caption=None, interpretation=None)` | PNG 를 실제로 삽입하고 `Figure n.` 캡션(기본값은 `figures.md` 문장)을 붙인다. 높이 105mm 상한 |
-| `table(doc, header, rows, caption, source)` | `Table n.` 번호·캡션·출처가 붙은 표 (9.5pt) |
+| `table(doc, header, rows, caption, source)` | `Table n.` 번호·캡션·출처가 붙은 표 (11pt) |
 | `table_from_csv(doc, rel_path, columns, caption, headers=, where=, limit=)` | CSV 열을 그대로 표로 |
 | `read_csv(rel_path)` | CSV 를 dict 목록으로 (BOM 처리) |
 | `fmt(n)` | 천 단위 쉼표 |
