@@ -22,7 +22,9 @@ description: 이 저장소의 추출 자료와 분석 결과만 근거로 영문
 
 - **`.md`, `.txt` 로 보고서를 저장하지 않는다.** 이전 실행에서 보고서를 `datamining_report.md` 로
   홈 폴더에 저장해 실패했다. 제출 형식은 DOCX/PDF 이고, Markdown 에는 그림이 들어가지 않는다.
-- 보고서 본문을 답변(채팅)에 출력하지 않는다. 답변에는 저장 경로와 10절의 점검 결과만 쓴다.
+- **보고서 본문을 답변(채팅)에 출력하지 않는다.** 영문 문장은 처음부터 `report/build_report.py` 파일 안에만 쓴다.
+  답변에 보고서를 먼저 써 보고 나중에 파일로 옮기는 순서도 금지다. 답변에는 저장 경로와 10절의 점검 결과만 쓴다.
+- 파일 쓰기 도구로 `report/build_report.py` 를 만들고, 명령 실행 도구로 그 스크립트를 실행한다.
 - 서식·그림 삽입·표·검사는 `skill/network-analysis-report/docx_kit.py` 가 이미 해 둔다.
   모델은 **문장과 표 내용만** 쓰고, 이 도구의 함수를 호출한다. 도구 파일은 고치지 않는다.
 
@@ -35,6 +37,9 @@ description: 이 저장소의 추출 자료와 분석 결과만 근거로 영문
 4. **Figures are included, not just captioned.** Call `kit.figure(doc, "fig1")` through `kit.figure(doc, "fig8")` for all eight figures.
 5. **PNG 를 열어 보려다 멈췄다.** 그림은 볼 자료가 아니라 넣을 파일이다. 경로는 도구가 알고 있다.
 6. **지침 문장을 보고서에 옮겼다.** "~하지 않는다", "SKILL.md", "skill" 같은 말이 본문에 나오면 실패다.
+7. **보고서를 채팅에 출력했다.** 파일이 아니라 답변 본문으로 보고서가 나오면 실패다. 결과물은 `report/report.docx` 뿐이다.
+8. **스크립트가 에러로 멈추자 채팅 출력으로 넘어갔다.** `build_report.py` 가 예외(KeyError 등)나 `RESULT: FAIL` 로
+   끝나면 에러 메시지를 읽고 `build_report.py` 를 고쳐 다시 실행한다. 에러는 중단 조건이 아니다.
 
 # 0. 시작 전에
 

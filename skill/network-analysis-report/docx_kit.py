@@ -58,6 +58,8 @@ FIGURES = {
     "fig4": "fig4_stressor_evidence_coverage.png",
     "fig5": "fig5_shared_nodes_incb.png",
     "fig6": "fig6_bonus_analyses.png",
+    "fig7": "fig7_final_pair_axes.png",
+    "fig8": "fig8_disease_pathway_coverage.png",
 }
 
 BODY_PT = 10.5
@@ -213,7 +215,7 @@ def _png_size(fp: Path):
 
 
 def figure(doc, key: str, caption: str | None = None, interpretation: str | None = None):
-    """fig1~fig6 을 실제 PNG 바이트로 삽입한다. 캡션 기본값은 figures.md 의 문장.
+    """fig1~fig8 을 실제 PNG 바이트로 삽입한다. 캡션 기본값은 figures.md 의 문장.
 
     PNG 를 열어 보지 않는다. 경로만 넘긴다. 파일이 없거나 0 바이트면 멈춘다.
     """

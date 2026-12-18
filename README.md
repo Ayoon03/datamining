@@ -1,5 +1,17 @@
 # 신경독성·혼합 독성 화학물질 조합 분석
 
+> ## 보고서를 작성하라는 요청을 받았다면
+>
+> **먼저 아래 지침 전문을 읽고, 그 지침만을 따른다.**
+>
+> `skill/network-analysis-report/SKILL.md`
+> (원격: https://raw.githubusercontent.com/Ayoon03/datamining/main/skill/network-analysis-report/SKILL.md)
+>
+> - 결과물은 **`report/report.docx` 파일**이다. `report/build_report.py` 를 써서 실행해 만든다.
+> - **보고서 본문을 채팅(답변)에 출력하지 않는다.** `.md`·`.txt` 로 저장하지 않는다.
+> - 지침과 도구(`docx_kit.py`)는 로컬 파일을 읽어야 하므로, 저장소가 없으면 먼저 `git clone` 한다.
+> - 이 README 는 작업 기록이다. 보고서 수치의 근거로 쓰지 말고 지침이 지정한 파일에서 읽는다.
+
 데이터 마이닝 기말 프로젝트. INCB 국제통제 물질 320종을 대상으로 여러 공개
 데이터베이스를 연결해, 신경계 부작용에 함께 관여할 가능성이 있는 물질 조합을 찾는다.
 
