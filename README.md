@@ -7,6 +7,7 @@
 > `skill/network-analysis-report/SKILL.md`
 > (원격: https://raw.githubusercontent.com/Ayoon03/datamining/main/skill/network-analysis-report/SKILL.md)
 >
+> - 실행 방법(opencode): 저장소 폴더에서 opencode 를 열고 **Build 모드**에서 `/report` 를 입력한다.
 > - 결과물은 **`report/report.docx` 파일**이다. `report/build_report.py` 를 써서 실행해 만든다.
 > - **보고서 본문을 채팅(답변)에 출력하지 않는다.** `.md`·`.txt` 로 저장하지 않는다.
 > - 지침과 도구(`docx_kit.py`)는 로컬 파일을 읽어야 하므로, 저장소가 없으면 먼저 `git clone` 한다.
