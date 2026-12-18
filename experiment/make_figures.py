@@ -13,6 +13,7 @@ Drawing conventions required by the report:
 Run: python -X utf8 experiment\\make_figures.py
 """
 import csv
+import argparse
 import re
 import textwrap
 from collections import Counter, defaultdict
@@ -166,32 +167,61 @@ def fig1():
     n_ctd = edges[("CTD", "gene", "observed")]
     n_mie = edges[("ChEMBL+AOP-Wiki", "MIE", "inferred")]
 
-    fig, ax = plt.subplots(figsize=(PAGE_W, 2.7))
-    fig.subplots_adjust(left=0, right=1, top=1, bottom=0)
-    ax.set_xlim(0, 1)
-    ax.set_ylim(0, 1)
-    ax.axis("off")
+    source_files = {
+        "ChEMBL": [DATA / "chembl_activities.csv"],
+        "CTD": [DATA / "ctd_chem_gene.csv", DATA / "pathway_ctd_gene_pathways.csv"],
+        "AOP-Wiki": [DATA / "aops.csv"],
+        "PubChem BioAssay": [DATA / "stressor_pubchem_assays.csv"],
+        "ClinPGx": [DATA / "clinpgx.csv"],
+        "ClinicalTrials.gov": [DATA / "clinicaltrials.csv"],
+        "Reactome": [DATA / "pathway_reactome_uniprot.csv"],
+        "WikiPathways": [DATA / "pathway_wikipathways.csv"],
+    }
+    source_names = [name for name, paths in source_files.items()
+                    if any(p.exists() and p.stat().st_size > 0 for p in paths)]
+    ctd_pw, _ = load(DATA / "pathway_ctd_gene_pathways.csv", ["pathway_id"])
+    ctd_cp, _ = load(DATA / "pathway_ctd_chemical_pathways.csv", ["pathway_id"])
+    react_pw, _ = load(DATA / "pathway_reactome_uniprot.csv", ["pathway_id"])
+    wp_pw, _ = load(DATA / "pathway_wikipathways.csv", ["pathway_id"])
+    disease_pw, _ = load(DATA / "disease_gene_pathways.csv", ["pathway_id", "gene_id"])
+    scope, _ = load(DATA / "disease_scope.csv", ["disease_id"])
+    disease_direct, _ = load(DATA / "disease_genes_direct.csv", ["gene_id"])
+    pathway_nodes, _ = load(DATA / "pathway_target_nodes.csv", ["node_id"])
+    shared_pw, _ = load(RESULTS / "pathway_overlap.csv", ["shared_pathway_count"])
+    shared_pairs = sum(1 for r in shared_pw if num(r.get("shared_pathway_count")) > 0) if shared_pw else 0
+    pathway_rows = sum(len(x or []) for x in (ctd_pw, ctd_cp, react_pw, wp_pw))
+    unique_pathway_nodes = len({r["node_id"] for r in pathway_nodes}) if pathway_nodes else 0
+    disease_genes = len({r["gene_id"] for r in disease_direct if r["gene_id"]}) if disease_direct else 0
 
-    box(ax, 0.005, 0.37, 0.21, 0.22,
-        f"INCB substances\nactive at MIE 667\n(n = {n_sub})", face="#eaf2fc")
-    box(ax, 0.40, 0.71, 0.27, 0.19, f"ChEMBL protein targets\nUniProt accession\n(n = {n_prot})")
-    box(ax, 0.40, 0.385, 0.27, 0.19, f"CTD genes\nHGNC symbol\n(n = {n_gene})")
-    box(ax, 0.40, 0.06, 0.27, 0.19,
-        f"AOP-Wiki events\nMIE 667 / KE / AO\n(n = {n_event})")
-    box(ax, 0.79, 0.385, 0.205, 0.19, "AO 613\nOccurrence,\nEpileptic seizure", face="#eaf2fc")
-
-    arrow(ax, (0.216, 0.53), (0.40, 0.80), f"ChEMBL\n{n_chembl} edges", dy=-0.05)
-    arrow(ax, (0.216, 0.48), (0.40, 0.48), f"CTD\n{n_ctd} edges", dy=-0.03)
-    arrow(ax, (0.216, 0.43), (0.40, 0.16), f"ChEMBL + AOP-Wiki\n{n_mie} edges", dashed=True,
-          dy=-0.05)
-    arrow(ax, (0.67, 0.16), (0.84, 0.385), f"AOP-Wiki\n{n_ker} key event\nrelationships", dy=-0.06)
-
-    fig.suptitle("Joining ChEMBL, CTD and AOP-Wiki on exact structure identifiers", y=1.02,
-                 fontsize=8.5, fontweight="bold")
-    foot(fig, "Substances are joined to ChEMBL and CTD on exact InChIKey, and to the AOP 10 "
-               "pathway through the UniProt accessions AOP-Wiki lists for MIE 667. Node counts are "
-               "distinct identifiers; edge counts are rows of evidence_table.csv.", y=-0.01)
-    fig.legend(handles=OBS_INF_LEGEND, loc="lower center", bbox_to_anchor=(0.5, -0.16), ncol=2)
+    fig, ax = plt.subplots(figsize=(PAGE_W, 4.05))
+    fig.subplots_adjust(left=0.015, right=0.985, top=0.88, bottom=0.10)
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+    ax.text(0.5, 1.03, f"Evidence and pathway layers from {len(source_names)} databases",
+            ha="center", va="bottom", fontsize=9, fontweight="bold")
+    cols, gap = 4, 0.018
+    cw = (1 - gap * (cols - 1)) / cols
+    for i, name in enumerate(source_names):
+        x = (i % cols) * (cw + gap)
+        y = 0.84 - (i // cols) * 0.16
+        box(ax, x, y, cw, 0.12, name, face="#eaf2fc" if i < 3 else "white", size=6.2)
+    box(ax, 0.015, 0.38, 0.23, 0.20,
+        f"INCB active at MIE 667\n{n_sub} substances", face="#eaf2fc")
+    box(ax, 0.285, 0.38, 0.22, 0.20,
+        f"Pathway layer\n{unique_pathway_nodes:,} nodes\n{pathway_rows:,} rows", face="white")
+    box(ax, 0.55, 0.38, 0.20, 0.20,
+        f"Disease layer\n{len(scope or []):,} scoped\n{len(disease_direct or []):,} direct rows\n{disease_genes:,} genes", face="white", size=5.8)
+    box(ax, 0.79, 0.38, 0.195, 0.20,
+        f"Disease-pathway join\n{len(disease_pw or []):,} rows", face="#eaf2fc")
+    arrow(ax, (0.245, 0.48), (0.285, 0.48))
+    arrow(ax, (0.505, 0.48), (0.55, 0.48))
+    arrow(ax, (0.75, 0.48), (0.79, 0.48))
+    ax.text(0.395, 0.30, f"{len(ctd_pw or []) + len(ctd_cp or []):,} CTD rows", ha="center", fontsize=5.6, color=INK2)
+    ax.text(0.64, 0.30, f"{len(react_pw or []):,} Reactome + {len(wp_pw or []):,} WikiPathways rows",
+            ha="center", fontsize=5.6, color=INK2)
+    ax.text(0.5, 0.12, f"Shared pathway pairs: {shared_pairs:,} | Core network: {n_prot:,} proteins, "
+            f"{n_gene:,} genes, {n_event:,} AOP events; AO 613 = epileptic seizure",
+            ha="center", va="center", fontsize=6.3)
+    fig.legend(handles=OBS_INF_LEGEND, loc="lower center", bbox_to_anchor=(0.5, -0.005), ncol=2)
     return finish(fig, "fig1_db_connection_map.png"), None
 
 
@@ -491,6 +521,12 @@ def fig6():
                           ["gene", "role", "n_substances", "n_annotations"])
     if problem:
         return None, problem
+    psych_detail, problem = load(RESULTS / "bonus_psychiatric.csv", ["disease_id", "disease_name"])
+    if problem:
+        return None, problem
+    disease_records = [r for r in psych_detail if r["disease_id"]]
+    disease_n = len(disease_records)
+    disease_unique = len({r["disease_id"] for r in disease_records})
 
     psych = sorted(psych, key=lambda r: -(num(r["ctd_disease_rows"]) + num(r["clinicaltrials_conditions"])))
     genes = sorted(genes, key=lambda r: (-num(r["n_substances"]), r["gene"]))
@@ -548,9 +584,110 @@ def fig6():
 
     fig.suptitle("Bonus analyses: psychiatric association and pharmacogenomic variability",
                  y=1.01, fontsize=8.5, fontweight="bold")
-    foot(fig, "All counts are database records (observed); no link is inferred here. A substance "
+    foot(fig, f"CTD keyword-filtered disease records: {disease_n:,} rows across {disease_unique:,} unique diseases. "
+               "All counts are database records (observed); no link is inferred here. A substance "
                "with no bar was queried and returned nothing.", y=-0.03)
     return finish(fig, "fig6_bonus_analyses.png"), None
+
+
+# ------------------------------------------------------------------ fig7 ----
+def fig7():
+    pairs, problem = load(RESULTS / "cross_pair_gene_overlap.csv",
+                         ["stressor_name", "incb_name", "shared_mie_uniprot_count",
+                          "shared_metabolism_enzyme_count", "shared_gene_id_count",
+                          "shared_neuropsych_gene_count"])
+    if problem:
+        return None, problem
+    metabolism, problem = load(RESULTS / "metabolism_overlap.csv",
+                               ["record_type", "substance_a", "substance_b", "shared_enzyme_count"])
+    if problem:
+        return None, problem
+    metabolism_map = {(r["substance_a"].strip().casefold(), r["substance_b"].strip().casefold()): num(r["shared_enzyme_count"])
+                      for r in metabolism if r["record_type"] == "cross_group_pair"}
+    selected = [r for r in pairs if num(r["shared_mie_uniprot_count"]) > 0]
+    if len(selected) != 6:
+        return None, f"expected 6 receptor-sharing pairs, found {len(selected)}"
+    labels = [f"{r['stressor_name']} x {r['incb_name'].title()}" for r in selected]
+    cols = ["MIE proteins", "CYP/UGT enzymes", "shared genes", "neuro/psychiatric genes"]
+    values = []
+    for r in selected:
+        key = (r["stressor_name"].strip().casefold(), r["incb_name"].strip().casefold())
+        enzyme_n = metabolism_map.get(key, num(r["shared_metabolism_enzyme_count"]))
+        values.append([num(r["shared_mie_uniprot_count"]), enzyme_n,
+                       num(r["shared_gene_id_count"]), num(r["shared_neuropsych_gene_count"])])
+    fig, ax = plt.subplots(figsize=(PAGE_W, 2.9))
+    vmax = [max((row[j] for row in values), default=0) or 1 for j in range(len(cols))]
+    for i, row in enumerate(values):
+        for j, v in enumerate(row):
+            shade = v / vmax[j]
+            face = C1 if j == 0 else (C2 if j == 1 else C3)
+            ax.add_patch(Rectangle((j, i), 1, 1, facecolor=face if v else NEUTRAL,
+                                   alpha=(0.35 + 0.65 * shade) if v else 1,
+                                   edgecolor="white", linewidth=1))
+            ax.text(j + 0.5, i + 0.5, f"{v:,}", ha="center", va="center", fontsize=7,
+                    color="white" if v and shade > 0.35 else INK, fontweight="bold")
+        if row[0] and not any(row[1:]):
+            ax.add_patch(Rectangle((0, i), len(cols), 1, fill=False, edgecolor=INK2,
+                                   linewidth=0.8, linestyle=(0, (3, 2))))
+    ax.set_xlim(0, len(cols)); ax.set_ylim(len(labels), 0)
+    ax.set_xticks([j + 0.5 for j in range(len(cols))]); ax.set_xticklabels(cols, fontsize=6.2)
+    ax.xaxis.tick_top(); ax.set_yticks([i + 0.5 for i in range(len(labels))]); ax.set_yticklabels(labels, fontsize=6)
+    ax.tick_params(length=0)
+    for side in ax.spines.values(): side.set_visible(False)
+    ax.set_title("Final receptor-sharing stressor x INCB pairs across four evidence axes", pad=23)
+    fig.subplots_adjust(left=0.27, right=0.99, top=0.78, bottom=0.27)
+    foot(fig, "Cell values are recorded overlaps; shading is scaled within each column. The dashed outline marks "
+         "Zolpidem and Pentobarbital: receptor overlap with zero on the other displayed axes. Neuro/psychiatric genes "
+         "are a subset of shared genes; none of these counts ranks pair toxicity.", y=0.08, size=5.4, width=125)
+    return finish(fig, "fig7_final_pair_axes.png"), None
+
+
+# ------------------------------------------------------------------ fig8 ----
+def fig8():
+    scope, problem = load(DATA / "disease_scope.csv", ["disease_id"])
+    if problem: return None, problem
+    direct, problem = load(DATA / "disease_genes_direct.csv", ["disease_id", "gene_id", "gene_symbol"])
+    if problem: return None, problem
+    joins, problem = load(DATA / "disease_gene_pathways.csv", ["gene_id", "pathway_id"])
+    if problem: return None, problem
+    crosswalk, problem = load(DATA / "pathway_ctd_gene_pathways.csv", ["gene_id", "gene_symbol"])
+    if problem: return None, problem
+    n_diseases = len({r["disease_id"] for r in scope if r["disease_id"]})
+    collected_diseases = len({r["disease_id"] for r in direct if r["disease_id"]})
+    genes = len({r["gene_id"] for r in direct if r["gene_id"]})
+    pathway_rows = len(joins)
+    symbols = {r["gene_symbol"].strip() for r in crosswalk if r["gene_symbol"].strip()}
+    direct_symbols = {r["gene_symbol"].strip() for r in direct if r["gene_symbol"].strip()}
+    low = min(direct_symbols) if direct_symbols else ""
+    high = max(direct_symbols) if direct_symbols else ""
+    fig, ax = plt.subplots(figsize=(PAGE_W, 3.35))
+    fig.subplots_adjust(left=0.025, right=0.975, top=0.87, bottom=0.13)
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+    ax.set_title("Disease and pathway layer: observed coverage is partial", pad=7)
+    stages = [
+        (0.02, f"MeSH C10/F03\n{n_diseases:,} diseases", "scope"),
+        (0.27, f"Collected direct\n{collected_diseases:,} diseases\n{len(direct):,} rows", "direct"),
+        (0.52, f"Mapped genes\n{genes:,} GeneIDs", "genes"),
+        (0.77, f"Disease-pathway joins\n{pathway_rows:,} rows", "joins"),
+    ]
+    for x, label, _ in stages:
+        box(ax, x, 0.69, 0.205, 0.18, label, face="#eaf2fc" if x == 0.02 else "white", size=6.4)
+    for x0, x1 in ((0.225, 0.27), (0.475, 0.52), (0.725, 0.77)):
+        arrow(ax, (x0, 0.78), (x1, 0.78))
+    ax.text(0.372, 0.61, "partial scan", ha="center", fontsize=5.8, color=INK2)
+    ax.text(0.625, 0.61, "CTD crosswalk", ha="center", fontsize=5.8, color=INK2)
+    box(ax, 0.05, 0.26, 0.42, 0.23,
+        f"Alphabet cutoff: observed genes span {low} to {high}.\n"
+        "Collection stopped in the alphabet; later symbols\nare outside the scanned segment.",
+        face="#fff3e8", edge=C2, dashed=True, size=5.2)
+    box(ax, 0.53, 0.26, 0.42, 0.23,
+        f"ID-symbol crosswalk: {len(symbols):,} CTD pathway symbols.\n"
+        "Genes missing from this table were excluded;\nBDNF is one example.",
+        face="#fff3e8", edge=C2, dashed=True, size=5.2)
+    ax.text(0.5, 0.10, "Two filters limit coverage; no record for a gene does not mean no disease association.",
+            ha="center", va="center", fontsize=6.5, fontweight="bold", color=INK)
+    fig.legend(handles=OBS_INF_LEGEND, loc="lower center", bbox_to_anchor=(0.5, -0.02), ncol=2)
+    return finish(fig, "fig8_disease_pathway_coverage.png"), None
 
 
 # ------------------------------------------------------------------ main ----
@@ -558,9 +695,12 @@ CAPTIONS = {
     "fig1_db_connection_map.png": (
         "How the databases behind the AOP 10 network were joined: INCB substances are matched "
         "to ChEMBL targets and CTD genes on exact InChIKey, and to the molecular initiating event "
-        "through the UniProt accessions that AOP-Wiki lists for MIE 667. PubChem, ClinPGx and "
-        "ClinicalTrials.gov enter the analysis in figures 3, 4 and 6.",
-        "experiment/results/evidence_table.csv; data/aop_kers.csv",
+        "through the UniProt accessions that AOP-Wiki lists for MIE 667. Reactome, WikiPathways and "
+        "CTD pathway records extend the network with pathway and disease-gene-pathway layers.",
+        "experiment/results/evidence_table.csv; data/aop_kers.csv; data/pathway_target_nodes.csv; "
+        "data/pathway_ctd_gene_pathways.csv; data/pathway_ctd_chemical_pathways.csv; "
+        "data/pathway_reactome_uniprot.csv; data/pathway_wikipathways.csv; data/disease_scope.csv; "
+        "data/disease_genes_direct.csv; data/disease_gene_pathways.csv; experiment/results/pathway_overlap.csv",
         "Required item 2 - how the different data sources were linked"),
     "fig2_aop10_pathway.png": (
         "AOP 10 from binding at the picrotoxin site of the GABA-A chloride channel to "
@@ -588,15 +728,32 @@ CAPTIONS = {
     "fig6_bonus_analyses.png": (
         "Bonus analyses: neuro-psychiatric records per substance from CTD and ClinicalTrials.gov "
         "(left) and the ClinPGx genes carrying pharmacogenomic annotations, separated into "
-        "metabolizing enzymes and receptors or other genes (right).",
-        "experiment/results/bonus_psychiatric_counts.csv; experiment/results/bonus_variability_genes.csv",
+        "metabolizing enzymes and receptors or other genes (right); the current CTD keyword filter "
+        "returns the number of disease rows and distinct disease identifiers shown in the figure.",
+        "experiment/results/bonus_psychiatric.csv; experiment/results/bonus_psychiatric_counts.csv; experiment/results/bonus_variability_genes.csv",
         "Bonus - psychiatric association and interindividual variability"),
+    "fig7_final_pair_axes.png": (
+        "The final six receptor-sharing stressor-INCB pairs compared across MIE protein, CYP/UGT, "
+        "shared gene and neuropsychiatric disease-associated gene axes; Zolpidem and Pentobarbital "
+        "show receptor overlap only.",
+        "experiment/results/cross_pair_gene_overlap.csv; experiment/results/metabolism_overlap.csv",
+        "Required item 3 - final combinations compared across distinct evidence axes"),
+    "fig8_disease_pathway_coverage.png": (
+        "Coverage flow from the MeSH C10/F03 disease scope through collected direct disease genes "
+        "to pathway joins, with the alphabet-limited collection and CTD ID-symbol crosswalk filters "
+        "shown explicitly.",
+        "data/disease_scope.csv; data/disease_genes_direct.csv; data/disease_gene_pathways.csv; data/pathway_ctd_gene_pathways.csv",
+        "Section 4.6 - pathway and disease layer coverage"),
 }
 
 
-def main():
+FIGURES = {fn.__name__: fn for fn in (fig1, fig2, fig3, fig4, fig5, fig6, fig7, fig8)}
+
+def main(selected=None):
     built, skipped = [], []
-    for fn in (fig1, fig2, fig3, fig4, fig5, fig6):
+    selected = selected or list(FIGURES)
+    for key in selected:
+        fn = FIGURES[key]
         path, problem = fn()
         if problem:
             skipped.append((fn.__name__, problem))
@@ -611,7 +768,9 @@ def main():
              "the analyst (inferred).", "",
              "| File | Caption | Source CSV | Report item |",
              "| --- | --- | --- | --- |"]
-    for name in built:
+    for name in CAPTIONS:
+        if not (FIGDIR / name).exists():
+            continue
         caption, sources, item = CAPTIONS[name]
         lines.append(f"| `{name}` | {caption} | {'; '.join('`' + s.strip() + '`' for s in sources.split(';'))} | {item} |")
     if skipped:
@@ -624,4 +783,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description="Generate selected report figures from existing CSVs")
+    parser.add_argument("--figures", help="comma-separated figure numbers, e.g. 1,6,7,8")
+    args = parser.parse_args()
+    main([f"fig{i}" for i in args.figures.split(",")] if args.figures else None)
