@@ -74,6 +74,7 @@ Windows 에서 `python` 이 없으면 `py` 를 쓴다. 출력은 UTF-8 이 되�
 | `experiment/results/network_summary.md` | 네트워크와 쌍 비교 결과 |
 | `experiment/results/pathway_summary.md` | pathway-layer summary; if absent, read the pathway CSVs directly |
 | `experiment/results/disease_overlap_summary.md` | disease-gene and pathway overlap summary |
+| `experiment/results/metabolism_summary.md` | existing-data CYP/UGT associations and active–stressor overlap |
 | `experiment/results/stressor_summary.md` | 교차쌍 결과 (최종 조합의 근거) |
 | `experiment/results/bonus_summary.md` | 가산점 분석 2종 |
 | `experiment/results/caveats.md` | 한계와 반례 |
@@ -172,12 +173,13 @@ Windows 에서 `python` 이 없으면 `py` 를 쓴다. 출력은 UTF-8 이 되�
 | 4.4 Same-group pairs | INCB 물질끼리의 공통 노드 | 0.75 | fig5 |
 | 4.5 Evidence coverage | stressor별 자료량 차이 | 0.75 | fig4 |
 | 4.6 Pathway and disease layers | Pathway nodes and source rows, disease-gene joins, top shared-pathway table | 1.5 | `pathway_common_pathways.csv`; `disease_overlap_summary.md` |
+| 4.7 Metabolism overlap | CYP/UGT associations and shared-enzyme pairs; distinguish receptor sharing | 1 | `metabolism_overlap.csv`; `metabolism_summary.md` |
 | 5. Bonus analyses | 정신질환 연관, 개인별 차이 | 1.5 | fig6 |
 | 6. Attempts and improvements | `attempt_log.md`에서 | 1 | 표 3 |
 | 7. Limitations | `caveats.md`에서 | 1 | — |
 | 8. Conclusion | 가장 방어 가능한 주장 하나와 다음 검증 한 가지 | 0.5 | — |
 | References | R1~R6 | 1 | — |
-| Total | Planned sections, tables, and figures | 17 | max 20 pages |
+| Total | Planned sections, tables, and figures | 18 | max 20 pages |
 
 # 5. 그림
 
@@ -211,6 +213,8 @@ observed(DB가 기록한 관계) · inferred(분석자가 제안한 연결)
 - 그림에서 실선은 DB가 기록한 관계, 점선은 분석자가 제안한 연결이다.
 
 - Shared-pathway counts reflect research volume, not biological relevance; do not use them to rank combinations.
+- The 117 CYP evidence rows use `activity_call=reported`; interpret them as recorded substrate, inhibition, or other enzyme relationships, not binding-affinity evidence. Do not infer concentration or clinical impact.
+- CYP/UGT overlap and GABA-A receptor overlap are distinct mechanisms; their directions may differ. Database-recorded overlap alone does not establish a net interaction.
 - The disease layer uses CTD alone and the full scan is incomplete, so coverage is partial. Absence from results does not mean absence of disease association.
 - Disease-associated proteins were not collected directly; disease genes were cross-referenced at gene level to the existing UniProt layer.
 
