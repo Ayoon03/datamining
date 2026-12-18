@@ -32,7 +32,7 @@ description: 이 저장소의 추출 자료와 분석 결과만 근거로 영문
 2. **저장소 밖(홈 폴더 등)에 저장했다.** 저장 위치는 저장소 루트의 `report/` 로 고정이다.
 3. **스크립트를 쓰고 실행하지 않았다.** `python report/build_report.py` 를 실제로 실행하고
    마지막 줄이 `RESULT: PASS` 인지 확인한다.
-4. **그림을 캡션만 적고 넣지 않았다.** `kit.figure(doc, "fig1")` ~ `"fig6"` 여섯 번을 모두 호출한다.
+4. **Figures are included, not just captioned.** Call `kit.figure(doc, "fig1")` through `kit.figure(doc, "fig8")` for all eight figures.
 5. **PNG 를 열어 보려다 멈췄다.** 그림은 볼 자료가 아니라 넣을 파일이다. 경로는 도구가 알고 있다.
 6. **지침 문장을 보고서에 옮겼다.** "~하지 않는다", "SKILL.md", "skill" 같은 말이 본문에 나오면 실패다.
 
@@ -57,7 +57,7 @@ Windows 에서 `python` 이 없으면 `py` 를 쓴다. 출력은 UTF-8 이 되�
 
 다음이면 보고서를 만들지 않고 이유를 출력한다. **어느 경우에도 .md 로 대신 저장하지 않는다.**
 
-- 저장소 파일(특히 `experiment/results/` 와 그림 6장)을 로컬에서 읽을 수 없다
+- 저장소 파일(특히 `experiment/results/` 와 그림 8장)을 로컬에서 읽을 수 없다
 - python-docx 를 쓸 수도 설치할 수도 없다
 - 2절 근거 점검이 통과하지 않는다
 - 쓰려는 수치의 출처 파일을 지목할 수 없다
@@ -79,7 +79,7 @@ Windows 에서 `python` 이 없으면 `py` 를 쓴다. 출력은 UTF-8 이 되�
 | `experiment/results/stressor_summary.md` | 교차쌍 결과 (최종 조합의 근거) |
 | `experiment/results/bonus_summary.md` | 가산점 분석 2종 |
 | `experiment/results/caveats.md` | 한계와 반례 |
-| `experiment/results/figures/figures.md` | 그림 6장의 캡션과 출처 CSV |
+| `experiment/results/figures/figures.md` | 그림 8장의 캡션과 출처 CSV |
 | `experiment/attempt_log.md` | 시도·실수·개선 기록 |
 | `skill/network-analysis-report/references.md` | 인용 가능한 문헌 R1~R6 |
 
@@ -171,10 +171,10 @@ Windows 에서 `python` 이 없으면 `py` 를 쓴다. 출력은 UTF-8 이 되�
 | 3. Linking method | 식별자 정규화, 활성 판정 규칙, 실선과 점선의 구분 | 2 | fig1 |
 | 4.1 The pathway | AOP 10과 MIE 667 | 1 | fig2 |
 | 4.2 Which substances bind | 46종 → 22종, 제외 사유 | 1 | 표 2 |
-| 4.3 Cross-group pairs | 154쌍의 MIE 단백질·CYP/UGT 효소·CTD 유전자·direct 질환 유전자 축 비교; AO 발작 유전자는 별도 표시하고 겹침 수로 조합을 순위화하지 않음 | 2 | fig3; `cross_pair_gene_overlap.csv`; `cross_pair_gene_overlap_summary.md` |
+| 4.3 Cross-group pairs | 154 pairs compared across MIE protein, CYP/UGT, CTD gene, and direct disease-gene axes; show AO seizure genes separately and do not rank pairs by overlap | 2 | fig3; fig7; `cross_pair_gene_overlap.csv`; `cross_pair_gene_overlap_summary.md` |
 | 4.4 Same-group pairs | INCB 물질끼리의 공통 노드 | 0.75 | fig5 |
 | 4.5 Evidence coverage | stressor별 자료량 차이 | 0.75 | fig4 |
-| 4.6 Pathway and disease layers | Pathway nodes and source rows, disease-gene joins, top shared-pathway table | 1.5 | `pathway_common_pathways.csv`; `disease_overlap_summary.md` |
+| 4.6 Pathway and disease layers | Pathway nodes and source rows, disease-gene joins, top shared-pathway table | 1.5 | fig8; `pathway_common_pathways.csv`; `disease_overlap_summary.md` |
 | 4.7 Metabolism overlap | CYP/UGT associations and shared-enzyme pairs; distinguish receptor sharing | 1 | `metabolism_overlap.csv`; `metabolism_summary.md` |
 | 5. Bonus analyses | 정신질환 연관, 개인별 차이 | 1.5 | fig6 |
 | 6. Attempts and improvements | `attempt_log.md`에서 | 1 | 표 3 |
@@ -281,7 +281,7 @@ kit.table(doc, ["Database", "What was extracted", "Records", "Substances covered
 
 kit.heading(doc, "3. Linking method")
 kit.figure(doc, "fig1", interpretation="...한 문장...")
-# 4.1 → fig2, 4.3 → fig3, 4.4 → fig5, 4.5 → fig4, 5 → fig6
+# 4.1 -> fig2, 4.3 -> fig3 and fig7, 4.4 -> fig5, 4.5 -> fig4, 4.6 -> fig8, 5 -> fig6
 
 kit.table_from_csv(doc, "experiment/results/aop10_stressor_incb_cross_pairs.csv",
                    ["stressor_name", "incb_name", "shared_active_mie_uniprot"],
@@ -291,7 +291,7 @@ kit.table_from_csv(doc, "experiment/results/aop10_stressor_incb_cross_pairs.csv"
 
 ...
 kit.references(doc, ["[R1] Mohamed F, et al. ... 2004;42(7). DOI: 10.1081/CLT-200041784.", ...])
-kit.save_and_check(doc)          # report/report.docx 저장 + 점검. 반드시 마지막 줄
+| `save_and_check(doc)` | Checks the saved report: eight figures, no zero line spacing, prohibited terms or Korean, required terms, and page count (measured with LibreOffice/Word when available, estimated otherwise) |
 ```
 
 ## docx_kit 함수
@@ -302,16 +302,16 @@ kit.save_and_check(doc)          # report/report.docx 저장 + 점검. 반드시
 | `heading(doc, text, level=1)` | 절 제목 (level 2 = 4.1 같은 소절) |
 | `para(doc, text)` | 본문 문단. `**굵게**` 만 해석한다 |
 | `bullets(doc, items)` | 글머리표 목록 |
-| `figure(doc, "fig1"~"fig6", caption=None, interpretation=None)` | PNG 를 실제로 삽입하고 `Figure n.` 캡션(기본값은 `figures.md` 문장)을 붙인다. 높이 105mm 상한 |
+| `figure(doc, "fig1"~"fig8", caption=None, interpretation=None)` | PNG 를 실제로 삽입하고 `Figure n.` 캡션(기본값은 `figures.md` 문장)을 붙인다. 높이 105mm 상한 |
 | `table(doc, header, rows, caption, source)` | `Table n.` 번호·캡션·출처가 붙은 표 (9.5pt) |
 | `table_from_csv(doc, rel_path, columns, caption, headers=, where=, limit=)` | CSV 열을 그대로 표로 |
 | `read_csv(rel_path)` | CSV 를 dict 목록으로 (BOM 처리) |
 | `fmt(n)` | 천 단위 쉼표 |
 | `references(doc, refs)` | References 절 |
-| `save_and_check(doc)` | 저장 후 점검: 그림 6개 삽입, 줄간격 0 없음, 금지어·한글 없음, 핵심 단어 존재, 쪽수(LibreOffice/Word 가 있으면 실측, 없으면 추정) |
+| `save_and_check(doc)` | Checks the saved report: eight figures, no zero line spacing, prohibited terms or Korean, required terms, and page count (measured with LibreOffice/Word when available, estimated otherwise) |
 
 - 그림·표 번호는 도구가 등장 순서대로 붙인다. 본문에서 가리킬 때는 4절 표의 순서
-  (fig1 → Figure 1, fig2 → Figure 2, fig3 → Figure 3, fig5 → Figure 4, fig4 → Figure 5, fig6 → Figure 6)를 따른다.
+  (fig1 -> Figure 1, fig2 -> Figure 2, fig3 -> Figure 3, fig5 -> Figure 4, fig4 -> Figure 5, fig6 -> Figure 6, fig7 -> Figure 7, fig8 -> Figure 8) follows section 4 order.
 - 표를 그림으로 만들지 않는다. 새 그림을 그리지 않는다.
 - 쪽수가 20쪽을 넘거나 추정 18쪽을 넘으면 9절대로 문장을 줄이고 다시 실행한다. 글자 크기·여백·줄간격을 조여서 맞추지 않는다.
 
