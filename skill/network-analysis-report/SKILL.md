@@ -72,6 +72,8 @@ Windows 에서 `python` 이 없으면 `py` 를 쓴다. 출력은 UTF-8 이 되�
 | `README.md` | 저장소 구성 |
 | `data/SOURCES.md` | DB별 질문·접근방법·레코드 수·조회일 |
 | `experiment/results/network_summary.md` | 네트워크와 쌍 비교 결과 |
+| `experiment/results/pathway_summary.md` | pathway-layer summary; if absent, read the pathway CSVs directly |
+| `experiment/results/disease_overlap_summary.md` | disease-gene and pathway overlap summary |
 | `experiment/results/stressor_summary.md` | 교차쌍 결과 (최종 조합의 근거) |
 | `experiment/results/bonus_summary.md` | 가산점 분석 2종 |
 | `experiment/results/caveats.md` | 한계와 반례 |
@@ -98,7 +100,7 @@ Windows 에서 `python` 이 없으면 `py` 를 쓴다. 출력은 UTF-8 이 되�
 - INCB 원본 373행 → 단일 구조 없는 34행 제외 → 중복 InChIKey 19행 병합 → **고유 320종**
 - 미확정 구조 연결 2건(Green PM 017, Green PT 002)은 unresolved로 유지
 
-## 데이터베이스 6종
+## 데이터베이스 8종
 | DB | 레코드 | 자료가 있는 물질 |
 |---|---:|---:|
 | ChEMBL | 30,924 | 197 / 320 |
@@ -108,6 +110,18 @@ Windows 에서 `python` 이 없으면 `py` 를 쓴다. 출력은 UTF-8 이 되�
 | PubChem BioAssay | 66,003 | 214 / 320 |
 | ClinPGx | 3,653 | 42 / 320 |
 | ClinicalTrials.gov | 7,404 (고유 NCT 6,396) | 71 / 320 |
+| Reactome | 1,621 UniProt-pathway; 2,889 pathway hierarchy rows | pathway layer |
+| WikiPathways | 17,898 gene-pathway rows | pathway layer |
+
+## Pathway layer
+- Scoped nodes: 534 UniProt, 4,494 gene-symbol, and 327 chemical nodes (5,355 total; `data/pathway_target_nodes.csv`).
+- Collected rows: CTD 32,568 gene-pathway and 6,095 chemical-pathway; Reactome 1,621 UniProt-pathway and 2,889 hierarchy; WikiPathways 17,898 gene-pathway. Read from their respective `data/pathway_*.csv` files.
+- Shared pathways: 80/154 active-compound/stressor pairs have at least one shared pathway; 1,350 pair-to-pathway rows across 187 distinct pathways (`experiment/results/pathway_overlap.csv`, `pathway_common_pathways.csv`).
+
+## Disease layer
+- CTD MeSH C10/F03 scope: 4,218 diseases; direct disease-gene associations: 1,639 rows (`data/disease_scope.csv`, `data/disease_genes_direct.csv`).
+- Disease-gene-pathway joins: 57,806 rows across 537 genes (`data/disease_gene_pathways.csv`).
+- AOP 10 MIE 667: 12 proteins, 3 mapped in the existing human UniProt layer (`experiment/results/disease_overlap.csv`).
 
 ## 선택한 경로
 - **AOP 10**: MIE 667 → KE 64 → KE 669 → KE 682 → KE 616 → **AO 613 (epileptic seizure)**
@@ -155,13 +169,15 @@ Windows 에서 `python` 이 없으면 `py` 를 쓴다. 출력은 UTF-8 이 되�
 | 4.1 The pathway | AOP 10과 MIE 667 | 1 | fig2 |
 | 4.2 Which substances bind | 46종 → 22종, 제외 사유 | 1 | 표 2 |
 | 4.3 Cross-group pairs | 154쌍 중 6쌍, 전부 Fipronil | 2 | fig3 |
-| 4.4 Same-group pairs | INCB 물질끼리의 공통 노드 | 1 | fig5 |
-| 4.5 Evidence coverage | stressor별 자료량 차이 | 1 | fig4 |
+| 4.4 Same-group pairs | INCB 물질끼리의 공통 노드 | 0.75 | fig5 |
+| 4.5 Evidence coverage | stressor별 자료량 차이 | 0.75 | fig4 |
+| 4.6 Pathway and disease layers | Pathway nodes and source rows, disease-gene joins, top shared-pathway table | 1.5 | `pathway_common_pathways.csv`; `disease_overlap_summary.md` |
 | 5. Bonus analyses | 정신질환 연관, 개인별 차이 | 1.5 | fig6 |
 | 6. Attempts and improvements | `attempt_log.md`에서 | 1 | 표 3 |
 | 7. Limitations | `caveats.md`에서 | 1 | — |
 | 8. Conclusion | 가장 방어 가능한 주장 하나와 다음 검증 한 가지 | 0.5 | — |
 | References | R1~R6 | 1 | — |
+| Total | Planned sections, tables, and figures | 17 | max 20 pages |
 
 # 5. 그림
 
@@ -193,6 +209,10 @@ observed(DB가 기록한 관계) · inferred(분석자가 제안한 연결)
 - 반례와 결측을 지지 근거와 나란히 쓴다. 제외된 24종, 자료가 없는 3종, 조회하지 못한 RDX를
   결과 절 안에서 언급한다.
 - 그림에서 실선은 DB가 기록한 관계, 점선은 분석자가 제안한 연결이다.
+
+- Shared-pathway counts reflect research volume, not biological relevance; do not use them to rank combinations.
+- The disease layer uses CTD alone and the full scan is incomplete, so coverage is partial. Absence from results does not mean absence of disease association.
+- Disease-associated proteins were not collected directly; disease genes were cross-referenced at gene level to the existing UniProt layer.
 
 # 8. 문헌
 
