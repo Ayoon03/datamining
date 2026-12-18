@@ -60,6 +60,8 @@ description: 이 저장소의 추출 자료와 분석 결과만 근거로 영문
 14. **물질의 약리 분류를 기억으로 적었다.** 코카인을 오피오이드로 적은 보고서가 나왔다. 코카인은 자극제이자
    국소마취제다. 오피오이드·벤조디아제핀·바르비투르산염·자극제 같은 분류는 **어느 DB 추출 파일에도 없으므로**
    `data/substance_classes.csv` 에서만 읽는다. 아래 7절의 분류 규칙을 따른다.
+15. **본문의 순위와 표가 어긋났다.** 4.4절 본문은 "두 쌍이 최상위로 동점"이라 쓰고 표 4 에는 한 쌍만 실렸다.
+   원인은 표를 손으로 옮겨 적고 동점 행을 빠뜨린 것이다. 순위 문장과 표는 **같은 정렬 결과**에서 만든다(7.0b).
 
 # 0. 시작 전에
 
@@ -166,7 +168,9 @@ Windows 에서 `python` 이 없으면 `py` 를 쓴다. 출력은 UTF-8 이 되�
 ## INCB 물질끼리의 쌍 (같은 방향)
 - 쌍 231개, 모두 공통 노드 1개 이상
 - 공통 노드 값 17가지(최소 1, 최대 29), 1위 동점 2쌍
-- 상위: Diazepam × Flunitrazepam 29 · Diazepam × Midazolam 23 · Diazepam × Triazolam 20
+- 1위(동점 2쌍, 각 29): **Diazepam × Flunitrazepam**, **Diazepam × Zolpidem**. 두 쌍을 함께 쓴다(한 쌍만 쓰면 틀린다)
+- 2위 Diazepam × Midazolam 23, 3위 Diazepam × Triazolam 20
+- 표 4 는 `shared_active` 숫자 내림차순 상위 15행이며, 두 29쌍이 모두 들어가야 한다 (7.0b)
 - 근거표 553행 (`evidence_table.csv`)
 
 ## 교차쌍 — 최종 결과
@@ -197,7 +201,7 @@ Windows 에서 `python` 이 없으면 `py` 를 쓴다. 출력은 UTF-8 이 되�
 | 4.1 The pathway | AOP 10과 MIE 667 | 1 | fig2 |
 | 4.2 Which substances bind | 46종 → 22종, 제외 사유 | 1 | 표 2 |
 | 4.3 Cross-group pairs | 154 pairs compared across MIE protein, CYP/UGT, CTD gene, and direct disease-gene axes; show AO seizure genes separately and do not rank pairs by overlap | 2 | fig3; fig7; `cross_pair_gene_overlap.csv`; `cross_pair_gene_overlap_summary.md` |
-| 4.4 Same-group pairs | INCB 물질끼리의 공통 노드 | 0.75 | fig5 |
+| 4.4 Same-group pairs | INCB 물질끼리의 공통 노드. 순위·동점 문장은 `kit.top_shared_pairs()` 의 값으로만 쓴다 | 0.75 | fig5; 표 4 |
 | 4.5 Evidence coverage | stressor별 자료량 차이 | 0.75 | fig4 |
 | 4.6 Pathway and disease layers | Pathway nodes and source rows, disease-gene joins, top shared-pathway table | 1.5 | fig8; `pathway_common_pathways.csv`; `disease_overlap_summary.md` |
 | 4.7 Metabolism overlap | CYP/UGT associations and shared-enzyme pairs; distinguish receptor sharing | 1 | `metabolism_overlap.csv`; `metabolism_summary.md` |
@@ -219,6 +223,20 @@ Windows 에서 `python` 이 없으면 `py` 를 쓴다. 출력은 UTF-8 이 되�
 AOP · AOP network · MIE(molecular initiating event) · KE(key event) · KER(key event relationship) ·
 AO(adverse outcome) · node · shared node · interaction · additive · synergistic · antagonistic ·
 observed(DB가 기록한 관계) · inferred(분석자가 제안한 연결)
+
+## 7.0b 순위·동점 문장은 계산해서 쓴다
+
+"최상위", "동점", "2위" 같은 말은 CSV 를 정렬해 나온 값으로만 쓴다. 눈으로 읽은 표의 첫 줄을 최상위라고 쓰지 않는다.
+
+    pairs, f = kit.top_shared_pairs(15)          # experiment/results/pair_shared_nodes.csv, shared_active 기준
+    kit.para(doc, f"... {f['n_tied_at_top']} pairs tie at the top with {f['top_value']:.0f} shared active nodes, "
+                  f"ahead of {f['runner_up_value']:.0f} ...")
+
+- 표도 같은 정렬로 만든다: `kit.table_from_csv(..., sort_by="shared_active", limit=15)`.
+  **표 행을 손으로 타이핑하지 않는다.** CSV 값은 문자열이라 그냥 정렬하면 `9` 가 `29` 보다 위로 간다.
+- `limit` 때문에 동점 행이 잘리면 도구가 `[WARN]` 을 찍는다. 그때는 `limit` 을 올려 동점을 모두 넣는다.
+  **본문이 말하는 동점 쌍이 표에 없으면 모순이다.** `save_and_check` 가 최상위 동점 쌍이 문서에 다 있는지 검사한다.
+- 다른 CSV 의 순위도 같은 방법으로 쓴다: `kit.rank_facts(kit.read_csv(경로), 열이름)`.
 
 # 7. 판단 규칙
 
@@ -366,8 +384,11 @@ kit.references(doc, ["[R1] Mohamed F, et al. ... 2004;42(7). DOI: 10.1081/CLT-20
 | `bullets(doc, items)` | 글머리표 목록 |
 | `figure(doc, "fig1"~"fig8", caption=None, interpretation=None)` | PNG 를 실제로 삽입하고 `Figure n.` 캡션(기본값은 `figures.md` 문장)을 붙인다. 높이 105mm 상한 |
 | `table(doc, header, rows, caption, source)` | `Table n.` 번호·캡션·출처가 붙은 표 (11pt) |
-| `table_from_csv(doc, rel_path, columns, caption, headers=, where=, limit=)` | CSV 열을 그대로 표로 |
+| `table_from_csv(doc, rel_path, columns, caption, headers=, where=, limit=, sort_by=, descending=True)` | CSV 열을 그대로 표로. `sort_by` 는 숫자 정렬 |
 | `read_csv(rel_path)` | CSV 를 dict 목록으로 (BOM 처리) |
+| `sort_rows(rows, key)` | 숫자 열로 정렬 (문자열 정렬 방지) |
+| `rank_facts(rows, key)` | 최상위 값·동점 행 수·2위 값을 돌려준다. 순위 문장은 이 값으로만 쓴다 |
+| `top_shared_pairs(n=15)` | 4.4절용 상위 쌍과 순위 사실 (`pair_shared_nodes.csv`) |
 | `fmt(n)` | 천 단위 쉼표 |
 | `class_of(name, field='pharmacological_class')` | 물질의 약리·화학 분류를 `data/substance_classes.csv` 에서 읽는다 |
 | `references(doc, refs)` | References 절 |

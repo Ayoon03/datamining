@@ -104,6 +104,41 @@ def fig_captions() -> dict:
     return caps
 
 
+def _num(v):
+    try:
+        return float(str(v).replace(",", ""))
+    except (TypeError, ValueError):
+        return float("-inf")
+
+
+def sort_rows(rows: list[dict], key: str, descending: bool = True) -> list[dict]:
+    """숫자 열로 정렬한다. CSV 값은 문자열이라 그냥 정렬하면 '9' 가 '29' 보다 커진다."""
+    return sorted(rows, key=lambda r: _num(r.get(key)), reverse=descending)
+
+
+def rank_facts(rows: list[dict], key: str) -> dict:
+    """순위 문장을 숫자로 쓰기 위한 값. 본문에 '동점', '최상위' 를 쓸 때 이 값만 쓴다.
+
+        f = kit.rank_facts(kit.read_csv("experiment/results/pair_shared_nodes.csv"), "shared_active")
+        f["top_value"] 29, f["n_tied_at_top"] 2, f["top_rows"] 동점 행, f["runner_up_value"] 23
+    """
+    srt = sort_rows(rows, key)
+    top = _num(srt[0].get(key)) if srt else float("-inf")
+    tied = [r for r in srt if _num(r.get(key)) == top]
+    rest = [r for r in srt if _num(r.get(key)) != top]
+    runner = _num(rest[0].get(key)) if rest else None
+    return {"sorted": srt, "top_value": top, "top_rows": tied, "n_tied_at_top": len(tied),
+            "runner_up_value": runner,
+            "runner_up_rows": [r for r in rest if _num(r.get(key)) == runner] if rest else []}
+
+
+def top_shared_pairs(n: int = 15, key: str = "shared_active") -> tuple[list[dict], dict]:
+    """4.4절용: INCB 물질 쌍을 공유 노드 수로 정렬한 상위 n개와 순위 사실."""
+    rows = read_csv("experiment/results/pair_shared_nodes.csv")
+    facts = rank_facts(rows, key)
+    return facts["sorted"][:n], facts
+
+
 def substance_classes() -> dict:
     """data/substance_classes.csv 를 {이름(대문자): 행} 으로 읽는다. 분류는 여기서만 가져온다."""
     return {r["name"].upper(): r for r in read_csv("data/substance_classes.csv")}
@@ -306,11 +341,24 @@ def table(doc, header: list[str], rows: list[list], caption: str, source: str,
 
 def table_from_csv(doc, rel: str, columns: list[str], caption: str,
                    headers: list[str] | None = None, where=None, limit: int | None = None,
-                   col_widths_mm: list[float] | None = None):
-    """CSV 열을 그대로 표로 옮긴다. where 는 행(dict)을 받아 bool 을 돌려주는 함수."""
+                   col_widths_mm: list[float] | None = None, sort_by: str | None = None,
+                   descending: bool = True):
+    """CSV 열을 그대로 표로 옮긴다. where 는 행(dict)을 받아 bool 을 돌려주는 함수.
+
+    sort_by 를 주면 그 열로 **숫자 정렬**한다(문자열 정렬은 29 보다 9 를 위에 올린다).
+    표 행을 손으로 타이핑하지 않는다. 자르려면 limit 을 쓰되, 같은 값이 잘리면 아래에서 경고한다.
+    """
     data = read_csv(rel)
     if where:
         data = [r for r in data if where(r)]
+    if sort_by:
+        data = sort_rows(data, sort_by, descending)
+    if limit and len(data) > limit and sort_by:
+        edge = _num(data[limit - 1].get(sort_by))
+        tied = [r for r in data[limit:] if _num(r.get(sort_by)) == edge]
+        if tied:
+            print(f"[WARN] {rel}: {sort_by}={edge} 인 행 {len(tied)}개가 limit={limit} 에서 잘렸다. "
+                  f"limit 을 {limit + len(tied)} 로 올리거나 본문에서 동점을 설명한다.")
     if limit:
         data = data[:limit]
     rows = [[r.get(c, "") for c in columns] for r in data]
@@ -498,6 +546,24 @@ def _wrong_class_sentences(text: str) -> list:
     return bad[:8]
 
 
+def _missing_top_pairs(text: str) -> list:
+    """공유 노드 수가 최상위로 같은 쌍이 모두 문서에 있는지 본다.
+
+    동점 쌍 중 하나가 표에서 빠지면 '최상위는 한 쌍' 처럼 본문과 표가 어긋난다.
+    """
+    try:
+        _, facts = top_shared_pairs()
+    except Exception:
+        return []
+    low = text.lower()
+    missing = []
+    for r in facts["top_rows"]:
+        a, b = r.get("chem_a", "").lower(), r.get("chem_b", "").lower()
+        if not (a in low and b in low):
+            missing.append(f"{r.get('chem_a')}-{r.get('chem_b')} ({facts['top_value']:.0f})")
+    return missing
+
+
 def _check(doc, out: Path, max_pages: int) -> bool:
     ok = True
     with zipfile.ZipFile(out) as z:
@@ -522,6 +588,11 @@ def _check(doc, out: Path, max_pages: int) -> bool:
         seq = nums == list(range(1, len(nums) + 1))
         print(f"[{'OK' if seq else 'FAIL'}] {label} 번호가 1부터 차례대로: {nums}")
         ok &= seq
+
+    miss_pair = _missing_top_pairs(_doc_text(doc))
+    print(f"[{'FAIL' if miss_pair else 'OK'}] 공유 노드 최상위 쌍이 본문·표에 모두 있음"
+          + (f" 빠진 쌍: {miss_pair}" if miss_pair else ""))
+    ok &= not miss_pair
 
     bad_class = _wrong_class_sentences(_doc_text(doc))
     print(f"[{'FAIL' if bad_class else 'OK'}] 물질 분류 오류 없음"
