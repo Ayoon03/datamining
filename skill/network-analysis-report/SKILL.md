@@ -367,10 +367,6 @@ kit.heading(doc, "3. Linking method")
 kit.figure(doc, "fig1", interpretation="...한 문장...")
 # 4.1 -> fig2, 4.3 -> fig3 and fig7, 4.4 -> fig5, 4.5 -> fig4, 4.6 -> fig8, 5 -> fig6
 
-from build_report import add_table2
-kit.heading(doc, "4.2 Which substances bind")
-add_table2(doc, kit)  # Includes Species from evidence_table.csv.
-
 kit.table_from_csv(doc, "experiment/results/aop10_stressor_incb_cross_pairs.csv",
                    ["stressor_name", "incb_name", "shared_active_mie_uniprot"],
                    caption="The six cross-group pairs that share an active GABA-A target.",
