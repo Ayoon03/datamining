@@ -381,3 +381,9 @@ References 절에서 저자·연도·DOI 또는 PMID를 적는다. 블로그와 
   22종이라는 분석 대상, 154쌍 중 6쌍**이라는 핵심 결론이 유지되어야 한다.
 - 문체가 어색하거나 결론이 달라지면 `report/` 의 보고서를 직접 고치지 말고
   이 파일의 규칙을 고쳐 다시 생성한다.
+
+
+## Species provenance
+
+- Table 2 must include a `Species` column derived from `experiment/results/evidence_table.csv` (`species` and `target_id`); never hard-code species.
+- In the MIE 667 screen, state that 16 of 22 active calls are supported by rat accession P62813 only, while six substances have human accessions. The six Fipronil cross-pairs correspond to those six compounds because the source records contain human accessions; this reflects recorded species coverage, not biological selectivity.
