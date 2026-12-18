@@ -13,6 +13,8 @@ PAIR_INPUT = RESULTS / "aop10_stressor_incb_cross_pairs.csv"
 METABOLISM_INPUT = RESULTS / "metabolism_overlap.csv"
 OUT = RESULTS / "cross_pair_gene_overlap.csv"
 SUMMARY = RESULTS / "cross_pair_gene_overlap_summary.md"
+DIRECT_DISEASE_GENES = DATA / "disease_genes_direct.csv"
+AOP10_AO_DISEASE_ID = "MESH:D012640"
 
 
 def rows(path: Path):
@@ -58,6 +60,94 @@ def chemical_genes(key: str, name: str, by_key, by_name):
 
 def unique_values(records, field):
     return sorted({r.get(field, "").strip() for r in records if r.get(field, "").strip()})
+
+
+def augment_existing_pairs_with_disease_genes():
+    """Join direct disease labels onto the already-generated 154 pair rows only."""
+    diseases_by_gene = defaultdict(set)
+    symbols_by_gene = defaultdict(set)
+    seizure_diseases_by_gene = defaultdict(set)
+    direct_rows = list(rows(DIRECT_DISEASE_GENES))
+    for row in direct_rows:
+        gene_id = row.get("gene_id", "").strip()
+        if not gene_id:
+            continue
+        symbol = row.get("gene_symbol", "").strip()
+        disease_name = row.get("disease_name", "").strip()
+        if symbol:
+            symbols_by_gene[gene_id].add(symbol)
+        if disease_name:
+            diseases_by_gene[gene_id].add(disease_name)
+            if row.get("disease_id", "").strip() == AOP10_AO_DISEASE_ID:
+                seizure_diseases_by_gene[gene_id].add(disease_name)
+    if len(diseases_by_gene) != 537:
+        raise AssertionError(f"Expected 537 direct disease-associated GeneIDs; got {len(diseases_by_gene)}")
+
+    pair_rows = list(rows(OUT))
+    if len(pair_rows) != 154:
+        raise AssertionError(f"Expected 154 existing pair rows; got {len(pair_rows)}")
+    added_fields = [
+        "shared_neuropsych_gene_count", "shared_neuropsych_gene_ids",
+        "shared_neuropsych_gene_symbols", "shared_neuropsych_disease_names",
+        "shared_neuropsych_gene_disease_json", "shared_aop10_ao_seizure_gene_count",
+        "shared_aop10_ao_seizure_gene_ids", "shared_aop10_ao_seizure_gene_symbols",
+        "shared_aop10_ao_seizure_disease_names",
+    ]
+    for row in pair_rows:
+        shared_ids = {gene_id.strip() for gene_id in row.get("shared_gene_ids", "").split(";") if gene_id.strip()}
+        disease_gene_ids = sorted(shared_ids & diseases_by_gene.keys())
+        seizure_gene_ids = sorted(shared_ids & seizure_diseases_by_gene.keys())
+        details = [{
+            "gene_id": gene_id,
+            "gene_symbols": sorted(symbols_by_gene[gene_id]),
+            "disease_names": sorted(diseases_by_gene[gene_id]),
+            "aop10_ao_seizure_disease_names": sorted(seizure_diseases_by_gene[gene_id]),
+        } for gene_id in disease_gene_ids]
+        row.update({
+            "shared_neuropsych_gene_count": len(disease_gene_ids),
+            "shared_neuropsych_gene_ids": ";".join(disease_gene_ids),
+            "shared_neuropsych_gene_symbols": ";".join(sorted({s for gid in disease_gene_ids for s in symbols_by_gene[gid]})),
+            "shared_neuropsych_disease_names": ";".join(sorted({d for gid in disease_gene_ids for d in diseases_by_gene[gid]})),
+            "shared_neuropsych_gene_disease_json": json.dumps(details, ensure_ascii=False, separators=(",", ":")),
+            "shared_aop10_ao_seizure_gene_count": len(seizure_gene_ids),
+            "shared_aop10_ao_seizure_gene_ids": ";".join(seizure_gene_ids),
+            "shared_aop10_ao_seizure_gene_symbols": ";".join(sorted({s for gid in seizure_gene_ids for s in symbols_by_gene[gid]})),
+            "shared_aop10_ao_seizure_disease_names": ";".join(sorted({d for gid in seizure_gene_ids for d in seizure_diseases_by_gene[gid]})),
+        })
+
+    fields = list(pair_rows[0])
+    for field in added_fields:
+        if field not in fields:
+            fields.append(field)
+    with OUT.open("w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(pair_rows)
+
+    annotated = [r for r in pair_rows if int(r["shared_neuropsych_gene_count"]) > 0]
+    seizure_annotated = [r for r in pair_rows if int(r["shared_aop10_ao_seizure_gene_count"]) > 0]
+    disease_gene_hits = sum(int(r["shared_neuropsych_gene_count"]) for r in pair_rows)
+    seizure_gene_hits = sum(int(r["shared_aop10_ao_seizure_gene_count"]) for r in pair_rows)
+    summary = SUMMARY.read_text(encoding="utf-8")
+    section = [
+        "## Direct neuropsychiatric disease-gene overlap", "",
+        "- Direct CTD disease associations come from the project's MeSH C10/F03 scope; disease names are carried from the existing direct-association CSV.",
+        f"- Exact GeneID intersection with `disease_genes_direct.csv` (1,639 rows; 537 unique genes) annotates {len(annotated)} of 154 existing pairs, with {disease_gene_hits} pair–gene hits.",
+        f"- AOP 10 AO seizure (`{AOP10_AO_DISEASE_ID}`, Seizures) is shown separately: {len(seizure_annotated)} pairs and {seizure_gene_hits} pair–gene hits.",
+        "- The CSV lists shared IDs, symbols, disease names, and per-gene details; the seizure-specific columns identify only direct records for the AO-linked MeSH term.",
+        "- A missing disease annotation is not evidence of no disease relation. Coverage is limited both by the interrupted A2M–MDK alphabetic collection span and by the CTD pathway GeneID-to-symbol crosswalk: only 537 direct genes are represented, and genes absent from that crosswalk (including BDNF) were excluded. BDNF, APOE, and CYP3A4 lie within the alphabetic span but are absent; SCN1A, SLC6A4, OPRM1, SNCA, and PSEN1 lie beyond it. Do not rank combinations by these counts.", "",
+    ]
+    marker = "## Direct neuropsychiatric disease-gene overlap"
+    limits = "## Limits"
+    if limits not in summary:
+        raise ValueError("Summary has no Limits section for the disease-annotation summary")
+    head = summary.split(marker, 1)[0] if marker in summary else summary.split(limits, 1)[0]
+    tail = limits + summary.split(limits, 1)[1]
+    summary = head.rstrip() + "\n\n" + "\n".join(section) + tail
+    SUMMARY.write_text(summary, encoding="utf-8", newline="\n")
+    print({"pairs": len(pair_rows), "direct_disease_genes": len(diseases_by_gene),
+           "pairs_with_neuropsych_disease_gene": len(annotated), "pair_gene_hits": disease_gene_hits,
+           "pairs_with_ao_seizure_gene": len(seizure_annotated), "ao_seizure_pair_gene_hits": seizure_gene_hits})
 
 
 def main():
@@ -222,7 +312,12 @@ def main():
         "pairs_with_different_species_only": len(mismatch_pairs),
         "csv_bytes": OUT.stat().st_size,
     })
+    augment_existing_pairs_with_disease_genes()
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    if sys.argv[1:] == ["--augment-disease"]:
+        augment_existing_pairs_with_disease_genes()
+    else:
+        main()

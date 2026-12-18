@@ -100,6 +100,7 @@ Windows 에서 `python` 이 없으면 `py` 를 쓴다. 출력은 UTF-8 이 되�
 
 ## 대상 물질
 - INCB 원본 373행 → 단일 구조 없는 34행 제외 → 중복 InChIKey 19행 병합 → **고유 320종**
+- 대상은 INCB 통제 목록 320종이다. 항정신병약이나 항우울제처럼 통제 목록 밖의 정신과 약물은 과제 범위가 아니며, 없는 것이 결함이 아니다.
 - 미확정 구조 연결 2건(Green PM 017, Green PT 002)은 unresolved로 유지
 
 ## 데이터베이스 8종
@@ -170,7 +171,7 @@ Windows 에서 `python` 이 없으면 `py` 를 쓴다. 출력은 UTF-8 이 되�
 | 3. Linking method | 식별자 정규화, 활성 판정 규칙, 실선과 점선의 구분 | 2 | fig1 |
 | 4.1 The pathway | AOP 10과 MIE 667 | 1 | fig2 |
 | 4.2 Which substances bind | 46종 → 22종, 제외 사유 | 1 | 표 2 |
-| 4.3 Cross-group pairs | 154쌍의 MIE 단백질·CYP/UGT 효소·CTD 유전자 축 비교; 공유 유전자와 Jaccard는 연구 기록량으로 해석 | 2 | fig3; `cross_pair_gene_overlap.csv`; `cross_pair_gene_overlap_summary.md` |
+| 4.3 Cross-group pairs | 154쌍의 MIE 단백질·CYP/UGT 효소·CTD 유전자·direct 질환 유전자 축 비교; AO 발작 유전자는 별도 표시하고 겹침 수로 조합을 순위화하지 않음 | 2 | fig3; `cross_pair_gene_overlap.csv`; `cross_pair_gene_overlap_summary.md` |
 | 4.4 Same-group pairs | INCB 물질끼리의 공통 노드 | 0.75 | fig5 |
 | 4.5 Evidence coverage | stressor별 자료량 차이 | 0.75 | fig4 |
 | 4.6 Pathway and disease layers | Pathway nodes and source rows, disease-gene joins, top shared-pathway table | 1.5 | `pathway_common_pathways.csv`; `disease_overlap_summary.md` |
