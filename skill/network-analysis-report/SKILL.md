@@ -164,6 +164,8 @@ Windows 에서 `python` 이 없으면 `py` 를 쓴다. 출력은 UTF-8 이 되�
   (시험한 농도까지 반응이 없었다는 뜻이므로 결합 근거가 아니다)
 - 제외된 24종에 오피오이드 7종과 바르비투르산염 3종(amobarbital, butalbital, butobarbital)이 포함된다
 - 근거: `experiment/results/mie667_membership.csv`
+- 종별 내역: 활성 22종 중 16종은 래트 accession P62813 단독 기록으로 active가 되었고, 사람 accession(P14867 GABRA1 또는 P31644 GABRA5) 기록이 있는 것은 6종뿐이다. 종은 `experiment/results/evidence_table.csv`의 `species` 및 `target_id` 열에서 읽는다.
+- 표 2에는 accession별 종을 보여 주는 `Species` 열을 넣고, 종 정보를 하드코딩하지 말고 기존 evidence CSV에서 읽는다.
 
 ## INCB 물질끼리의 쌍 (같은 방향)
 - 쌍 231개, 모두 공통 노드 1개 이상
@@ -200,8 +202,8 @@ Windows 에서 `python` 이 없으면 `py` 를 쓴다. 출력은 UTF-8 이 되�
 | 3. Linking method | 식별자 정규화, 활성 판정 규칙, 실선과 점선의 구분 | 2 | fig1 |
 | 4.1 The pathway | AOP 10과 MIE 667 | 1 | fig2 |
 | 4.2 Which substances bind | 46종 → 22종, 제외 사유 | 1 | 표 2 |
-| 4.3 Cross-group pairs | 154 pairs compared across MIE protein, CYP/UGT, CTD gene, and direct disease-gene axes; show AO seizure genes separately and do not rank pairs by overlap | 2 | fig3; fig7; `cross_pair_gene_overlap.csv`; `cross_pair_gene_overlap_summary.md` |
-| 4.4 Same-group pairs | INCB 물질끼리의 공통 노드. 순위·동점 문장은 `kit.top_shared_pairs()` 의 값으로만 쓴다 | 0.75 | fig5; 표 4 |
+| 4.3 Cross-group pairs | 154 pairs compared across MIE protein, CYP/UGT, CTD gene, and direct disease-gene axes; explain that the six Fipronil pairs match the six compounds with human accessions; show AO seizure genes separately and do not rank pairs by overlap | 2 | fig3; fig7; `cross_pair_gene_overlap.csv`; `cross_pair_gene_overlap_summary.md` |
+| 4.4 Same-group pairs | INCB 물질끼리의 공통 노드. 조합 분석 공통 MIE 노드 대부분이 래트 기록 기반임을 밝힌다. 순위·동점 문장은 `kit.top_shared_pairs()` 의 값으로만 쓴다 | 0.75 | fig5; 표 4 |
 | 4.5 Evidence coverage | stressor별 자료량 차이 | 0.75 | fig4 |
 | 4.6 Pathway and disease layers | Pathway nodes and source rows, disease-gene joins, top shared-pathway table | 1.5 | fig8; `pathway_common_pathways.csv`; `disease_overlap_summary.md` |
 | 4.7 Metabolism overlap | CYP/UGT associations and shared-enzyme pairs; distinguish receptor sharing | 1 | `metabolism_overlap.csv`; `metabolism_summary.md` |
@@ -239,6 +241,8 @@ observed(DB가 기록한 관계) · inferred(분석자가 제안한 연결)
 - 다른 CSV 의 순위도 같은 방법으로 쓴다: `kit.rank_facts(kit.read_csv(경로), 열이름)`.
 
 # 7. 판단 규칙
+
+- 종 혼재를 일반론으로만 쓰지 않는다. 이 MIE 667 활성 판정에서는 22종 중 16종이 래트 P62813 기록만으로 active가 되었고, 사람 accession 기록은 6종에 있다. Fipronil 교차쌍 6쌍이 이 6종과 일치하는 것은 기록된 accession의 종 차이를 반영하며, 생물학적 선택을 뜻하지 않는다. 종은 `evidence_table.csv`의 `species` 열에서 확인한다.
 
 ## 7.0 물질의 분류는 분류표에서만 읽는다
 
@@ -362,6 +366,10 @@ kit.table(doc, ["Database", "What was extracted", "Records", "Substances covered
 kit.heading(doc, "3. Linking method")
 kit.figure(doc, "fig1", interpretation="...한 문장...")
 # 4.1 -> fig2, 4.3 -> fig3 and fig7, 4.4 -> fig5, 4.5 -> fig4, 4.6 -> fig8, 5 -> fig6
+
+from build_report import add_table2
+kit.heading(doc, "4.2 Which substances bind")
+add_table2(doc, kit)  # Includes Species from evidence_table.csv.
 
 kit.table_from_csv(doc, "experiment/results/aop10_stressor_incb_cross_pairs.csv",
                    ["stressor_name", "incb_name", "shared_active_mie_uniprot"],

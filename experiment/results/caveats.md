@@ -8,6 +8,13 @@ AOP 10의 MIE 667은 GABA-A 수용체의 **picrotoxin 부위** 결합이다. ChE
 ## 2. 종 혼재
 ChEMBL 활성에 사람과 설치류가 섞여 있다. pair_shared_nodes.csv의 shared_human_only 열로 사람 자료만 쓴 경우를 따로 볼 수 있다.
 
+### MIE 667 활성 판정의 종 출처
+
+- 활성 22종 중 16종은 래트 UniProt accession P62813 기록만으로 active가 됐다. 사람 UniProt accession(P14867 GABRA1 또는 P31644 GABRA5) 기록이 있는 것은 6종뿐이다.
+- Fipronil 교차쌍 6쌍이 정확히 이 6종과 일치하는 까닭은 이 종들에만 사람 accession 기록이 있기 때문이다.
+- 따라서 6쌍은 생물학적 선택을 나타내는 것이 아니라, 기록된 accession의 종 차이를 반영한다.
+- 출처: `experiment/results/evidence_table.csv`의 `species`와 `target_id` 열, 활성 물질 목록은 `experiment/results/mie667_membership.csv`의 `active_proteins` 열.
+
 ## 3. 노드 통합 미실시
 ChEMBL의 UNIPROT 노드와 CTD의 SYMBOL 노드를 합치지 않았다. 같은 단백질이 두 번 셀 수 있다. UniProt-Entrez 매핑으로 개선 가능.
 
