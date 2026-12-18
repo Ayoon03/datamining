@@ -75,6 +75,7 @@ Windows 에서 `python` 이 없으면 `py` 를 쓴다. 출력은 UTF-8 이 되�
 | `experiment/results/pathway_summary.md` | pathway-layer summary; if absent, read the pathway CSVs directly |
 | `experiment/results/disease_overlap_summary.md` | disease-gene and pathway overlap summary |
 | `experiment/results/metabolism_summary.md` | existing-data CYP/UGT associations and active–stressor overlap |
+| `experiment/results/cross_pair_gene_overlap_summary.md` | broad CTD gene-ID overlap across all 154 stressor–INCB pairs |
 | `experiment/results/stressor_summary.md` | 교차쌍 결과 (최종 조합의 근거) |
 | `experiment/results/bonus_summary.md` | 가산점 분석 2종 |
 | `experiment/results/caveats.md` | 한계와 반례 |
@@ -169,7 +170,7 @@ Windows 에서 `python` 이 없으면 `py` 를 쓴다. 출력은 UTF-8 이 되�
 | 3. Linking method | 식별자 정규화, 활성 판정 규칙, 실선과 점선의 구분 | 2 | fig1 |
 | 4.1 The pathway | AOP 10과 MIE 667 | 1 | fig2 |
 | 4.2 Which substances bind | 46종 → 22종, 제외 사유 | 1 | 표 2 |
-| 4.3 Cross-group pairs | 154쌍 중 6쌍, 전부 Fipronil | 2 | fig3 |
+| 4.3 Cross-group pairs | 154쌍의 MIE 단백질·CYP/UGT 효소·CTD 유전자 축 비교; 공유 유전자와 Jaccard는 연구 기록량으로 해석 | 2 | fig3; `cross_pair_gene_overlap.csv`; `cross_pair_gene_overlap_summary.md` |
 | 4.4 Same-group pairs | INCB 물질끼리의 공통 노드 | 0.75 | fig5 |
 | 4.5 Evidence coverage | stressor별 자료량 차이 | 0.75 | fig4 |
 | 4.6 Pathway and disease layers | Pathway nodes and source rows, disease-gene joins, top shared-pathway table | 1.5 | `pathway_common_pathways.csv`; `disease_overlap_summary.md` |
@@ -215,7 +216,7 @@ observed(DB가 기록한 관계) · inferred(분석자가 제안한 연결)
 - Shared-pathway counts reflect research volume, not biological relevance; do not use them to rank combinations.
 - The 117 CYP evidence rows use `activity_call=reported`; interpret them as recorded substrate, inhibition, or other enzyme relationships, not binding-affinity evidence. Do not infer concentration or clinical impact.
 - CYP/UGT overlap and GABA-A receptor overlap are distinct mechanisms; their directions may differ. Database-recorded overlap alone does not establish a net interaction.
-- The disease layer uses CTD alone and the full scan is incomplete, so coverage is partial. Absence from results does not mean absence of disease association.
+- The disease layer uses CTD alone and the interrupted scan is alphabetically truncated: current direct genes span A2M through MDK. Genes after the collected A–M range are outside coverage; their absence does not mean absence of disease association.
 - Disease-associated proteins were not collected directly; disease genes were cross-referenced at gene level to the existing UniProt layer.
 
 # 8. 문헌

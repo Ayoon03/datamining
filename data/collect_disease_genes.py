@@ -40,7 +40,9 @@ def source_rows(path):
     with gzip.open(path, "rt", encoding="utf-8-sig", newline="") as f:
         for line in f:
             if line.startswith("#"):
-                candidate = line[1:].rstrip("\r\n").split("\t")
+                # CTD headers are comment-prefixed as "# ColumnName"; trim the
+                # separator space so DictReader-style lookups use canonical keys.
+                candidate = [column.strip() for column in line[1:].rstrip("\r\n").split("\t")]
                 if len(candidate) > 1 and any(x in candidate for x in ("DiseaseID", "GeneID")):
                     header = candidate
                 continue
@@ -180,15 +182,23 @@ def main():
             if row.get("pathway_species") == "Homo sapiens":
                 reactome_by_accession[row["node_id"]].append(row)
         symbol_to_accessions = defaultdict(set)
+        crosswalk_rows = defaultdict(list)
         for row in read_csv(DATA / "aop_event_proteins.csv"):
             if row.get("mapping_status") == "mapped" and row.get("taxon_id") == "9606" and row.get("hgnc_symbol") and row.get("uniprot"):
                 symbol_to_accessions[row["hgnc_symbol"]].add(row["uniprot"])
+                crosswalk_rows[(row["hgnc_symbol"], row["uniprot"])].append(row)
+        target_symbols = {row["gene_symbol"] for row in read_csv(DATA / "pathway_target_nodes.csv")
+                          if row.get("gene_symbol")}
         crosswalk_hash = file_sha256(DATA / "aop_event_proteins.csv")
 
         pathway_rows = 0
         for disease_id, disease in sorted(scoped.items()):
             for gene in by_disease.get(disease_id, ()):
                 symbol = gene["gene_symbol"]
+                # Keep every CTD association above, but limit pathway joins to
+                # the project target universe to avoid an unnecessary full join.
+                if symbol not in target_symbols:
+                    continue
                 sources = []
                 for row in ctd_pathways.get(symbol, ()):
                     sources.append(("CTD", row, "", "exact_gene_symbol"))
@@ -196,8 +206,11 @@ def main():
                     sources.append(("WikiPathways", row, "", "exact_gene_symbol"))
                 for accession in sorted(symbol_to_accessions.get(symbol, ())):
                     for row in reactome_by_accession.get(accession, ()):
-                        sources.append(("Reactome", row, accession, "exact_HGNC_symbol_to_existing_AOP_UniProt_crosswalk"))
-                for pathway_db, row, accession, method in sources:
+                        for crosswalk in crosswalk_rows[(symbol, accession)]:
+                            sources.append(("Reactome", row, accession, "exact_HGNC_symbol_to_existing_AOP_UniProt_crosswalk", crosswalk))
+                for source in sources:
+                    pathway_db, row, accession, method = source[:4]
+                    crosswalk = source[4] if len(source) == 5 else None
                     path_sha = row.get("source_sha256", "")
                     path_url = row.get("source_url", "")
                     path_retrieved = row.get("retrieved", "")
@@ -209,8 +222,8 @@ def main():
                     releases = [assoc_prov["release"], vocab_prov["release"], path_release]
                     hashes = [assoc_prov["source_sha256"], vocab_prov["source_sha256"], path_sha]
                     if accession:
-                        source_urls.append("data/aop_event_proteins.csv (existing exact HGNC-UniProt crosswalk)")
-                        source_stamps.append("2026-12-04")
+                        source_urls.extend([crosswalk.get("mapping_source_url", ""), crosswalk.get("source_url", "")])
+                        source_stamps.append(crosswalk.get("retrieved", ""))
                         releases.append("not_versioned")
                         hashes.append(crosswalk_hash)
                     record = {"disease_id": disease_id, "disease_name": disease["disease_name"],

@@ -29,11 +29,10 @@ ChEMBL의 UNIPROT 노드와 CTD의 SYMBOL 노드를 합치지 않았다. 같은 
 ## CTD disease-gene layer (2026-12-18)
 
 - The CTD disease-gene full scan was not completed. The handoff's `7,525,597` is a source rows scanned counter, not the number of collected associations. The current local association CSV contains 13,426,223 rows, but no persisted scan offset or source-row denominator is available, so the scan percentage cannot be reconstructed.
-- Coverage is partial. A gene missing from these results does not mean that the gene has no disease association.
-- The local `disease_genes.csv` has blank `gene_symbol` values. The scoped file therefore uses only unambiguous, exact GeneID-to-symbol pairs from the existing CTD gene-pathway table; that crosswalk covers 2,572 of 4,494 project symbols. It maps 1,364 disease-associated symbols in the available partial data.
-- Disease-to-pathway and disease collection-status files are header-only because the scan was interrupted. The reported disease-pathway overlap is therefore zero observed joins, not evidence of no shared pathways.
+- A leading space after the comment marker in CTD's `#`-prefixed TSV headers caused `DiseaseName` and `GeneSymbol` lookups to miss. The parser now trims header fields, and existing local rows were repaired from already downloaded CTD snapshots without adding association rows.
+- The disease scope has 4,218 named terms; the direct file has 1,639 named rows. The existing disease-gene-pathway table contains 57,806 joins across 537 genes. Disease collection-status accounting remains incomplete; this does not mean pathway joins are absent.
+- The available direct-gene set is alphabetically truncated from A2M through MDK (537 symbols). Genes alphabetically after the collected range, including SCN1A, BDNF, APOE, SLC6A4, OPRM1, SNCA, and PSEN1, are outside the scan coverage. Their absence does not mean there is no disease association.
 - `MESH:D012640` (Seizures) is flagged for the AOP 10 AO (Epileptic seizure). Direct and inferred CTD evidence counts are reported separately; neither establishes causation.
-- The zero disease-pathway joins likely reflect an identifier-system mismatch between CTD GeneIDs and symbol-keyed pathway joins; this diagnosis is unconfirmed and was not corrected.
 
 
 ## Metabolism overlap (2026-12-18)
@@ -43,3 +42,4 @@ ChEMBL의 UNIPROT 노드와 CTD의 SYMBOL 노드를 합치지 않았다. 같은 
 - GABA-A receptor sharing and CYP/UGT metabolism sharing are distinct mechanisms and may have different directions. Neither by itself determines the net effect of a mixture.
 - The database records do not establish exposure, concentration, dose, clinical impact, or toxicity magnitude; none is estimated. Absence of a recorded enzyme association is not evidence that no relationship exists.
 - The long stressor enzyme lists (Endosulfan 62; Fipronil 55) reflect differences in CTD study coverage, not the magnitude of metabolic relevance. Do not rank combinations by the number of shared enzymes.
+- Cross-pair shared-gene counts reflect study coverage (Fipronil has 3,153 CTD-linked gene IDs), not interaction magnitude; do not rank combinations by shared-gene count. CTD records do not establish effect direction or size.
