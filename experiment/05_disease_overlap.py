@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import json
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -48,8 +50,118 @@ def pathway_key(db, pathway_id):
     return db, pid
 
 
+def refresh_pathway_overlaps():
+    """Refresh only pathway joins in existing results; do not rerun target analysis."""
+    disease_paths = list(read_csv(DATA / "disease_gene_pathways.csv"))
+    rows = list(read_csv(OUT))
+    fields = list(rows[0]) if rows else []
+    disease_pathways = {pathway_key(r["pathway_db"], r["pathway_id"]) for r in disease_paths}
+
+    ctd_pathways = defaultdict(set)
+    for row in read_csv(DATA / "pathway_ctd_gene_pathways.csv"):
+        ctd_pathways[row["gene_symbol"]].add(pathway_key("CTD", row["pathway_id"]))
+    wp_pathways = defaultdict(set)
+    for row in read_csv(DATA / "pathway_wikipathways.csv"):
+        if row.get("organism") == "Homo sapiens":
+            wp_pathways[row["gene_symbol"]].add(pathway_key("WikiPathways", row["pathway_id"]))
+    reactome_pathways = defaultdict(set)
+    for row in read_csv(DATA / "pathway_reactome_uniprot.csv"):
+        if row.get("pathway_species") == "Homo sapiens":
+            reactome_pathways[row["node_id"]].add(pathway_key("Reactome", row["pathway_id"]))
+
+    detail_types = {"active_compound_summary": "active_compound",
+                    "stressor_summary": "stressor",
+                    "active_22_total_summary": "active_compound",
+                    "stressor_7_total_summary": "stressor",
+                    "AOP10_MIE667_total_summary": "AOP10_MIE667_protein"}
+    detail_by_type = defaultdict(list)
+    sets_by_row = {}
+    before = {}
+    for index, row in enumerate(rows):
+        before[(row["scope_type"], row["scope_id"], row["target_accession"])] = row.get("shared_disease_pathway_count", "")
+        if row["scope_type"].endswith("_summary"):
+            continue
+        symbol, accession = row.get("hgnc_symbol", ""), row.get("target_accession", "")
+        target_paths = set(ctd_pathways.get(symbol, ())) | set(wp_pathways.get(symbol, ()))
+        target_paths |= reactome_pathways.get(accession, set())
+        shared = target_paths & disease_pathways
+        row["target_pathway_count"] = str(len(target_paths))
+        row["shared_disease_pathway_count"] = str(len(shared))
+        row["shared_disease_pathways"] = ";".join(f"{db}:{pid}" for db, pid in sorted(shared))
+        row["disease_pathway_count"] = str(len(disease_pathways))
+        sets_by_row[index] = (target_paths, shared)
+        detail_by_type[row["scope_type"]].append((index, row))
+
+    summary_map = {"active_compound_summary": "active_compound",
+                   "stressor_summary": "stressor",
+                   "active_22_total_summary": "active_compound",
+                   "stressor_7_total_summary": "stressor",
+                   "AOP10_MIE667_total_summary": "AOP10_MIE667_protein"}
+    summary_before_after = []
+    for summary in rows:
+        kind = summary["scope_type"]
+        if kind not in summary_map:
+            continue
+        detail_kind = summary_map[kind]
+        candidates = detail_by_type.get(detail_kind, [])
+        if kind in ("active_compound_summary", "stressor_summary"):
+            candidates = [(i, r) for i, r in candidates if r["scope_id"] == summary["scope_id"]]
+        target_union, shared_union = set(), set()
+        for i, _ in candidates:
+            target_set, shared_set = sets_by_row[i]
+            target_union.update(target_set)
+            shared_union.update(shared_set)
+        old = summary.get("shared_disease_pathway_count", "")
+        summary["target_pathway_count"] = str(len(target_union))
+        summary["shared_disease_pathway_count"] = str(len(shared_union))
+        summary["shared_disease_pathways"] = ";".join(f"{db}:{pid}" for db, pid in sorted(shared_union))
+        summary["disease_pathway_count"] = str(len(disease_pathways))
+        summary_before_after.append((summary["scope_name"], old, len(shared_union)))
+
+    write_csv(OUT, fields, rows)
+
+    # Update only the pathway-count cells and join-count line in the existing report.
+    summary_path = SUMMARY
+    lines = summary_path.read_text(encoding="utf-8").splitlines()
+    summary_rows = {r["scope_name"]: r for r in rows if r["scope_type"].endswith("_summary")}
+    summary_rows.update({f"UniProt {r['scope_id']}": r for r in rows if r["scope_type"] == "AOP10_MIE667_protein_summary"})
+    set_header = next((i for i, line in enumerate(lines) if line.startswith("| Set | Input nodes |")), None)
+    if set_header is not None:
+        headers = [x.strip() for x in lines[set_header].strip("|").split("|")]
+        pathway_col = headers.index("Shared pathways")
+        i = set_header + 2
+        while i < len(lines) and lines[i].startswith("|"):
+            cells = [x.strip() for x in lines[i].strip("|").split("|")]
+            data = summary_rows.get(cells[0])
+            if data:
+                cells[pathway_col] = data["shared_disease_pathway_count"]
+                lines[i] = "| " + " | ".join(cells) + " |"
+            i += 1
+    mie_header = next((i for i, line in enumerate(lines) if line.startswith("| UniProt | Species |")), None)
+    if mie_header is not None:
+        headers = [x.strip() for x in lines[mie_header].strip("|").split("|")]
+        pathway_col = headers.index("Shared pathways")
+        target_map = {r["target_accession"]: r for r in rows if r["scope_type"] == "AOP10_MIE667_protein"}
+        i = mie_header + 2
+        while i < len(lines) and lines[i].startswith("|"):
+            cells = [x.strip() for x in lines[i].strip("|").split("|")]
+            accession = cells[0]
+            if accession in target_map:
+                cells[pathway_col] = target_map[accession]["shared_disease_pathway_count"]
+                lines[i] = "| " + " | ".join(cells) + " |"
+            i += 1
+    join_gene_count = len({(r["gene_id"], r["gene_symbol"]) for r in disease_paths})
+    for i, line in enumerate(lines):
+        if line.startswith("- Disease-gene-pathway joins:"):
+            lines[i] = f"- Disease-gene-pathway joins: {len(disease_paths)} rows across {join_gene_count} genes."
+            break
+    summary_path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    print(json.dumps({"join_rows": len(disease_paths), "matched_genes": join_gene_count,
+                      "summary_pathway_counts_before_after": summary_before_after}, ensure_ascii=False))
+
+
 def main():
-    genes_path = DATA / "disease_genes_scoped.csv"
+    genes_path = DATA / "disease_genes_direct.csv"
     disease_paths = list(read_csv(DATA / "disease_gene_pathways.csv"))
     scope = list(read_csv(DATA / "disease_scope.csv"))
     disease_by_symbol = {}
@@ -300,4 +412,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--refresh-pathways-only"]:
+        refresh_pathway_overlaps()
+    else:
+        main()
