@@ -21,7 +21,7 @@
 | `experiment/` | 분석·검증 스크립트, `attempt_log.md` (시도·실수·개선 기록) |
 | `experiment/results/` | 분석 산출 CSV·요약 MD와 `figures/` 의 matplotlib 그림 6장 |
 | `report/` | 수집 결과 요약과 검증 근거 JSON. **최종 보고서는 아직 없다** |
-| `skill/network-analysis-report/` | 보고서 작성 지침 (Solar Pro 4가 읽는다) |
+| `skill/network-analysis-report/` | 보고서 작성 지침 (Solar Pro 4가 읽는다)와 DOCX 조립 도구 `docx_kit.py`. 결과물은 `report/build_report.py` → `report/report.docx` |
 
 ## 수집 현황
 
