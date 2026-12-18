@@ -216,7 +216,8 @@ observed(DB가 기록한 관계) · inferred(분석자가 제안한 연결)
 - Shared-pathway counts reflect research volume, not biological relevance; do not use them to rank combinations.
 - The 117 CYP evidence rows use `activity_call=reported`; interpret them as recorded substrate, inhibition, or other enzyme relationships, not binding-affinity evidence. Do not infer concentration or clinical impact.
 - CYP/UGT overlap and GABA-A receptor overlap are distinct mechanisms; their directions may differ. Database-recorded overlap alone does not establish a net interaction.
-- The disease layer uses CTD alone and the interrupted scan is alphabetically truncated: current direct genes span A2M through MDK. Genes after the collected A–M range are outside coverage; their absence does not mean absence of disease association.
+- The disease layer uses CTD alone. Its 537 direct genes are a strict subset of the 2,572 genes in the existing CTD pathway table because the original CTD `gene_symbol` was blank and that table supplied the GeneID-to-symbol crosswalk; genes absent from the crosswalk were excluded (for example, BDNF).
+- The interrupted direct-gene scan spans A2M through MDK but does not cover every symbol in that alphabetic interval. SCN1A, SLC6A4, OPRM1, SNCA, and PSEN1 are beyond the boundary; BDNF, APOE, and CYP3A4 are within it but absent from the direct set. Absence from this layer means outside or missing from its collection filters, not absence of disease association.
 - Disease-associated proteins were not collected directly; disease genes were cross-referenced at gene level to the existing UniProt layer.
 
 # 8. 문헌
