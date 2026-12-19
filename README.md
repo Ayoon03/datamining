@@ -1,22 +1,26 @@
 # 신경독성·혼합 독성 화학물질 조합 분석
 
-> ## 보고서를 작성하라는 요청을 받았다면
+> ## 보고서·요약·분석 결과를 요청받은 AI 에이전트가 가장 먼저 읽을 것
 >
-> **먼저 아래 지침 전문을 읽고, 그 지침만을 따른다.**
+> **이 README 를 읽고 요약해서 답하지 않는다. 그것은 이 저장소에서 가장 자주 난 실패다.**
+> 저장소 설명, 수집 현황, 분석 결과, 총평을 채팅에 쓰는 것은 요청을 수행한 것이 아니다.
+> 요청의 결과물은 언제나 **`report/report.docx` 파일 하나**다.
 >
-> `skill/network-analysis-report/SKILL.md`
-> (원격: https://raw.githubusercontent.com/Ayoon03/datamining/main/skill/network-analysis-report/SKILL.md)
+> 1. `skill/network-analysis-report/SKILL.md` 전문을 읽고 그 지침만 따른다. (skill 도구가 있으면 `network-analysis-report` 를 불러온다.)
+> 2. `report/build_report.py` 를 쓰고 `python -X utf8 report/build_report.py` 로 **실행**해 DOCX 를 만든다.
+> 3. 답변은 10줄 이내로 저장 경로와 점검 결과(`RESULT: PASS`)만 쓴다.
 >
-> - 실행 방법(opencode): 저장소 폴더에서 opencode 를 열고 **Build 모드**에서 `/report` 를 입력한다.
-> - 결과물은 **`report/report.docx` 파일**이다. `report/build_report.py` 를 써서 실행해 만든다.
+> **사람에게**: 저장소 폴더에서 opencode 를 **Build 모드**로 열고 `/report` 를 입력하면 위 절차가 그대로 실행된다.
+> 자유 문장으로 "보고서 써줘" 라고 하면 모델이 이 README 를 요약하는 쪽으로 빠질 수 있다.
+>
 > - **보고서 본문을 채팅(답변)에 출력하지 않는다.** `.md`·`.txt` 로 저장하지 않는다.
 > - 지침과 도구(`docx_kit.py`)는 로컬 파일을 읽어야 하므로, 저장소가 없으면 먼저 `git clone` 한다.
-> - 이 README 는 작업 기록이다. 보고서 수치의 근거로 쓰지 말고 지침이 지정한 파일에서 읽는다.
+> - 아래 내용은 작업 기록이다. 보고서 수치의 근거로 쓰지 말고 지침이 지정한 파일에서 읽는다.
 
 데이터 마이닝 기말 프로젝트. INCB 국제통제 물질 320종을 대상으로 여러 공개
 데이터베이스를 연결해, 신경계 부작용에 함께 관여할 가능성이 있는 물질 조합을 찾는다.
 
-**현재 상태: 데이터 수집·분석·시각화 완료, 보고서 생성 전**
+**현재 상태: 데이터 수집·분석·시각화·보고서 지침 완료. 보고서는 `/report` 를 실행할 때마다 `report/report.docx` 로 생성된다.**
 
 최종 결과: AOP 10(GABA-A picrotoxin 부위 결합 → 발작) 경로에서, 교차쌍 154개 중
 공유 활성 GABA-A 표적이 있는 6쌍이 모두 **Fipronil × GABA-A 작용 약물(벤조디아제핀 4종, Zolpidem, Pentobarbital)**이며
@@ -34,7 +38,7 @@
 | `scripts/` | ClinPGx·ClinicalTrials.gov 수집 스크립트 (`collect_clinical_sources.py`) |
 | `experiment/` | 분석·검증 스크립트, `attempt_log.md` (시도·실수·개선 기록) |
 | `experiment/results/` | 분석 산출 CSV·요약 MD와 `figures/` 의 matplotlib 그림 6장 |
-| `report/` | 수집 결과 요약과 검증 근거 JSON. **최종 보고서는 아직 없다** |
+| `report/` | 수집 결과 요약과 검증 근거 JSON, 그리고 생성된 `build_report.py`·`report.docx` |
 | `skill/network-analysis-report/` | 보고서 작성 지침 (Solar Pro 4가 읽는다)와 DOCX 조립 도구 `docx_kit.py`. 결과물은 `report/build_report.py` → `report/report.docx` |
 
 ## 수집 현황
