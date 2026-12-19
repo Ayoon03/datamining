@@ -21,6 +21,13 @@
 > 지침 전문: [skill/network-analysis-report/SKILL.md](skill/network-analysis-report/SKILL.md)
 > (원격: `https://raw.githubusercontent.com/Ayoon03/datamining/main/skill/network-analysis-report/SKILL.md`)
 >
+> ## opencode 에서 돌릴 때 (사람이 확인할 세 가지)
+>
+> 1. **저장소 폴더 안에서** opencode 를 연다. 다른 폴더에서 열면 `AGENTS.md` 와 스크립트가 보이지 않아
+>    모델이 GitHub 페이지만 읽고 요약하게 된다.
+> 2. **Build 모드**인지 본다(화면 아래 표시, `Tab` 으로 전환). Plan 모드에서는 파일을 쓰거나 명령을 돌릴 수 없다.
+> 3. `python -X utf8 scripts/report.py` 실행을 물으면 **허용**한다. 거절하거나 넘기면 모델이 요약으로 돌아선다.
+>
 > ## 명령을 실행할 수 없는 에이전트라면 (사람이 돌리는 두 가지 길)
 >
 > 보고서를 쓰는 모델이 파일을 쓰거나 명령을 돌릴 수 없으면, 사람이 아래 중 하나로 돌린다.

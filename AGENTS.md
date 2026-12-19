@@ -13,6 +13,12 @@ python -X utf8 scripts/report.py
 지침 전문: [skill/network-analysis-report/SKILL.md](skill/network-analysis-report/SKILL.md)
 로컬에 저장소가 없으면 먼저 `git clone https://github.com/Ayoon03/datamining` 한다.
 
+## 실행이 막혀 보일 때
+
+- Plan 모드이면 파일을 쓰거나 명령을 돌릴 수 없다. 그 사실만 한 줄로 알린다(사람이 `Tab` 으로 Build 모드로 바꾼다).
+- 저장소 폴더 밖이면 먼저 `git clone https://github.com/Ayoon03/datamining` 하고 그 폴더로 들어간다.
+- 실행 승인을 물으면 기다린다. 승인이 막혔다고 요약으로 돌아서지 않는다.
+
 ## 명령을 실행할 수 없다면
 
 사람이 돌리는 길이 두 가지 있다. 그 사실만 한 줄로 알리고 보고서를 채팅에 쓰지 않는다.
