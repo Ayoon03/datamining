@@ -121,6 +121,19 @@ def main() -> int:
         return 0
 
     done = [c for c in chapters if written(c)]
+
+    if args.action == "next" and not done and OUT.exists():
+        rejected = OUT.with_name("report.rejected.docx")
+        if rejected.exists():
+            rejected.unlink()
+        OUT.rename(rejected)
+        say(RULE,
+            "report/report.docx 가 있는데 장 파일이 하나도 없다. 조립 경로를 거치지 않고 만든 파일이다.",
+            "그런 파일은 그림이 여백 밖으로 나가고 캡션 번호가 전부 Figure 1. 이 되며 글자 크기가 섞인다.",
+            "%s 로 옮겼다. 아래 절차로 다시 만든다." % rejected.relative_to(ROOT),
+            "python-docx 를 직접 쓰지 않는다. 새 .py 를 쓰지 않는다. 장 파일만 쓴다.",
+            RULE, "")
+
     todo = [c for c in chapters if not written(c)]
 
     if args.action == "status":

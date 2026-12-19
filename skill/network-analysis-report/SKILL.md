@@ -354,6 +354,21 @@ References 절에서 저자·연도·DOI 또는 PMID를 적는다. 블로그와 
 막히면 모델이 즉흥적으로 움직여 **저장소 요약이 채팅에 나오는** 결과가 됐다.
 절차를 스크립트 안으로 옮기면 모델이 할 일은 "한 장 쓰기" 하나로 줄어든다.
 
+## 네가 쓰는 것과 쓰지 않는 것
+
+| 쓴다 | 쓰지 않는다 |
+|---|---|
+| `report/chapters/chN-*.md` 에 영문 Markdown 본문 | `.py` 파일 (새로 쓰지도, 고치지도 않는다) |
+| `python -X utf8 scripts/report.py` 실행 | `python-docx`, `Document()`, `add_picture`, `add_table` |
+| 표는 Markdown 파이프 표 | docx 를 직접 만들거나 저장하는 모든 방법 |
+
+**직접 만든 docx 는 제출물이 아니다.** 그렇게 만든 파일은 그림이 본문 폭(159mm)을 넘어 여백 밖으로 나가고,
+캡션이 전부 `Figure 1.` 이 되고, 글자 크기가 9~15pt 로 섞이고, 그림이 여덟 장이 되지 않는다.
+실제로 그런 파일이 나온 적이 있다. 서식·그림·번호·검사는 `scripts/assemble_report.py` 와 `docx_kit.py` 만 한다.
+
+`scripts/report.py` 는 장 파일이 없는데 `report/report.docx` 가 있으면 그 파일을 `report.rejected.docx` 로
+옮기고 처음부터 다시 시작한다.
+
 ## 답변에 쓸 것 (10줄 이내)
 
 - 저장한 파일 경로와 마지막 명령의 `RESULT` 줄

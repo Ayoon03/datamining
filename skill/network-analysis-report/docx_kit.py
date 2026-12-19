@@ -520,6 +520,15 @@ def _own_class_words(row: dict) -> set:
     return {v for k, v in _CLASS_WORDS.items() if k in blob}
 
 
+def _classified_as(low: str, name: str, word: str) -> bool:
+    """'X is an opioid' 처럼 그 물질을 그 분류로 부르는 꼴일 때만 참.
+
+    같은 문장에 분류어가 있다는 것만으로는 오류가 아니다("벤조디아제핀과 같은 UniProt에 걸린다").
+    """
+    pat = rf"\b{re.escape(name)}\b[^.;:]{{0,60}}?\b(?:is|are|was|were|be|as)\s+(?:an?\s+|the\s+)?{re.escape(word)}s?\b"
+    return bool(re.search(pat, low))
+
+
 def _wrong_class_sentences(text: str) -> list:
     """물질 이름과 그 물질의 분류가 아닌 분류어가 같은 문장에 있고, 맞는 분류어는 없는 경우를 찾는다.
 
@@ -539,7 +548,7 @@ def _wrong_class_sentences(text: str) -> list:
             if not re.search(rf"\b{re.escape(name.lower())}\b", low):
                 continue
             own = _own_class_words(row)
-            wrong = present - own
+            wrong = {w for w in present - own if _classified_as(low, name.lower(), w)}
             if wrong and not (own & present):
                 bad.append(f"{name.title()} ({row['pharmacological_class']}) <-> "
                            f"{'/'.join(sorted(wrong))}: {sent.strip()[:120]}")
