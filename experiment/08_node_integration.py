@@ -1,87 +1,147 @@
-﻿"""Merge shared UniProt accessions and CTD symbols using an NCBI crosswalk."""
+"""Recount every shared pair after normalizing all target nodes consistently."""
 import csv
 from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data"
 RESULTS = ROOT / "experiment" / "results"
-CROSSWALK = ROOT / "data" / "uniprot_entrez_crosswalk.csv"
+CROSSWALK = DATA / "uniprot_entrez_crosswalk.csv"
 PAIRS = RESULTS / "pair_shared_nodes.csv"
 DETAIL = RESULTS / "pair_shared_nodes_detail.csv"
-OUT = RESULTS / "pair_shared_nodes.csv"
+OUT = PAIRS
 SUMMARY = RESULTS / "node_integration_summary.md"
+HUMAN_TAXID = "9606"
 
 
-def read(path):
+def read(path: Path):
     with path.open(encoding="utf-8-sig", newline="") as f:
         return list(csv.DictReader(f))
 
 
+def rank_map(rows, field):
+    scores = { (r["chem_a"], r["chem_b"]): int(r[field]) for r in rows }
+    return {key: 1 + sum(value > score for value in scores.values())
+            for key, score in scores.items()}
+
+
 def main():
     crosswalk = read(CROSSWALK)
-    acc_to_gene = {r["uniprot_accession"].strip(): r["entrez_gene_id"].strip()
-                   for r in crosswalk if r.get("uniprot_accession") and r.get("entrez_gene_id")}
-    symbol_to_gene = defaultdict(set)
-    for r in crosswalk:
-        if r.get("symbol") and r.get("entrez_gene_id"):
-            symbol_to_gene[r["symbol"].strip().upper()].add(r["entrez_gene_id"].strip())
+    accession_genes = defaultdict(set)
+    human_symbol_genes = defaultdict(set)
+    human_accessions = set()
+    mapped_accessions = set()
+    all_accessions = set()
+    for row in crosswalk:
+        accession = row.get("uniprot_accession", "").strip()
+        gene = row.get("entrez_gene_id", "").strip()
+        symbol = row.get("symbol", "").strip().upper()
+        taxid = row.get("organism_id", "").strip()
+        if accession:
+            all_accessions.add(accession)
+        if accession and taxid == HUMAN_TAXID:
+            human_accessions.add(accession)
+            if gene:
+                accession_genes[accession].add(gene)
+                mapped_accessions.add(accession)
+        if symbol and gene and taxid == HUMAN_TAXID:
+            human_symbol_genes[symbol].add(gene)
+
+    # CTD's chemical-gene export carries organism-scoped Entrez IDs for the
+    # actual SYMBOL nodes used by the network. Use only Homo sapiens rows so
+    # a same-spelled rodent gene cannot be mistaken for its human counterpart.
+    for row in read(DATA / "ctd_chem_gene.csv"):
+        symbol = row.get("gene_name", "").strip().upper()
+        gene = row.get("gene_id", "").strip()
+        if symbol and gene and row.get("organism_id", "").strip() == HUMAN_TAXID:
+            human_symbol_genes[symbol].add(gene)
+    # Supplement symbols absent from the chemical-gene subset with CTD's
+    # human gene-pathway export, which provides the same official Gene IDs.
+    for row in read(DATA / "pathway_ctd_gene_pathways.csv"):
+        symbol = row.get("gene_symbol", "").strip().upper()
+        gene = row.get("gene_id", "").strip()
+        if symbol and gene and row.get("organism", "").strip() == "Homo sapiens":
+            human_symbol_genes[symbol].add(gene)
+
     old = read(PAIRS)
     derived = {"shared_active_merged", "merged_node_count_delta", "n_uniprot_symbol_duplicates"}
     for row in old:
         for field in derived:
             row.pop(field, None)
-    detail = read(DETAIL)
-    nodes = defaultdict(list)
-    for row in detail:
-        key = (row["chem_a"], row["chem_b"])
-        nodes[key].append(row)
+    detail_by_pair = defaultdict(list)
+    for row in read(DETAIL):
+        detail_by_pair[(row["chem_a"], row["chem_b"])].append(row["node_id"].strip())
+
     output = []
     for row in old:
         key = (row["chem_a"], row["chem_b"])
-        symbol_gene_ids = set()
-        uniprot_gene_ids = set()
-        for node in nodes[key]:
-            nid = node["node_id"]
-            if nid.startswith("UNIPROT:"):
-                raw_accessions = nid.split(":", 1)[1].split(";")
-                for acc in raw_accessions:
-                    gene = acc_to_gene.get(acc.strip())
-                    if gene:
-                        uniprot_gene_ids.add(gene)
-            elif nid.startswith("SYMBOL:"):
-                symbol = nid.split(":", 1)[1].strip().upper()
-                symbol_gene_ids.update(symbol_to_gene.get(symbol, set()))
-        # Keep the existing node-count scale (including atomic receptor complexes),
-        # but remove each unique protein represented in both namespaces once.
-        duplicate_gene_ids = symbol_gene_ids & uniprot_gene_ids
-        merged_count = max(0, int(row["shared_active"]) - len(duplicate_gene_ids))
+        normalized_nodes = set()
+        uniprot_nodes = set()
+        symbol_nodes = set()
+        for node_id in detail_by_pair.get(key, []):
+            if node_id.startswith("UNIPROT:"):
+                # Composite receptor targets are resolved to every constituent accession.
+                for accession in node_id[8:].split(";"):
+                    accession = accession.strip()
+                    genes = accession_genes.get(accession, set())
+                    if genes:
+                        uniprot_nodes.update("ENTREZ:" + gene for gene in genes)
+                    else:
+                        # Non-human and unmapped accessions remain species/source-specific.
+                        uniprot_nodes.add("UNIPROT:" + accession)
+            elif node_id.startswith("SYMBOL:"):
+                symbol = node_id[7:].strip().upper()
+                genes = human_symbol_genes.get(symbol, set())
+                if genes:
+                    symbol_nodes.update("ENTREZ:" + gene for gene in genes)
+                else:
+                    symbol_nodes.add("SYMBOL:" + symbol)
+            else:
+                normalized_nodes.add(node_id)
+        duplicates = uniprot_nodes & symbol_nodes
+        normalized_nodes.update(uniprot_nodes)
+        normalized_nodes.update(symbol_nodes)
+        merged_count = len(normalized_nodes)
         row["shared_active_merged"] = str(merged_count)
         row["merged_node_count_delta"] = str(merged_count - int(row["shared_active"]))
-        row["n_uniprot_symbol_duplicates"] = str(len(duplicate_gene_ids))
+        row["n_uniprot_symbol_duplicates"] = str(len(duplicates))
         output.append(row)
+
     fields = [field for field in old[0] if field not in derived] + [
         "shared_active_merged", "merged_node_count_delta", "n_uniprot_symbol_duplicates"]
     with OUT.open("w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=fields); w.writeheader(); w.writerows(output)
-    before = sorted(output, key=lambda r: (-int(r["shared_active"]), r["chem_a"], r["chem_b"]))
-    after = sorted(output, key=lambda r: (-int(r["shared_active_merged"]), r["chem_a"], r["chem_b"]))
-    br = { (r['chem_a'],r['chem_b']): i+1 for i,r in enumerate(before)}
-    ar = { (r['chem_a'],r['chem_b']): i+1 for i,r in enumerate(after)}
-    changes = [(r, br[(r['chem_a'],r['chem_b'])], ar[(r['chem_a'],r['chem_b'])])
-               for r in output if br[(r['chem_a'],r['chem_b'])] != ar[(r['chem_a'],r['chem_b'])]]
-    lines = ["# Node integration summary", "", "UniProt accessions and CTD symbols were normalized through NCBI Gene IDs. Duplicate counts were computed as the unique Entrez genes represented in both namespaces, while source composite assay targets retain their original counting unit.", "",
-             f"- Pairs analyzed: {len(output)}", f"- UniProt accessions mapped: {len(acc_to_gene)}", f"- Rank changes: {len(changes)}", "",
-             "| Pair | Before rank | Merged rank | Before nodes | Merged nodes | Cross-namespace duplicates |", "| --- | ---: | ---: | ---: | ---: | ---: |"]
-    for r, b, a in sorted(changes, key=lambda x: (x[1], x[0]['chem_a'],x[0]['chem_b'])):
-        lines.append(f"| {r['chem_a']} / {r['chem_b']} | {b} | {a} | {r['shared_active']} | {r['shared_active_merged']} | {r['n_uniprot_symbol_duplicates']} |")
-    if not changes: lines.append("| None | — | — | — | — | — |")
-    triazolam = next((r for r in output if r["chem_a"] == "DIAZEPAM" and r["chem_b"] == "TRIAZOLAM"), None)
-    if triazolam:
-        lines += ["", f"Diazepam / Triazolam had {triazolam['n_uniprot_symbol_duplicates']} normalized cross-namespace duplicates ({triazolam['shared_active']} before and {triazolam['shared_active_merged']} after integration); its rank is unchanged."]
-    lines += ["", "The merged count subtracts each unique cross-namespace protein duplicate once from the original shared-node count; it does not add new evidence edges."]
+        writer = csv.DictWriter(f, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(output)
+
+    before_rank = rank_map(output, "shared_active")
+    after_rank = rank_map(output, "shared_active_merged")
+    changes = []
+    for row in output:
+        key = (row["chem_a"], row["chem_b"])
+        if before_rank[key] != after_rank[key]:
+            changes.append((row, before_rank[key], after_rank[key]))
+    changes.sort(key=lambda x: (x[1], x[0]["chem_a"], x[0]["chem_b"]))
+
+    lines = [
+        "# Node integration summary", "",
+        "Every shared node was rebuilt on the same normalization rule: human UniProt accessions and CTD symbols map to NCBI Entrez Gene IDs; composite UniProt targets are split into constituent accessions before counting. Non-human accessions and unmapped identifiers remain distinct.", "",
+        f"- Pairs analyzed: {len(output)}",
+        f"- Unique UniProt accessions queried: {len(all_accessions)}",
+        f"- Human UniProt accessions mapped to GeneID: {len(mapped_accessions)} / {len(human_accessions)}",
+        f"- Rank changes: {len(changes)}" if changes else "- Rank change status: no rank changes",
+        "- Species handling: rat accessions P62813 and P19969 (taxonomy 10116) remain UniProt nodes and are not merged with human symbols (taxonomy 9606).", "",
+        "| Pair | Before rank | Recounted rank | Before nodes | Recounted nodes | Cross-namespace duplicates |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    if changes:
+        for row, before, after in changes:
+            lines.append(f"| {row['chem_a']} / {row['chem_b']} | {before} | {after} | {row['shared_active']} | {row['shared_active_merged']} | {row['n_uniprot_symbol_duplicates']} |")
+    else:
+        lines.append("| No pairs changed rank | — | — | — | — | — |")
+    lines += ["", "Counts use the distinct normalized node set for each pair; no namespace-specific subtraction is applied."]
     SUMMARY.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
     main()
-

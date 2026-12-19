@@ -93,3 +93,9 @@ The `class_source` column of every row states that the class is curation rather 
 | File | Method | Source and retrieved |
 | --- | --- | --- |
 | `data/uniprot_entrez_crosswalk.csv` | UniProt accession to NCBI GeneID/Symbol crosswalk for human GABA-A receptor subunits present in the pair-overlap evidence. Gene IDs and symbols were checked against NCBI Gene and UniProt records. | NCBI Gene: `https://www.ncbi.nlm.nih.gov/gene/`; UniProtKB: `https://www.uniprot.org/`; retrieved 2026-12-20. |
+
+### UniProt–NCBI Gene crosswalk (2026-12-20)
+
+| File | Method | Source and retrieved |
+| --- | --- | --- |
+| `data/uniprot_entrez_crosswalk.csv` | UniProt accession to NCBI GeneID/Symbol crosswalk for all 97 unique accessions in `pair_shared_nodes_detail.csv`; 95 accession-to-GeneID links. Includes organism identifiers so non-human accessions remain distinct. | UniProtKB search metadata: `https://rest.uniprot.org/uniprotkb/search` (`accession`, `gene_primary`, `organism_id`, `organism_name`, `xref_geneid`); ID Mapping POST: `https://rest.uniprot.org/idmapping/run` (`from=UniProtKB_AC-ID`, `to=GeneID`), status: `https://rest.uniprot.org/idmapping/status/{job}`, results: `https://rest.uniprot.org/idmapping/results/{job}?format=tsv`; queried 2026-12-20 UTC. |
