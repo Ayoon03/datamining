@@ -446,7 +446,8 @@ def classify(node_name):
 
 def fig5():
     pairs, problem = load(RESULTS / "pair_shared_nodes.csv",
-                          ["chem_a", "chem_b", "shared_active"])
+                          ["chem_a", "chem_b", "shared_active", "shared_active_merged",
+                           "n_uniprot_symbol_duplicates"])
     if problem:
         return None, problem
     detail, problem = load(RESULTS / "pair_shared_nodes_detail.csv",
@@ -458,7 +459,7 @@ def fig5():
     for r in detail:
         by_pair[(r["chem_a"], r["chem_b"])][classify(r["node_name"])] += 1
 
-    top = pairs[:15]
+    top = sorted(pairs, key=lambda r: (-num(r["shared_active_merged"]), r["chem_a"], r["chem_b"]))[:15]
     labels, stacks = [], []
     for p in top:
         key = (p["chem_a"], p["chem_b"])
@@ -468,6 +469,10 @@ def fig5():
         total = sum(counts.values())
         if total != num(p["shared_active"]):
             return None, (f"detail rows {total} != shared_active {p['shared_active']} for {key}")
+        duplicates = int(num(p["n_uniprot_symbol_duplicates"]))
+        counts[CLASSES[0]] -= duplicates
+        if counts[CLASSES[0]] < 0 or total - duplicates != num(p["shared_active_merged"]):
+            return None, f"merged count does not reconcile for {key}"
         labels.append(f"{p['chem_a'].title()} / {p['chem_b'].title()}")
         stacks.append(counts)
 
@@ -490,18 +495,19 @@ def fig5():
     ax.set_ylim(len(labels) - 0.5, -0.5)
     ax.set_yticks(list(y))
     ax.set_yticklabels(labels, fontsize=5.8)
-    ax.set_xlabel("shared nodes with an active record in both substances", fontsize=6.5)
+    ax.set_xlabel("shared nodes after UniProt-Entrez-SYMBOL integration", fontsize=6.5)
     ax.set_xlim(0, max(left) * 1.12)
     ax.grid(axis="x", color=GRID, linewidth=0.4, zorder=0)
     ax.set_axisbelow(True)
     for side in ("top", "right", "left"):
         ax.spines[side].set_visible(False)
     ax.tick_params(length=0)
-    ax.set_title("Shared nodes within the INCB substances (top 15 pairs)", pad=6)
+    ax.set_title("Post-integration shared nodes within INCB substances (top 15 pairs)", pad=6)
     fig.legend(handles=[Patch(facecolor=CLASS_STYLE[c][0], hatch=CLASS_STYLE[c][1],
                               edgecolor="white", label=c) for c in CLASSES],
                loc="lower left", bbox_to_anchor=(0.0, -0.075), ncol=3)
-    foot(fig, "Classified on node_name: 'GABA-A receptor' matches GABA or gamma-aminobutyric; "
+    foot(fig, "Ranked by shared_active_merged. Cross-namespace protein duplicates are subtracted from the GABA-A class. "
+              "Classified on node_name: 'GABA-A receptor' matches GABA or gamma-aminobutyric; "
               "'drug-metabolizing enzyme' matches the CYP, UGT, AKR, NAT, SULT and GST families "
               "(symbol or protein name); everything else is 'other'. Every pair also shares the AOP "
               "event KE 667 by construction, which falls in the GABA-A class. Shared nodes are "
@@ -732,9 +738,9 @@ CAPTIONS = {
         "experiment/results/stressor_summary.csv; data/aop_stressors.csv",
         "Supporting - limits of the evidence base"),
     "fig5_shared_nodes_incb.png": (
-        "Shared nodes between pairs of INCB substances for the fifteen strongest pairs, split "
+        "Post-integration shared nodes between pairs of INCB substances for the fifteen strongest pairs, split "
         "into GABA-A receptor nodes, drug-metabolizing enzyme nodes and other nodes.",
-        "experiment/results/pair_shared_nodes.csv; experiment/results/pair_shared_nodes_detail.csv",
+        "experiment/results/pair_shared_nodes.csv; experiment/results/pair_shared_nodes_detail.csv; experiment/results/node_integration_summary.md; data/uniprot_entrez_crosswalk.csv",
         "Required item 3 - the same-direction (additive) arm of the result"),
     "fig6_bonus_analyses.png": (
         "Bonus analyses: neuro-psychiatric records per substance from CTD and ClinicalTrials.gov "

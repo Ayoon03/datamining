@@ -120,8 +120,8 @@ def sort_rows(rows: list[dict], key: str, descending: bool = True) -> list[dict]
 def rank_facts(rows: list[dict], key: str) -> dict:
     """순위 문장을 숫자로 쓰기 위한 값. 본문에 '동점', '최상위' 를 쓸 때 이 값만 쓴다.
 
-        f = kit.rank_facts(kit.read_csv("experiment/results/pair_shared_nodes.csv"), "shared_active")
-        f["top_value"] 29, f["n_tied_at_top"] 2, f["top_rows"] 동점 행, f["runner_up_value"] 23
+        f = kit.rank_facts(kit.read_csv("experiment/results/pair_shared_nodes.csv"), "shared_active_merged")
+        f["top_value"] 29, f["n_tied_at_top"] 1, top row Diazepam-Zolpidem, f["runner_up_value"] 26
     """
     srt = sort_rows(rows, key)
     top = _num(srt[0].get(key)) if srt else float("-inf")
@@ -133,7 +133,7 @@ def rank_facts(rows: list[dict], key: str) -> dict:
             "runner_up_rows": [r for r in rest if _num(r.get(key)) == runner] if rest else []}
 
 
-def top_shared_pairs(n: int = 15, key: str = "shared_active") -> tuple[list[dict], dict]:
+def top_shared_pairs(n: int = 15, key: str = "shared_active_merged") -> tuple[list[dict], dict]:
     """4.4절용: INCB 물질 쌍을 공유 노드 수로 정렬한 상위 n개와 순위 사실."""
     rows = read_csv("experiment/results/pair_shared_nodes.csv")
     facts = rank_facts(rows, key)
