@@ -636,7 +636,10 @@ def _figure_caption_repeats(doc) -> list:
         body_words = set(re.findall(r"[a-z0-9]+", body.casefold()))
         overlap = len(cap_words & body_words) / max(1, len(body_words))
         similarity = SequenceMatcher(None, caption.casefold(), body.casefold()).ratio()
-        if overlap >= 0.65 or similarity >= 0.62:
+        cap_numbers = set(re.findall(r"\b\d+(?:\.\d+)?\b", caption))
+        body_numbers = set(re.findall(r"\b\d+(?:\.\d+)?\b", body))
+        repeats_caption_value = bool(cap_numbers & body_numbers)
+        if overlap >= 0.65 or similarity >= 0.62 or (repeats_caption_value and overlap >= 0.35):
             warnings.append(f"Figure caption/body may repeat the same wording: {caption[:70]}")
     return warnings
 
