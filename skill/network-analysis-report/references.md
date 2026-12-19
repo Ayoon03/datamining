@@ -69,8 +69,7 @@ channel. The match established here is at receptor level, not binding-site level
 
 ## R4 — Subunit composition determines fipronil sensitivity (alpha-6)
 
-GABA-A Receptor Subunit Composition Drives Its Sensitivity to the Insecticide
-Fipronil. *Frontiers in Neuroscience.* 2021;15:768466.
+Soualah Z, Taly A, Crespin L, Saulais O, Henrion D, Legendre C, Tricoire-Leignel H, Legros C, Mattei C. GABA-A Receptor Subunit Composition Drives Its Sensitivity to the Insecticide Fipronil. *Frontiers in Neuroscience.* 2021;15:768466.
 DOI: 10.3389/fnins.2021.768466 · PMC8668240
 
 **Supports:** Fipronil acts as a non-competitive antagonist (negative allosteric
@@ -105,8 +104,7 @@ fipronil but applies across AOP 10 stressors that block the same channel.
 
 ## R6 — Supporting review (optional)
 
-Health Hazards Associated with Exposure to Endosulfan: A Mini-Review.
-*Toxics.* 2025;13(6):455.
+Berdowska A, Bandurska K. Health Hazards Associated with Exposure to Endosulfan: A Mini-Review. *Toxics.* 2025;13(6):455. DOI: 10.3390/toxics13060455. PMID: 40559928.
 https://www.mdpi.com/2305-6304/13/6/455
 
 **Supports:** Endosulfan lowers the seizure threshold through central nervous
@@ -151,5 +149,4 @@ AOP 10 (OECD No. 11)            fipronil = High-evidence stressor
 
 ## Before submission
 
-- Fill in volume and page numbers for R3 and R5 from PubMed.
-- Check that every entry still resolves; record the access date.
+- Verify that R4 and R6 author metadata remains complete and record any needed bibliographic corrections.
