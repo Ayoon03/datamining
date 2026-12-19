@@ -23,7 +23,7 @@ python -X utf8 scripts/report.py
 
 사람이 돌리는 길이 두 가지 있다. 그 사실만 한 줄로 알리고 보고서를 채팅에 쓰지 않는다.
 
-- `python -X utf8 scripts/solar_report.py` (UPSTAGE_API_KEY 필요): 아홉 장을 Solar Pro 4 에게 받아 docx 까지.
+- `python -X utf8 scripts/solar_report.py` (UPSTAGE_API_KEY 필요, 키는 https://console.upstage.ai): 아홉 장을 Solar Pro 4 에게 받아 docx 까지.
 - `report/console/chN-*-prompt.md` 를 Solar 콘솔에 붙여넣고 답을 `report/chapters/chN-*.md` 로 저장한 뒤
   `python -X utf8 scripts/report.py finish`.
 

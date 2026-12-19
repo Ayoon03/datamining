@@ -28,20 +28,23 @@
 > 2. **Build 모드**인지 본다(화면 아래 표시, `Tab` 으로 전환). Plan 모드에서는 파일을 쓰거나 명령을 돌릴 수 없다.
 > 3. `python -X utf8 scripts/report.py` 실행을 물으면 **허용**한다. 거절하거나 넘기면 모델이 요약으로 돌아선다.
 >
-> ## 명령을 실행할 수 없는 에이전트라면 (사람이 돌리는 두 가지 길)
+> ## 사람이 직접 돌리는 길 — 이 세 줄이면 끝난다
 >
-> 보고서를 쓰는 모델이 파일을 쓰거나 명령을 돌릴 수 없으면, 사람이 아래 중 하나로 돌린다.
+> 에이전트가 명령을 돌리지 않을 때는 사람이 이렇게 돌린다. 보고서 아홉 장을 Solar Pro 4 가 쓰고,
+> 조립·검사·docx 까지 이어서 끝난다. (PowerShell 기준, 저장소 폴더 안에서)
 >
-> **A. Solar API 로 한 번에** — 아홉 장을 Solar Pro 4 에게 받아 docx 까지 만든다.
-> ```bash
+> ```powershell
 > pip install python-docx requests
-> set UPSTAGE_API_KEY=...        # PowerShell: $env:UPSTAGE_API_KEY="..."
+> $env:UPSTAGE_API_KEY = "여기에 키"
 > python -X utf8 scripts/solar_report.py
 > ```
 >
-> **B. Solar 콘솔에 붙여넣기** — `report/console/chN-*-prompt.md` 아홉 개를 차례로 붙여넣고,
-> 받은 본문을 `report/chapters/chN-*.md` 로 저장한 뒤 `python -X utf8 scripts/report.py finish`.
-> 프롬프트 파일은 저장소에 이미 들어 있다(`python -X utf8 scripts/report.py console` 로 다시 만든다).
+> 키는 https://console.upstage.ai 에서 만든다. cmd 면 둘째 줄이 `set UPSTAGE_API_KEY=...` 다.
+> 끝나면 `report/report.docx` 가 생기고 마지막 줄이 `RESULT: PASS` 다. 한 장만 다시 받으려면
+> `python -X utf8 scripts/solar_report.py --only 5 --overwrite` 처럼 쓴다.
+>
+> **키가 없다면 붙여넣기로도 된다.** `report/console/chN-*-prompt.md` 아홉 개를 차례로 Solar 콘솔에
+> 붙여넣고, 받은 본문을 `report/chapters/chN-*.md` 로 저장한 뒤 `python -X utf8 scripts/report.py finish`.
 >
 > - 수치는 지침이 지정한 파일에서 읽는다. **이 README 는 작업 기록이며 보고서의 근거가 아니다.**
 > - `.md`·`.txt` 로 보고서를 저장하지 않는다. 저장소 밖에도 저장하지 않는다.

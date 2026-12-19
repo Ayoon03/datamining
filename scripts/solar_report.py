@@ -32,7 +32,7 @@ import chapter_prompt  # noqa: E402
 BUNDLE = ROOT / "skill" / "network-analysis-report" / "references" / "evidence-bundle.json"
 CHAPTERS = ROOT / "report" / "chapters"
 CONSOLE = ROOT / "report" / "console"
-ENDPOINT = "https://api.upstage.ai/v1/chat/completions"
+ENDPOINT = os.environ.get("UPSTAGE_ENDPOINT", "https://api.upstage.ai/v1/chat/completions")
 MODEL = "solar-pro4-260806"
 SYSTEM = ("너는 Solar Pro 4이고, 지금 영문 연구 보고서의 한 장을 쓴다. "
           "사용자 메시지의 지시와 근거만 따른다. 근거에 없는 수치를 만들지 않는다. "
@@ -60,19 +60,33 @@ def write_console_prompts(outline: dict, bundle: dict) -> None:
     print("다 저장한 뒤: python -X utf8 scripts/report.py finish")
 
 
-def ask_solar(prompt: str, key: str, effort: str, max_tokens: int) -> str:
-    import requests  # 여기서만 필요하다
+def ensure(package: str, module: str | None = None):
+    import importlib
+    import subprocess
+    try:
+        return importlib.import_module(module or package)
+    except ImportError:
+        print("%s 를 설치한다 ..." % package, flush=True)
+        subprocess.call([sys.executable, "-m", "pip", "install", "-q", package])
+    try:
+        return importlib.import_module(module or package)
+    except ImportError:
+        sys.exit("STOP: %s 를 설치하지 못했다. 'pip install %s' 를 직접 실행한다." % (package, package))
+
+
+def ask_solar(prompt: str, key: str, effort: str, max_tokens: int, endpoint: str = ENDPOINT) -> str:
+    requests = ensure("requests")
     payload = {"model": MODEL, "temperature": 0.1, "max_tokens": max_tokens,
                "reasoning_effort": effort,
                "messages": [{"role": "system", "content": SYSTEM},
                             {"role": "user", "content": prompt}]}
-    r = requests.post(ENDPOINT, headers={"Authorization": "Bearer " + key,
+    r = requests.post(endpoint, headers={"Authorization": "Bearer " + key,
                                          "Content-Type": "application/json"},
                       json=payload, timeout=(30, 600))
     r.raise_for_status()
     data = r.json()
     model = data.get("model", "")
-    if not (model == "solar-pro4" or model.startswith("solar-pro4-")):
+    if endpoint == ENDPOINT and not (model == "solar-pro4" or model.startswith("solar-pro4-")):
         raise RuntimeError("Solar Pro 4 가 아닌 모델이 답했다: " + model)
     choice = data["choices"][0]
     if choice.get("finish_reason") == "length":
@@ -94,6 +108,7 @@ def main() -> int:
     ap.add_argument("--reasoning-effort", default="high",
                     choices=["none", "minimal", "low", "medium", "high", "xhigh", "max"])
     ap.add_argument("--max-tokens", type=int, default=16384)
+    ap.add_argument("--endpoint", default=ENDPOINT, help="시험용. 기본값은 Upstage API 다")
     args = ap.parse_args()
 
     outline = chapter_prompt.load_outline()
@@ -105,9 +120,11 @@ def main() -> int:
 
     key = os.environ.get("UPSTAGE_API_KEY")
     if not key:
-        print("UPSTAGE_API_KEY 가 없다. 프롬프트 파일만 만든다.\n")
+        print("UPSTAGE_API_KEY 가 없다. API 키는 https://console.upstage.ai 에서 만든다.")
+        print("키 없이 가려면 아래 프롬프트를 Solar 콘솔에 붙여넣는다.\n")
         write_console_prompts(outline, bundle)
         return 2
+    ensure("docx", "docx") if False else ensure("python-docx", "docx")
 
     CHAPTERS.mkdir(parents=True, exist_ok=True)
     for c in outline["chapters"]:
@@ -120,7 +137,7 @@ def main() -> int:
         print("%d/9 %s ..." % (c["id"], c["heading"]), flush=True)
         started = time.time()
         body = ask_solar(chapter_prompt.build(c, bundle, outline), key,
-                         args.reasoning_effort, args.max_tokens)
+                         args.reasoning_effort, args.max_tokens, args.endpoint)
         target.write_text(body + "\n", encoding="utf-8")
         print("    저장: %s (%d자, %.0f초)"
               % (target.relative_to(ROOT), len(body), time.time() - started))
