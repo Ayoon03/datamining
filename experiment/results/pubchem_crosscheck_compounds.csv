@@ -1,0 +1,47 @@
+substance,chembl_active,pubchem_gaba_assays,pubchem_active,category
+ZOLPIDEM,True,483,True,match
+DIAZEPAM,True,1678,True,match
+ALPRAZOLAM,True,81,True,match
+FLUNITRAZEPAM,True,184,True,match
+TRIAZOLAM,True,95,True,match
+PENTOBARBITAL,True,48,True,match
+BROMAZEPAM,True,0,,ChEMBL-only
+CAMAZEPAM,True,0,,ChEMBL-only
+CLOBAZAM,True,13,False,mismatch
+CLONAZEPAM,True,128,True,match
+ESTAZOLAM,True,1,True,match
+ETIZOLAM,True,0,,ChEMBL-only
+FLURAZEPAM,True,1,True,match
+HALAZEPAM,True,16,False,mismatch
+LORAZEPAM,True,7,True,match
+LORMETAZEPAM,True,0,,ChEMBL-only
+MEDAZEPAM,True,16,False,mismatch
+MIDAZOLAM,True,39,True,match
+NITRAZEPAM,True,28,True,match
+NORDAZEPAM,True,46,True,match
+OXAZEPAM,True,1,False,mismatch
+TEMAZEPAM,True,16,False,mismatch
+AMFETAMINE,False,0,,not assessable
+AMINEPTINE,False,0,,not assessable
+AMOBARBITAL,False,6,False,match
+BENZFETAMINE,False,0,,not assessable
+BUTALBITAL,False,0,,not assessable
+CARISOPRODOL,False,0,,not assessable
+COCAINE,False,17,False,match
+CODEINE,False,0,,not assessable
+DEXTROPROPOXYPHENE,False,0,,not assessable
+DIHYDROCODEINE,False,0,,not assessable
+ETHINAMATE,False,0,,not assessable
+GLUTETHIMIDE,False,0,,not assessable
+HYDROCODONE,False,0,,not assessable
+LEVORPHANOL2,False,0,,not assessable
+MAZINDOL,False,0,,not assessable
+MEPROBAMATE,False,0,,not assessable
+METHYPRYLON,False,0,,not assessable
+OXYCODONE,False,0,,not assessable
+PEMOLINE,False,6,False,match
+PETHIDINE,False,0,,not assessable
+PHENCYCLIDINE,False,0,,not assessable
+PHENMETRAZINE,False,0,,not assessable
+PHENTERMINE,False,0,,not assessable
+BUTOBARBITAL,False,0,,not assessable

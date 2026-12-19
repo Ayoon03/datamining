@@ -139,7 +139,8 @@
         "stressors",
         "substance_classes",
         "references",
-        "figure_captions"
+        "figure_captions",
+        "pubchem_crosscheck_summary"
       ],
       "figures": [
         {
@@ -157,7 +158,7 @@
         "P14867",
         "antagonis"
       ],
-      "instruction": "`## 4.3 Cross-group pairs` 를 쓴다. 이 보고서의 핵심 결과이며 과제 필수 항목 3(최종 조합과 그 근거)에 해당한다.\n\n- 7 stressor x 22 활성 물질 = 154쌍 중 공유 활성 GABA-A 표적이 있는 쌍이 6개뿐이고 모두 Fipronil 행이라는 것을 먼저 쓴다.\n- **Table 3**: 열은 `Stressor | INCB substance | Shared UniProt`, 6행. 근거 JSON 의 `cross_pairs.rows` 를 그대로 옮긴다.\n- P14867 = human GABRA1, P31644 = human GABRA5 임을 적는다.\n- 나머지 stressor 6종에 일치가 없는 이유를 '조회했으나 없음'과 '조회하지 못함'으로 구분해 적는다(Picrotoxin·RDX 는 ChEMBL 활성 0행, RDX 는 구조 미확정).\n- 방향이 **길항(antagonistic)** 인 이유를 기전으로 설명한다: Fipronil 은 염화물 통로를 막고, 벤조디아제핀·Zolpidem 은 조절 부위에서, Pentobarbital 은 다른 부위에서 수용체 기능을 강화한다. 분류 이름은 `substance_classes` 를 따른다.\n- 문헌(R1, R3, R5)으로 방향만 말하고 세기는 말하지 않는다. 이 저장소에 혼합 투여 관측치가 없다는 점을 한 문장으로 적는다.\n- `### Figure 3.` 와 `### Figure 7.` 소제목 아래 각각 두 문장."
+      "instruction": "`## 4.3 Cross-group pairs` 를 쓴다. 이 보고서의 핵심 결과이며 과제 필수 항목 3(최종 조합과 그 근거)에 해당한다.\n\n- 7 stressor x 22 활성 물질 = 154쌍 중 공유 활성 GABA-A 표적이 있는 쌍이 6개뿐이고 모두 Fipronil 행이라는 것을 먼저 쓴다.\n- **Table 3**: 열은 `Stressor | INCB substance | Shared UniProt`, 6행. 근거 JSON 의 `cross_pairs.rows` 를 그대로 옮긴다.\n- P14867 = human GABRA1, P31644 = human GABRA5 임을 적는다.\n- 나머지 stressor 6종에 일치가 없는 이유를 '조회했으나 없음'과 '조회하지 못함'으로 구분해 적는다(Picrotoxin·RDX 는 ChEMBL 활성 0행, RDX 는 구조 미확정).\n- 방향이 **길항(antagonistic)** 인 이유를 기전으로 설명한다: Fipronil 은 염화물 통로를 막고, 벤조디아제핀·Zolpidem 은 조절 부위에서, Pentobarbital 은 다른 부위에서 수용체 기능을 강화한다. 분류 이름은 `substance_classes` 를 따른다.\n- 문헌(R1, R3, R5)으로 방향만 말하고 세기는 말하지 않는다. 이 저장소에 혼합 투여 관측치가 없다는 점을 한 문장으로 적는다.\n- `### Figure 3.` 와 `### Figure 7.` 소제목 아래 각각 두 문장.\n- PubChem BioAssay cross-check: use `pubchem_crosscheck_summary` to report the match/mismatch/one-source-only counts and name the compounds in each category; preserve the six Fipronil pair result."
     },
     {
       "id": 6,
@@ -237,7 +238,8 @@
         "attempt_log",
         "caveats",
         "references",
-        "cross_pairs_summary"
+        "cross_pairs_summary",
+        "pubchem_crosscheck_summary"
       ],
       "figures": [],
       "must_contain": [
@@ -245,7 +247,7 @@
         "References",
         "Conclusion"
       ],
-      "instruction": "마지막 장이다. 네 절을 쓴다.\n\n- `# 6. Attempts and improvements`: `attempt_log` 에서 실제로 있었던 시도·실수·개선 5~6건을 고른다. **Table 6** 으로 정리한다. 열은 `Attempt | What went wrong | What changed`.\n- `# 7. Limitations`: `caveats` 의 항목을 빠짐없이 번호 목록으로 옮긴다. UniProt 일치가 결합 부위 일치가 아니라는 점, 종 혼재, 노드 통합 미실시, 질환 층 불완전, 혼합 관측치 부재, CYP 행의 성격.\n- `# 8. Conclusion`: 가장 방어 가능한 주장 하나와 다음에 검증할 것 하나. 3~4문장.\n- `# References`: 근거 JSON 의 `references` 항목을 번호 목록으로 옮긴다. 저장소에 없는 서지정보를 지어내지 않는다.\n- 자평('체계적이다', '신뢰도가 높다')을 쓰지 않는다."
+      "instruction": "마지막 장이다. 네 절을 쓴다.\n\n- `# 6. Attempts and improvements`: `attempt_log` 에서 실제로 있었던 시도·실수·개선 5~6건을 고른다. **Table 6** 으로 정리한다. 열은 `Attempt | What went wrong | What changed`.\n- `# 7. Limitations`: `caveats` 의 항목을 빠짐없이 번호 목록으로 옮긴다. UniProt 일치가 결합 부위 일치가 아니라는 점, 종 혼재, 노드 통합 미실시, 질환 층 불완전, 혼합 관측치 부재, CYP 행의 성격.\n- `# 8. Conclusion`: 가장 방어 가능한 주장 하나와 다음에 검증할 것 하나. 3~4문장.\n- `# References`: 근거 JSON 의 `references` 항목을 번호 목록으로 옮긴다. 저장소에 없는 서지정보를 지어내지 않는다.\n- 자평('체계적이다', '신뢰도가 높다')을 쓰지 않는다.\n- State that five of the 22 ChEMBL-active substances (CLOBAZAM, HALAZEPAM, MEDAZEPAM, OXAZEPAM, TEMAZEPAM) have a PubChem GABA-A call in the opposite category, and four (BROMAZEPAM, CAMAZEPAM, ETIZOLAM, LORMETAZEPAM) are ChEMBL-only; this cross-check does not change the final six pairs or antagonism conclusion."
     }
   ],
   "total_length_budget": "아홉 장 합쳐 영문 본문 약 13,000자 이내(표 안 글자 제외). 넘으면 4.6, 4.7, 6장 순으로 줄인다.",

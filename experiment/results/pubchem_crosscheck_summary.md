@@ -6,12 +6,12 @@ PubChem rows were limited to assay names or target annotations explicitly mentio
 - Substances with at least one qualifying PubChem GABA-A assay: 21
 - Neither database provided a positive GABA-A call and no PubChem GABA-A result was available: 21
 
-| Category | Compounds |
-| --- | ---: |
-| match | 16 |
-| mismatch | 5 |
-| PubChem-only | 0 |
-| ChEMBL-only | 4 |
+| Category | Count | Compounds |
+| --- | ---: | --- |
+| match | 16 | ALPRAZOLAM, AMOBARBITAL, CLONAZEPAM, COCAINE, DIAZEPAM, ESTAZOLAM, FLUNITRAZEPAM, FLURAZEPAM, LORAZEPAM, MIDAZOLAM, NITRAZEPAM, NORDAZEPAM, PEMOLINE, PENTOBARBITAL, TRIAZOLAM, ZOLPIDEM |
+| mismatch | 5 | CLOBAZAM, HALAZEPAM, MEDAZEPAM, OXAZEPAM, TEMAZEPAM |
+| PubChem-only | 0 | — |
+| ChEMBL-only | 4 | BROMAZEPAM, CAMAZEPAM, ETIZOLAM, LORMETAZEPAM |
 
 ## Final Fipronil pairs
 

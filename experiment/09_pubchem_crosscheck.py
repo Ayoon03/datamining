@@ -12,6 +12,7 @@ MEMBERSHIP = RESULTS / "mie667_membership.csv"
 PAIRS = RESULTS / "aop10_stressor_incb_cross_pairs.csv"
 SUMMARY = RESULTS / "pubchem_crosscheck_summary.md"
 DETAIL = RESULTS / "pubchem_crosscheck.csv"
+COMPOUND_DETAIL = RESULTS / "pubchem_crosscheck_compounds.csv"
 GABA = re.compile(r"gaba|gamma.?aminobutyric|gabaa|gab(a|b|g)[0-9]", re.I)
 
 
@@ -85,6 +86,11 @@ def main():
         pair_results.append({"stressor": "FIPRONIL", "substance": name, "chembl_active": str(c),
                              "pubchem_gaba_assays": len(p_calls), "pubchem_active": str(p) if p_calls else "",
                              "category": category})
+    compound_fields = ["substance", "chembl_active", "pubchem_gaba_assays", "pubchem_active", "category"]
+    with COMPOUND_DETAIL.open("w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=compound_fields)
+        w.writeheader()
+        w.writerows(per_compound)
     fields = ["stressor", "substance", "chembl_active", "pubchem_gaba_assays", "pubchem_active", "category"]
     with DETAIL.open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=fields); w.writeheader(); w.writerows(pair_results)
@@ -92,9 +98,10 @@ def main():
              f"- ChEMBL-screened substances: {len(membership)} (active: {sum(chembl.values())})",
              f"- Substances with at least one qualifying PubChem GABA-A assay: {sum(bool(assay_by_name.get(n)) for n in chembl)}",
              f"- Neither database provided a positive GABA-A call and no PubChem GABA-A result was available: {sum(r['category'] == 'not assessable' for r in per_compound)}",
-             "", "| Category | Compounds |", "| --- | ---: |"]
+             "", "| Category | Count | Compounds |", "| --- | ---: | --- |"]
     for key in ("match", "mismatch", "PubChem-only", "ChEMBL-only"):
-        lines.append(f"| {key} | {categories[key]} |")
+        names = sorted(r["substance"] for r in per_compound if r["category"] == key)
+        lines.append(f"| {key} | {categories[key]} | {', '.join(names) if names else '—'} |")
     lines += ["", "## Final Fipronil pairs", "", "| Pair member | Qualifying PubChem assays | PubChem/ChEMBL category |", "| --- | ---: | --- |"]
     for r in pair_results:
         lines.append(f"| Fipronil / {r['substance'].title()} | {r['pubchem_gaba_assays']} | {r['category']} |")
