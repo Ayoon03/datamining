@@ -1,4 +1,4 @@
-﻿| DB | 던진 질문 | 접근방법 | 레코드수 | 접근일 | 파일 |
+| DB | 던진 질문 | 접근방법 | 레코드수 | 접근일 | 파일 |
 | --- | --- | --- | ---: | --- | --- |
 | INCB / PubChem 제공 대조표 | 제공 목록에서 단일 구조 후보의 고유 InChIKey는 몇 개인가? | 로컬 XLSX 읽기·수업안내 적용; DB 신규 조회 없음; 원자료 작성일 2026-10-31 | 입력 373행 → master 320키 / excluded 53행 | 2026-12-04T17:02:55+09:00 | source/INCB_PubChem_대조표.xlsx; source/INCB_수업안내.md; data/chemicals_master.csv; data/excluded.csv; data/build_chemicals_master.py |
 | INCB Yellow List (제공 PDF) | 지정 의심 행과 CAS 표기는 원문과 일치하는가? | 로컬 pypdf, 해당 행의 지정 물리 페이지만 확인; DB 조회 아님 | 33행 / 4페이지 | 2026-12-04T17:02:55+09:00 | source/INCB_Yellow_List_65th_EN.pdf; data/pdf_check.csv; data/build_chemicals_master.py |
@@ -88,14 +88,8 @@ The CTD association scan is incomplete, so coverage is partial. A gene absent fr
 The `class_source` column of every row states that the class is curation rather than a database extract. The report must read classes from this file only; writing a class from memory produced an error in an earlier draft (cocaine described as an opioid, when it is a stimulant and local anaesthetic).
 
 
-### UniProt?NCBI Gene crosswalk (2026-12-20)
+### UniProt-NCBI Gene crosswalk (2026-12-20)
 
 | File | Method | Source and retrieved |
 | --- | --- | --- |
-| `data/uniprot_entrez_crosswalk.csv` | UniProt accession to NCBI GeneID/Symbol crosswalk for human GABA-A receptor subunits present in the pair-overlap evidence. Gene IDs and symbols were checked against NCBI Gene and UniProt records. | NCBI Gene: `https://www.ncbi.nlm.nih.gov/gene/`; UniProtKB: `https://www.uniprot.org/`; retrieved 2026-12-20. |
-
-### UniProt–NCBI Gene crosswalk (2026-12-20)
-
-| File | Method | Source and retrieved |
-| --- | --- | --- |
-| `data/uniprot_entrez_crosswalk.csv` | UniProt accession to NCBI GeneID/Symbol crosswalk for all 97 unique accessions in `pair_shared_nodes_detail.csv`; 95 accession-to-GeneID links. Includes organism identifiers so non-human accessions remain distinct. | UniProtKB search metadata: `https://rest.uniprot.org/uniprotkb/search` (`accession`, `gene_primary`, `organism_id`, `organism_name`, `xref_geneid`); ID Mapping POST: `https://rest.uniprot.org/idmapping/run` (`from=UniProtKB_AC-ID`, `to=GeneID`), status: `https://rest.uniprot.org/idmapping/status/{job}`, results: `https://rest.uniprot.org/idmapping/results/{job}?format=tsv`; queried 2026-12-20 UTC. |
+| `data/uniprot_entrez_crosswalk.csv` | UniProt accession to NCBI GeneID/Symbol crosswalk for all 97 unique accessions in `pair_shared_nodes_detail.csv`; 95 accession-to-GeneID links. Organism identifiers are retained for species-aware integration. | UniProtKB search metadata: `https://rest.uniprot.org/uniprotkb/search` (`accession`, `gene_primary`, `organism_id`, `organism_name`, `xref_geneid`); ID Mapping POST: `https://rest.uniprot.org/idmapping/run` (`from=UniProtKB_AC-ID`, `to=GeneID`), status: `https://rest.uniprot.org/idmapping/status/{job}`, results: `https://rest.uniprot.org/idmapping/results/{job}?format=tsv`; queried 2026-12-20 UTC. |

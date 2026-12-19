@@ -1,7 +1,8 @@
 # Changes
 
-- 1. Integrated UniProt–NCBI GeneID/SYMBOL overlap in pair counts; Diazepam/Flunitrazepam and Diazepam/Zolpidem change ranks, while Diazepam/Triazolam has zero mapped duplicates and unchanged rank.
-- 2. Saved all 46 compound-level PubChem cross-check rows; five active substances mismatch ChEMBL and four are ChEMBL-only, while all six final Fipronil pairs match.
-- 3. Added authors to R4 and R6 and removed completed R3/R5 bibliography checklist items.
-- 4. Added substance spelling, LEVORPHANOL2, pChEMBL blank, AOP 10 citation, and database-count rules; added DOCX checker warnings for substance-name and caption/body similarity.
+- 0. Rebased onto origin/main, retaining its report pipeline and nine-chapter outline; removed branch-only report/console prompts without generating report output.
+- 1. Recounted all shared pairs on species-aware Entrez nodes, splitting composite UniProt targets; ranks changed for 221 of 231 pairs (Diazepam/Flunitrazepam 1->3; Diazepam/Triazolam 4->7). Rat P62813/P19969 remain separate.
+- 2. Saved all 46 compound-level PubChem cross-check rows; 5 of 22 ChEMBL-active substances mismatch (CLOBAZAM, HALAZEPAM, MEDAZEPAM, OXAZEPAM, TEMAZEPAM), 4 are ChEMBL-only, and all six final Fipronil pairs match.
+- 3. Added authors for R4 and R6 and removed completed R3/R5 bibliography checklist items.
+- 4. Added outline rules for AOP 10 citation, substance spelling, INCB labeling, pChEMBL blanks, database count, and post-integration Table 4; added document checker validations.
 - 5. Added figure caption/body redundancy and repeated-value rules, with a warning for repeated caption wording or numbers.
