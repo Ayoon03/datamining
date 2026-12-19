@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 import csv
+from difflib import SequenceMatcher
 import re
 import struct
 import subprocess
@@ -596,6 +597,50 @@ def _wrong_class_sentences(text: str) -> list:
     return bad[:8]
 
 
+def _substance_spelling_issues(text: str) -> list:
+    """Flag body tokens that look like misspellings of curated substance names."""
+    try:
+        names = list(substance_classes())
+    except Exception:
+        return []
+    normalized = {re.sub(r"[^a-z0-9]", "", n.casefold()): n for n in names}
+    issues = []
+    # Compare equal-length token windows, which catches e.g. DIHYDROCODINE while
+    # avoiding unrelated sentence words and requiring the canonical spelling.
+    words = re.findall(r"[A-Za-z0-9]+", text)
+    for name in names:
+        parts = re.findall(r"[A-Za-z0-9]+", name)
+        width = len(parts)
+        for i in range(max(0, len(words) - width + 1)):
+            candidate = " ".join(words[i:i + width])
+            norm = re.sub(r"[^a-z0-9]", "", candidate.casefold())
+            if norm == re.sub(r"[^a-z0-9]", "", name.casefold()):
+                continue
+            ratio = SequenceMatcher(None, norm, re.sub(r"[^a-z0-9]", "", name.casefold())).ratio()
+            if ratio >= 0.88 and len(norm) >= 8:
+                issues.append(f"{candidate} (expected {name})")
+    return sorted(set(issues))[:12]
+
+
+def _figure_caption_repeats(doc) -> list:
+    """Return warnings when interpretation text closely paraphrases a figure caption."""
+    paras = [p.text.strip() for p in doc.paragraphs]
+    warnings = []
+    for i, caption in enumerate(paras[:-1]):
+        if not re.match(r"Figure \d+\.", caption):
+            continue
+        body = paras[i + 1]
+        if not body:
+            continue
+        cap_words = set(re.findall(r"[a-z0-9]+", caption.casefold()))
+        body_words = set(re.findall(r"[a-z0-9]+", body.casefold()))
+        overlap = len(cap_words & body_words) / max(1, len(body_words))
+        similarity = SequenceMatcher(None, caption.casefold(), body.casefold()).ratio()
+        if overlap >= 0.65 or similarity >= 0.62:
+            warnings.append(f"Figure caption/body may repeat the same wording: {caption[:70]}")
+    return warnings
+
+
 def _missing_top_pairs(text: str) -> list:
     """공유 노드 수가 최상위로 같은 쌍이 모두 문서에 있는지 본다.
 
@@ -648,6 +693,14 @@ def _check(doc, out: Path, max_pages: int) -> bool:
     print(f"[{'FAIL' if bad_class else 'OK'}] 물질 분류 오류 없음"
           + ("".join(f"\n        - {t}" for t in bad_class) if bad_class else ""))
     ok &= not bad_class
+
+    substance_issues = _substance_spelling_issues(_doc_text(doc))
+    print(f"[{'WARN' if substance_issues else 'OK'}] body substance spelling follows data/substance_classes.csv"
+          + ("\n        - " + "\n        - ".join(substance_issues) if substance_issues else ""))
+
+    caption_repeats = _figure_caption_repeats(doc)
+    print(f"[{'WARN' if caption_repeats else 'OK'}] figure interpretation does not repeat caption wording"
+          + ("\n        - " + "\n        - ".join(caption_repeats) if caption_repeats else ""))
 
     small = sorted({sz for sz in re.findall(r'<w:sz w:val="(\d+)"', xml) if int(sz) < MIN_PT * 2})
     print(f"[{'FAIL' if small else 'OK'}] {MIN_PT}pt 보다 작은 글자 없음 {[int(x) / 2 for x in small] or ''}")
