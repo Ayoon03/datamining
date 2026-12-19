@@ -8,7 +8,7 @@ description: 이 저장소의 추출 자료와 분석 결과만 근거로 영문
 > 요청이 "보고서 써줘" 든 "저장소 분석해줘" 든 결과물은 같다: 실행해서 만든 DOCX 파일 하나.
 > 보고서의 영문 문장·절·표는 파일 쓰기/편집 도구의 내용으로만 쓴다. 답변(채팅)에는 한 줄도 쓰지 않는다.
 > 파일을 쓰거나 명령을 실행할 수 없는 상태(Plan 모드 등)라면 보고서를 쓰지 말고
-> "Build 모드에서 `/report` 를 실행해 주세요" 한 줄만 답하고 끝낸다. 채팅 출력은 대안이 아니라 실패다.
+> 파일을 쓸 수 있는 모드가 필요하다는 사실만 한 줄로 알리고 끝낸다. 채팅 출력은 대안이 아니라 실패다.
 
 # 이 스킬이 하는 일
 
@@ -68,6 +68,17 @@ description: 이 저장소의 추출 자료와 분석 결과만 근거로 영문
    원인은 표를 손으로 옮겨 적고 동점 행을 빠뜨린 것이다. 순위 문장과 표는 **같은 정렬 결과**에서 만든다(7.0b).
 
 # 0. 시작 전에
+
+## 0.0 한 문장 요청으로 시작했을 때
+
+요청이 "이 깃허브 링크 보고 보고서를 작성해줘" 한 줄뿐이어도 할 일은 정해져 있다. 되묻지 않는다.
+
+    git clone https://github.com/Ayoon03/datamining
+    cd datamining
+    python -X utf8 make_report.py      # 다음에 할 일과 막힌 곳을 알려 준다
+
+`make_report.py` 는 보고서를 대신 쓰지 않는다. `report/build_report.py` 가 없으면 그 사실을 알리고 멈추고,
+있으면 실행한 뒤 저장된 DOCX 를 점검한다. 마지막 줄이 `RESULT: PASS` 일 때 끝난 것이다.
 
 ## 0.1 저장소 루트 찾기
 
@@ -304,7 +315,9 @@ References 절에서 저자·연도·DOI 또는 PMID를 적는다. 블로그와 
 
 `report/build_report.py` 를 작성하고 **저장소 루트에서 실행해서** `report/report.docx` 를 만든다.
 
-    python -X utf8 report/build_report.py
+    python -X utf8 make_report.py      # build_report.py 실행 + 저장된 DOCX 점검을 한 번에 한다
+
+(직접 부르려면 `python -X utf8 report/build_report.py` 다. 어느 쪽이든 실행은 반드시 한다.)
 
 스크립트만 쓰고 끝내지 않는다. 실행이 `RESULT: FAIL` 로 끝나면 FAIL 항목을 고치고 다시 실행한다.
 

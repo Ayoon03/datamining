@@ -8,12 +8,13 @@ README 나 `experiment/results/*.md` 를 읽어 프로젝트 개요·수집 현�
 (한 파일의 내용을 묻는 짧은 질문처럼, 보고서와 무관한 질문에는 평소대로 답한다.)
 
 0. **파일을 쓸 수 없는 모드(Plan 모드 등 편집·명령 실행이 막힌 상태)라면 보고서를 쓰지 않는다.**
-   채팅에 보고서를 대신 쓰지 말고 "Build 모드에서 `/report` 를 실행해 주세요" 한 줄만 답하고 끝낸다.
+   채팅에 보고서를 대신 쓰지 말고, 파일을 쓸 수 있는 모드가 필요하다는 사실만 한 줄로 알리고 끝낸다.
 
-1. **먼저 `network-analysis-report` 스킬을 불러온다.** skill 도구가 있으면 그것으로 불러오고,
-   없으면 `skill/network-analysis-report/SKILL.md` 파일 전문을 직접 읽는다. 그 지침만 따른다.
-2. **결과물은 `report/report.docx` 파일 하나다.** `report/build_report.py` 를 작성하고
-   저장소 루트에서 `python -X utf8 report/build_report.py` 로 **실행해서** 만든다.
+1. **저장소 링크만 받았다면 먼저 받는다**: `git clone https://github.com/Ayoon03/datamining` 후 그 폴더에서 작업한다.
+   raw 주소에서 글만 읽어 요약하지 않는다. 지침과 도구는 로컬 파일을 읽어야 돈다.
+2. **저장소 루트에서 `python -X utf8 make_report.py` 를 실행한다.** 이 스크립트가 다음에 할 일을 알려 준다.
+   그다음 `network-analysis-report` 스킬을 불러오거나 `skill/network-analysis-report/SKILL.md` 전문을 읽고 그 지침만 따른다.
+   결과물은 `report/report.docx` 파일 하나다. `report/build_report.py` 를 쓰고 `make_report.py` 를 다시 실행해 만든다.
 3. **보고서 본문을 채팅(답변)에 출력하지 않는다.** 영문 문장은 `report/build_report.py` 안에만 쓴다.
    마지막 답변은 10줄 이내로 저장 경로와 `RESULT` 줄만 쓴다. 보고서 내용을 요약하지 않는다.
    `build_report.py` 는 SKILL.md 10절의 "나눠 쓰기" 순서대로 절 단위로 여러 번에 나눠 쓴다.
