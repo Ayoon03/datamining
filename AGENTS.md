@@ -13,6 +13,14 @@ python -X utf8 scripts/report.py
 지침 전문: [skill/network-analysis-report/SKILL.md](skill/network-analysis-report/SKILL.md)
 로컬에 저장소가 없으면 먼저 `git clone https://github.com/Ayoon03/datamining` 한다.
 
+## 명령을 실행할 수 없다면
+
+사람이 돌리는 길이 두 가지 있다. 그 사실만 한 줄로 알리고 보고서를 채팅에 쓰지 않는다.
+
+- `python -X utf8 scripts/solar_report.py` (UPSTAGE_API_KEY 필요): 아홉 장을 Solar Pro 4 에게 받아 docx 까지.
+- `report/console/chN-*-prompt.md` 를 Solar 콘솔에 붙여넣고 답을 `report/chapters/chN-*.md` 로 저장한 뒤
+  `python -X utf8 scripts/report.py finish`.
+
 ## 반드시 지킬 것
 
 - **산출물은 `report/report.docx` 파일이다.** 답변창에 쓴 글은 제출물이 아니다.

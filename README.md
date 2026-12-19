@@ -21,6 +21,21 @@
 > 지침 전문: [skill/network-analysis-report/SKILL.md](skill/network-analysis-report/SKILL.md)
 > (원격: `https://raw.githubusercontent.com/Ayoon03/datamining/main/skill/network-analysis-report/SKILL.md`)
 >
+> ## 명령을 실행할 수 없는 에이전트라면 (사람이 돌리는 두 가지 길)
+>
+> 보고서를 쓰는 모델이 파일을 쓰거나 명령을 돌릴 수 없으면, 사람이 아래 중 하나로 돌린다.
+>
+> **A. Solar API 로 한 번에** — 아홉 장을 Solar Pro 4 에게 받아 docx 까지 만든다.
+> ```bash
+> pip install python-docx requests
+> set UPSTAGE_API_KEY=...        # PowerShell: $env:UPSTAGE_API_KEY="..."
+> python -X utf8 scripts/solar_report.py
+> ```
+>
+> **B. Solar 콘솔에 붙여넣기** — `report/console/chN-*-prompt.md` 아홉 개를 차례로 붙여넣고,
+> 받은 본문을 `report/chapters/chN-*.md` 로 저장한 뒤 `python -X utf8 scripts/report.py finish`.
+> 프롬프트 파일은 저장소에 이미 들어 있다(`python -X utf8 scripts/report.py console` 로 다시 만든다).
+>
 > - 수치는 지침이 지정한 파일에서 읽는다. **이 README 는 작업 기록이며 보고서의 근거가 아니다.**
 > - `.md`·`.txt` 로 보고서를 저장하지 않는다. 저장소 밖에도 저장하지 않는다.
 > - 파일을 쓰거나 명령을 실행할 수 없는 상태라면 보고서를 쓰지 말고 그 사실만 한 줄로 알린다.

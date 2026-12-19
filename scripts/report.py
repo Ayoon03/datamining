@@ -5,6 +5,7 @@
     python -X utf8 scripts/report.py finish    지금 바로 조립 + 검사 + docx
     python -X utf8 scripts/report.py status    어느 장까지 썼는지
     python -X utf8 scripts/report.py reset     쓴 장을 지우고 처음부터
+    python -X utf8 scripts/report.py console   아홉 장 프롬프트를 파일로 (Solar 콘솔에 붙여넣기용)
 
 왜 이렇게 하는가. 보고서 전체를 한 번에 시키는 방식으로 여러 번 실패했다. 지침을 다 읽고,
 큰 CSV 를 뒤지고, 긴 스크립트를 한 번에 쓰고, 명령 세 개를 순서대로 돌리는 일은 한 줄짜리
@@ -106,7 +107,7 @@ def finish() -> int:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("action", nargs="?", default="next",
-                    choices=["next", "finish", "status", "reset"])
+                    choices=["next", "finish", "status", "reset", "console"])
     args = ap.parse_args()
 
     outline = chapter_prompt.load_outline()
@@ -126,6 +127,14 @@ def main() -> int:
         say("쓴 장 %d / %d" % (len(done), len(chapters)))
         for c in chapters:
             say("  [%s] %d. %s" % ("v" if c in done else " ", c["id"], c["heading"]))
+        return 0
+
+    if args.action == "console":
+        bundle = load_bundle()
+        if bundle is None:
+            return 1
+        import solar_report
+        solar_report.write_console_prompts(outline, bundle)
         return 0
 
     if args.action == "finish":
