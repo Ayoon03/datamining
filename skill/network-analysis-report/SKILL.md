@@ -1,6 +1,6 @@
 ---
 name: network-analysis-report
-description: 이 저장소의 추출 자료와 분석 결과만 근거로 영문 보고서(20쪽 이하)를 report/report.docx 로 만든다(Markdown 금지). 저장소를 받아 보고서를 만들거나 다시 만들 때 가장 먼저 읽는다.
+description: INCB 통제 물질 신경독성·혼합 독성 분석 결과로 영문 보고서를 써서 `report/report.docx` 파일로 저장한다. "보고서 작성해줘"처럼 짧은 요청이나 이 저장소 링크만 주어진 경우에도 이 skill을 쓴다. 근거는 저장소의 추출 자료와 분석 결과에서 읽고, 로컬에 저장소가 없으면 git clone 하거나 raw.githubusercontent.com 에서 내려받는다. 저장소 구조나 README를 설명하는 것이 아니라 보고서 파일을 만드는 것이 목적이다.
 ---
 
 > **가장 중요한 규칙 — 보고서는 `report/report.docx` 파일로만 낸다.**
