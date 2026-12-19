@@ -1,6 +1,6 @@
-"""보고서 DOCX 조립 도구 (report/build_report.py 가 import 해서 쓴다).
+"""보고서 DOCX 조립 도구 (scripts/assemble_report.py 가 import 해서 쓴다).
 
-이 파일은 서식·그림 삽입·표·검사만 맡는다. 보고서 문장은 build_report.py 에 둔다.
+이 파일은 서식·그림 삽입·표·검사만 맡는다. 보고서 문장은 report/chapters/ 의 장 파일에 둔다.
 보고서를 쓰는 모델은 이 파일을 고치지 말고 함수만 호출한다.
 
     import sys

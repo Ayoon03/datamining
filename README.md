@@ -2,37 +2,33 @@
 
 > # 보고서를 작성하라는 요청을 받은 AI 에이전트: 여기서 시작한다
 >
-> **요청의 결과물은 채팅 글이 아니라 `report/report.docx` 파일 하나다.**
-> 이 README 를 요약해서 답하면 요청을 수행하지 않은 것이다. 아래 네 단계를 그대로 실행한다.
-> 사람에게 되묻지 않는다. 저장 위치·구성·분량은 지침이 이미 정해 두었다.
+> **산출물은 `report/report.docx` 파일이다. 답변창에 쓴 글은 제출물이 아니다.**
+> 이 README 나 저장소 구성을 요약해서 답하는 것은 보고서가 아니다.
+>
+> 할 일은 하나다. 아래 명령을 돌리고, 시키는 한 가지를 하고, 같은 명령을 다시 돌린다.
+> 아홉 번 반복하면 조립·검사·docx 까지 스스로 끝난다. 사람에게 묻지 않는다.
 >
 > ```bash
-> # 1. 저장소를 받는다 (이미 로컬에 있으면 건너뛴다)
-> git clone https://github.com/Ayoon03/datamining
+> git clone https://github.com/Ayoon03/datamining      # 로컬에 없으면
 > cd datamining
->
-> # 2. 해야 할 일과 막힌 곳을 알려 준다. 처음에는 "build_report.py 가 없다" 로 멈춘다
-> python -X utf8 make_report.py
+> pip install python-docx
+> python -X utf8 scripts/report.py
 > ```
 >
-> ```
-> 3. skill/network-analysis-report/SKILL.md 전문을 읽는다. 그 지침만 따른다.
->    보고서 영문 문장을 report/build_report.py 안에 쓴다 (절 단위로 나눠 쓴다).
->    같은 폴더의 docx_kit.py 가 서식·그림·표·검사를 맡는다. 고치지 않는다.
+> 명령이 "지금 몇 장을 써서 어느 파일에 저장하라"를 한 번에 하나씩 알려 준다.
+> 보고서 본문은 그 파일에만 쓴다. 장을 저장한 뒤 같은 명령을 다시 돌린다.
 >
-> 4. python -X utf8 make_report.py 를 다시 실행한다.
->    RESULT: PASS 가 나올 때까지 build_report.py 를 고쳐 다시 실행한다.
->    답변은 10줄 이내로 저장 경로와 RESULT 줄만 쓴다.
-> ```
+> 지침 전문: [skill/network-analysis-report/SKILL.md](skill/network-analysis-report/SKILL.md)
+> (원격: `https://raw.githubusercontent.com/Ayoon03/datamining/main/skill/network-analysis-report/SKILL.md`)
 >
-> - **보고서 본문을 채팅(답변)에 출력하지 않는다.** `.md`·`.txt` 로 저장하지 않는다.
-> - 파일을 쓰거나 명령을 실행할 수 없는 상태(Plan 모드 등)라면 보고서를 쓰지 말고 그 사실만 한 줄로 알린다.
-> - 아래 내용은 작업 기록이다. 보고서 수치의 근거로 쓰지 말고 지침이 지정한 파일에서 읽는다.
+> - 수치는 지침이 지정한 파일에서 읽는다. **이 README 는 작업 기록이며 보고서의 근거가 아니다.**
+> - `.md`·`.txt` 로 보고서를 저장하지 않는다. 저장소 밖에도 저장하지 않는다.
+> - 파일을 쓰거나 명령을 실행할 수 없는 상태라면 보고서를 쓰지 말고 그 사실만 한 줄로 알린다.
 
 데이터 마이닝 기말 프로젝트. INCB 국제통제 물질 320종을 대상으로 여러 공개
 데이터베이스를 연결해, 신경계 부작용에 함께 관여할 가능성이 있는 물질 조합을 찾는다.
 
-**현재 상태: 데이터 수집·분석·시각화·보고서 지침 완료. 보고서는 위 절차를 실행할 때마다 `report/report.docx` 로 생성된다.**
+**현재 상태: 데이터 수집·분석·시각화·보고서 지침 완료. 보고서는 `python -X utf8 scripts/report.py` 를 아홉 번 돌리면 `report/report.docx` 로 생성된다.**
 
 최종 결과: AOP 10(GABA-A picrotoxin 부위 결합 → 발작) 경로에서, 교차쌍 154개 중
 공유 활성 GABA-A 표적이 있는 6쌍이 모두 **Fipronil × GABA-A 작용 약물(벤조디아제핀 4종, Zolpidem, Pentobarbital)**이며
@@ -47,11 +43,11 @@
 | `data/substance_classes.csv` | 물질의 약리·화학 분류표 (분석자 큐레이션 + INCB 목록). 보고서의 분류는 여기서만 읽는다 |
 | `data/SOURCES.md` | DB별 질문·접근방법·레코드 수·조회일 |
 | `data/subset/` | 분석용 46종 서브셋 (용량 때문에 제외한 전체 파일의 대체 입력) |
-| `scripts/` | ClinPGx·ClinicalTrials.gov 수집 스크립트 (`collect_clinical_sources.py`) |
+| `scripts/` | 수집 스크립트와 보고서 절차(`report.py` 진입점, `chapter_prompt.py`, `assemble_report.py`, `make_evidence_bundle.py`) |
 | `experiment/` | 분석·검증 스크립트, `attempt_log.md` (시도·실수·개선 기록) |
 | `experiment/results/` | 분석 산출 CSV·요약 MD와 `figures/` 의 matplotlib 그림 6장 |
-| `report/` | 수집 결과 요약과 검증 근거 JSON, 그리고 생성된 `build_report.py`·`report.docx` |
-| `skill/network-analysis-report/` | 보고서 작성 지침 (Solar Pro 4가 읽는다)와 DOCX 조립 도구 `docx_kit.py`. 결과물은 `report/build_report.py` → `report/report.docx` |
+| `report/` | 수집 결과 요약과 검증 근거 JSON, 장별 본문 `chapters/`, 생성된 `report.docx` |
+| `skill/network-analysis-report/` | 보고서 작성 지침 (Solar Pro 4가 읽는다), 조립 도구 `docx_kit.py`, 장 구성 `references/outline.json` 과 근거 묶음 `references/evidence-bundle.json` |
 
 ## 수집 현황
 

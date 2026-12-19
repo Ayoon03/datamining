@@ -23,15 +23,15 @@ description: 이 저장소의 추출 자료와 분석 결과만 근거로 영문
 
 | 파일 | 무엇 |
 |---|---|
-| `report/build_report.py` | 보고서 문장을 담고 `docx_kit.py` 로 DOCX 를 조립하는 스크립트 (이 작업에서 새로 쓴다) |
-| `report/report.docx` | 그 스크립트를 **실행해서** 만든 최종 보고서 (제출물) |
+| `report/chapters/chN-*.md` | 보고서 본문. 한 번에 한 장씩 쓴다 (이 작업에서 새로 쓴다) |
+| `report/report.docx` | 아홉 장을 조립해 만든 최종 보고서 (제출물) |
 | `report/report.pdf` | LibreOffice 가 있으면 쪽수 검사 중 함께 생긴다. 없어도 된다 |
 
 - **`.md`, `.txt` 로 보고서를 저장하지 않는다.** 이전 실행에서 보고서를 `datamining_report.md` 로
   홈 폴더에 저장해 실패했다. 제출 형식은 DOCX/PDF 이고, Markdown 에는 그림이 들어가지 않는다.
-- **보고서 본문을 답변(채팅)에 출력하지 않는다.** 영문 문장은 처음부터 `report/build_report.py` 파일 안에만 쓴다.
+- **보고서 본문을 답변(채팅)에 출력하지 않는다.** 영문 문장은 처음부터 `report/chapters/chN-*.md` 파일 안에만 쓴다.
   답변에 보고서를 먼저 써 보고 나중에 파일로 옮기는 순서도 금지다. 답변에는 저장 경로와 10절의 점검 결과만 쓴다.
-- 파일 쓰기 도구로 `report/build_report.py` 를 만들고, 명령 실행 도구로 그 스크립트를 실행한다.
+- 파일 쓰기 도구로 장 파일을 쓰고, 명령 실행 도구로 `python -X utf8 scripts/report.py` 를 다시 돌린다.
 - 서식·그림 삽입·표·검사는 `skill/network-analysis-report/docx_kit.py` 가 이미 해 둔다.
   모델은 **문장과 표 내용만** 쓰고, 이 도구의 함수를 호출한다. 도구 파일은 고치지 않는다.
 
@@ -39,24 +39,23 @@ description: 이 저장소의 추출 자료와 분석 결과만 근거로 영문
 
 1. **Markdown 으로 저장했다.** 결과물은 `report/report.docx` 하나다.
 2. **저장소 밖(홈 폴더 등)에 저장했다.** 저장 위치는 저장소 루트의 `report/` 로 고정이다.
-3. **스크립트를 쓰고 실행하지 않았다.** `python report/build_report.py` 를 실제로 실행하고
-   마지막 줄이 `RESULT: PASS` 인지 확인한다.
+3. **장을 쓰고 명령을 다시 돌리지 않았다.** 한 장을 저장할 때마다 `python -X utf8 scripts/report.py` 를
+   다시 돌린다. 마지막 줄이 `RESULT: PASS` 가 될 때까지 끝난 것이 아니다.
 4. **Figures are included, not just captioned.** Call `kit.figure(doc, "fig1")` through `kit.figure(doc, "fig8")` for all eight figures.
 5. **PNG 를 열어 보려다 멈췄다.** 그림은 볼 자료가 아니라 넣을 파일이다. 경로는 도구가 알고 있다.
 6. **지침 문장을 보고서에 옮겼다.** "~하지 않는다", "SKILL.md", "skill" 같은 말이 본문에 나오면 실패다.
 7a. **저장소를 한국어로 요약해 채팅에 썼다.** README 의 폴더 구조·수집 현황·결론·총평을 옮겨 적고
    "최종 보고서는 아직 생성되지 않음" 이라고 끝냈다. 요청을 수행하지 않은 것이다. README 를 요약하지 않는다.
 7. **보고서를 채팅에 출력했다.** 파일이 아니라 답변 본문으로 보고서가 나오면 실패다. 결과물은 `report/report.docx` 뿐이다.
-8. **스크립트가 에러로 멈추자 채팅 출력으로 넘어갔다.** `build_report.py` 가 예외(KeyError 등)나 `RESULT: FAIL` 로
-   끝나면 에러 메시지를 읽고 `build_report.py` 를 고쳐 다시 실행한다. 에러는 중단 조건이 아니다.
+8. **스크립트가 에러로 멈추자 채팅 출력으로 넘어갔다.** 명령이 예외나 `RESULT: FAIL` 로 끝나면
+   메시지를 읽고 지적된 장 파일을 고쳐 다시 돌린다. 에러는 중단 조건이 아니다.
 9. **그림이 본문 밖으로 나갔다.** `add_picture(..., height=Mm(105))` 처럼 높이만 주고 그림을 직접 넣어
    가로로 긴 그림이 오른쪽 여백을 넘었다. 그림은 **`kit.figure(doc, "figN")` 로만** 넣는다.
-   `doc.add_picture`·`run.add_picture` 를 build_report.py 에서 직접 부르지 않는다.
-10. **`docx_kit` 함수를 build_report.py 안에 다시 만들었다.** 그 결과 그림 번호가 전부 `Figure 1.` 이 되고
-   그림이 6장만 들어갔다. `import docx_kit as kit` 로 불러 쓰기만 하고, 같은 일을 하는 함수를 새로 쓰지 않는다.
-11. **마지막 점검을 건너뛰었다.** 저장은 반드시 `kit.save_and_check(doc)` 로 한다(넘치는 그림을 본문 폭에 맞추고
-   그림 8장·번호 순서·폭을 검사한다). 끝난 뒤 `python -X utf8 skill/network-analysis-report/docx_kit.py report/report.docx`
-   를 한 번 더 실행해 `RESULT: PASS` 를 확인한다.
+   그림은 조립 단계가 넣는다. 장 본문에 이미지 줄을 쓰거나 python-docx 를 직접 부르지 않는다.
+10. **도구가 할 일을 직접 했다.** 그 결과 그림 번호가 전부 `Figure 1.` 이 되고 그림이 6장만 들어갔다.
+   서식·그림·표·검사는 `scripts/assemble_report.py` 와 `docx_kit.py` 가 한다. 같은 일을 새로 쓰지 않는다.
+11. **마지막 점검을 건너뛰었다.** `python -X utf8 scripts/report.py` 가 마지막 장 뒤에 조립·검사까지 한다.
+   마지막 줄이 `RESULT: PASS` 인지 확인하고, 아니면 지적된 장을 고쳐 다시 돌린다.
 12. **그림을 새로 그려 넣었다.** matplotlib 등으로 DB 연결도 같은 그림을 직접 그려 넣었고, 그 그림이 여백 밖으로 잘렸다.
    그림은 `experiment/results/figures/` 의 8장(fig1~fig8)뿐이다. 새 그림·새 PNG 를 만들지 않는다. 9장 이상이면 실패다.
 13. **글자를 11pt 보다 작게 썼다.** 본문·표·캡션 모두 **11pt** 다(과제 요건). `size=` 인자를 넘기지 않으면 도구가 11pt 로 쓴다.
@@ -75,10 +74,12 @@ description: 이 저장소의 추출 자료와 분석 결과만 근거로 영문
 
     git clone https://github.com/Ayoon03/datamining
     cd datamining
-    python -X utf8 make_report.py      # 다음에 할 일과 막힌 곳을 알려 준다
+    pip install python-docx
+    python -X utf8 scripts/report.py   # 지금 쓸 한 장을 알려 준다
 
-`make_report.py` 는 보고서를 대신 쓰지 않는다. `report/build_report.py` 가 없으면 그 사실을 알리고 멈추고,
-있으면 실행한 뒤 저장된 DOCX 를 점검한다. 마지막 줄이 `RESULT: PASS` 일 때 끝난 것이다.
+이 명령은 보고서를 대신 쓰지 않는다. 지금 쓸 한 장과 저장할 경로, 그 장의 근거를 알려 준다.
+장을 저장하고 같은 명령을 다시 돌리기를 아홉 번 하면, 마지막에 스스로 조립·검사해 docx 를 만든다.
+마지막 줄이 `RESULT: PASS` 일 때 끝난 것이다.
 
 ## 0.1 저장소 루트 찾기
 
@@ -104,8 +105,8 @@ Windows 에서 `python` 이 없으면 `py` 를 쓴다. 출력은 UTF-8 이 되�
 - 2절 근거 점검이 통과하지 않는다
 - 쓰려는 수치의 출처 파일을 지목할 수 없다
 
-코드를 실행할 수 없는 환경이라면 `report/build_report.py` 만 저장하고, 실행 명령
-`python -X utf8 report/build_report.py` 를 답변에 적고 끝낸다. 이때도 Markdown 보고서는 만들지 않는다.
+코드를 실행할 수 없는 환경이라면 그 사실과 실행 명령 `python -X utf8 scripts/report.py` 를 답변에 적고 끝낸다.
+이때도 Markdown 보고서를 만들지 않는다.
 
 # 1. 먼저 읽을 파일
 
@@ -313,117 +314,46 @@ References 절에서 저자·연도·DOI 또는 PMID를 적는다. 블로그와 
 
 # 10. 출력 — 어떻게 만드는가
 
-`report/build_report.py` 를 작성하고 **저장소 루트에서 실행해서** `report/report.docx` 를 만든다.
+**한 명령을 되풀이한다.** 보고서를 한 번에 쓰려 하지 않는다.
 
-    python -X utf8 make_report.py      # build_report.py 실행 + 저장된 DOCX 점검을 한 번에 한다
+    pip install python-docx
+    python -X utf8 scripts/report.py
 
-(직접 부르려면 `python -X utf8 report/build_report.py` 다. 어느 쪽이든 실행은 반드시 한다.)
+이 명령이 지금 쓸 **한 장**과 저장할 파일 경로, 그 장의 근거, 그 장의 표와 그림을 알려 준다.
+그 장의 본문(영문 Markdown)을 알려 준 파일에 저장하고 **같은 명령을 다시 돌린다.**
+아홉 장이 모두 들어오면 이 명령이 스스로 조립하고 검사해 `report/report.docx` 를 만든다.
 
-스크립트만 쓰고 끝내지 않는다. 실행이 `RESULT: FAIL` 로 끝나면 FAIL 항목을 고치고 다시 실행한다.
+    python -X utf8 scripts/report.py status    어디까지 썼는지
+    python -X utf8 scripts/report.py finish    지금 바로 조립 + 검사 + docx
+    python -X utf8 scripts/report.py reset     장을 지우고 처음부터
 
-그다음 저장된 파일을 독립적으로 다시 점검한다. 이 명령도 `RESULT: PASS` 여야 끝난다.
+`python -X utf8 make_report.py` 도 같은 일을 한다.
 
-    python -X utf8 skill/network-analysis-report/docx_kit.py report/report.docx
+## 이 절차가 지키는 것
 
-**그림 크기 규칙:** 그림은 본문 폭(A4, 여백 25.4mm → 159mm)을 넘으면 안 된다. `kit.figure` 가 폭 160mm·높이 105mm
-상한 안에서 비율을 유지해 넣고, `save_and_check` 가 저장 직전에 넘치는 그림을 다시 줄인다. 그러므로 그림 크기를
-build_report.py 에서 따로 정하지 않는다(`width=`/`height=` 를 쓰지 않는다).
+- **보고서 본문이 들어가는 곳은 `report/chapters/chN-*.md` 뿐이다.** 답변에 본문을 쓰지 않는다.
+- 장 구성, 표 목록, 그림 자리, 분량은 `skill/network-analysis-report/references/outline.json` 이 정한다.
+- 근거는 `references/evidence-bundle.json` 에서 장별로 잘려 프롬프트에 실린다. 큰 CSV 를 직접 뒤지지 않는다.
+  (근거 묶음은 `python -X utf8 scripts/make_evidence_bundle.py` 로 저장소 파일에서 다시 만들 수 있다.)
+- **그림은 조립 단계에서 자동으로 들어간다.** 본문에 이미지 줄을 쓰지 않는다. 그림이 있는 장에서는
+  `### Figure N.` 소제목 아래에 그 그림이 무엇을 보여 주는지 한두 문장만 쓴다. 캡션은 도구가 붙인다.
+- 서식·그림 크기·표·11pt·쪽수 검사는 `docx_kit.py` 와 `scripts/assemble_report.py` 가 맡는다.
+  python-docx 를 직접 부르지 않는다. 그림이 여백 밖으로 나가는 일은 여기서 막힌다.
+- 표는 Markdown 파이프 표(`| a | b |`)로 쓴다. 조립 단계에서 번호·캡션이 붙는다.
+- `RESULT: FAIL` 로 끝나면 지적된 장 파일을 고쳐 쓰고 다시 돌린다. 채팅 출력이나 `.md` 저장으로 넘어가지 않는다.
 
-## 나눠 쓰기 — 한 번에 전체를 쓰지 않는다
+## 왜 이렇게 하는가
 
-보고서 전체를 한 번의 도구 호출에 담으면 호출이 실패하거나 잘리기 쉽고, 그때 답변에 보고서를 쏟아내는
-실패가 반복됐다. `report/build_report.py` 는 아래 순서로 **여러 번에 나눠** 쓴다.
-
-1. 파일 쓰기 도구로 `report/build_report.py` 를 새로 만든다: import, CSV 읽기, `kit.new_document`, Abstract,
-   1절, 2절까지. 마지막 줄은 `# --- next section ---` 로 둔다.
-2. 편집 도구로 `# --- next section ---` 줄을 "다음 절 코드 + `# --- next section ---`" 로 바꾼다.
-   **한 번에 한 절씩** 3절, 4절(소절이 길면 4.1~4.3, 4.4~4.6 두 번), 5절, 6절, 7절, References 순서로 반복한다.
-3. 마지막 편집에서 `# --- next section ---` 를 `kit.save_and_check(doc)` 로 바꾼다.
-4. 실행한다. 에러가 나면 에러가 난 줄만 편집 도구로 고쳐 다시 실행한다. 파일 전체를 다시 쓰지 않는다.
-
-## build_report.py 의 뼈대
-
-아래 뼈대를 그대로 쓰고, `...` 자리에 4절 구조대로 영문 문장을 채운다.
-
-```python
-import sys
-from pathlib import Path
-
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "skill" / "network-analysis-report"))
-import docx_kit as kit
-
-# 숫자는 CSV 에서 읽는다. 문장에 직접 타이핑하지 않는다.
-members = kit.read_csv("experiment/results/mie667_membership.csv")
-n_mie = len(members)                                          # 46
-n_active = sum(r["call"] == "included" for r in members)      # 22
-pairs = kit.read_csv("experiment/results/aop10_stressor_incb_cross_pairs.csv")
-shared = [r for r in pairs if int(r["n_shared_active_mie_uniprot"]) > 0]   # 6쌍
-
-doc = kit.new_document(
-    "Neurotoxic Mixture Candidates among INCB-Controlled Substances",
-    "Linking ChEMBL, CTD, AOP-Wiki, PubChem, ClinPGx and ClinicalTrials.gov through AOP 10")
-
-kit.heading(doc, "Abstract")
-kit.para(doc, f"... {n_active} of {n_mie} substances ... {len(shared)} of {len(pairs)} cross-group pairs ...")
-
-kit.heading(doc, "1. Introduction")
-kit.para(doc, "...")
-
-kit.heading(doc, "2. Data sources")
-kit.table(doc, ["Database", "What was extracted", "Records", "Substances covered"],
-          [["ChEMBL", "...", "30,924", "197 / 320"], ...],
-          caption="Databases used and what was extracted from each.",
-          source="data/SOURCES.md")
-
-kit.heading(doc, "3. Linking method")
-kit.figure(doc, "fig1", interpretation="...한 문장...")
-# 4.1 -> fig2, 4.3 -> fig3 and fig7, 4.4 -> fig5, 4.5 -> fig4, 4.6 -> fig8, 5 -> fig6
-
-kit.table_from_csv(doc, "experiment/results/aop10_stressor_incb_cross_pairs.csv",
-                   ["stressor_name", "incb_name", "shared_active_mie_uniprot"],
-                   caption="The six cross-group pairs that share an active GABA-A target.",
-                   headers=["Stressor", "INCB substance", "Shared UniProt"],
-                   where=lambda r: int(r["n_shared_active_mie_uniprot"]) > 0)
-
-...
-kit.references(doc, ["[R1] Mohamed F, et al. ... 2004;42(7). DOI: 10.1081/CLT-200041784.", ...])
-| `save_and_check(doc)` | Shrinks any figure wider than the text width, then checks the saved report: eight figures, figure width, Figure/Table numbering, no zero line spacing, prohibited terms or Korean, required terms, and page count (measured with LibreOffice/Word when available, estimated otherwise) |
-```
-
-## docx_kit 함수
-
-| 함수 | 하는 일 |
-|---|---|
-| `new_document(title, subtitle)` | A4, 여백 1인치, Calibri 11pt, 줄간격 1.0 문서를 만든다 |
-| `heading(doc, text, level=1)` | 절 제목 (level 2 = 4.1 같은 소절) |
-| `para(doc, text)` | 본문 문단. `**굵게**` 만 해석한다 |
-| `bullets(doc, items)` | 글머리표 목록 |
-| `figure(doc, "fig1"~"fig8", caption=None, interpretation=None)` | PNG 를 실제로 삽입하고 `Figure n.` 캡션(기본값은 `figures.md` 문장)을 붙인다. 높이 105mm 상한 |
-| `table(doc, header, rows, caption, source)` | `Table n.` 번호·캡션·출처가 붙은 표 (11pt) |
-| `table_from_csv(doc, rel_path, columns, caption, headers=, where=, limit=, sort_by=, descending=True)` | CSV 열을 그대로 표로. `sort_by` 는 숫자 정렬 |
-| `read_csv(rel_path)` | CSV 를 dict 목록으로 (BOM 처리) |
-| `sort_rows(rows, key)` | 숫자 열로 정렬 (문자열 정렬 방지) |
-| `rank_facts(rows, key)` | 최상위 값·동점 행 수·2위 값을 돌려준다. 순위 문장은 이 값으로만 쓴다 |
-| `top_shared_pairs(n=15)` | 4.4절용 상위 쌍과 순위 사실 (`pair_shared_nodes.csv`) |
-| `fmt(n)` | 천 단위 쉼표 |
-| `class_of(name, field='pharmacological_class')` | 물질의 약리·화학 분류를 `data/substance_classes.csv` 에서 읽는다 |
-| `references(doc, refs)` | References 절 |
-| `save_and_check(doc)` | Shrinks any figure wider than the text width, then checks the saved report: eight figures, figure width, Figure/Table numbering, no zero line spacing, prohibited terms or Korean, required terms, and page count (measured with LibreOffice/Word when available, estimated otherwise) |
-
-- 그림·표 번호는 도구가 등장 순서대로 붙인다. 본문에서 가리킬 때는 4절 표의 순서
-  (fig1 -> Figure 1, fig2 -> Figure 2, fig3 -> Figure 3, fig5 -> Figure 4, fig4 -> Figure 5, fig6 -> Figure 6, fig7 -> Figure 7, fig8 -> Figure 8) follows section 4 order.
-- 표를 그림으로 만들지 않는다. 새 그림을 그리지 않는다.
-- 쪽수가 20쪽을 넘거나 추정 18쪽을 넘으면 9절대로 문장을 줄이고 다시 실행한다. 글자 크기·여백·줄간격을 조여서 맞추지 않는다.
+보고서 전체를 한 번에 시키는 방식으로 여러 번 실패했다. 지침 전부를 읽고, 큰 CSV 를 뒤지고,
+긴 스크립트를 한 번에 쓰고, 명령을 순서대로 돌리는 일은 한 줄짜리 요청에서 끝까지 가지 못한다.
+막히면 모델이 즉흥적으로 움직여 **저장소 요약이 채팅에 나오는** 결과가 됐다.
+절차를 스크립트 안으로 옮기면 모델이 할 일은 "한 장 쓰기" 하나로 줄어든다.
 
 ## 답변에 쓸 것 (10줄 이내)
 
-- 저장한 파일 경로, 두 점검 명령의 `RESULT` 줄
-- 필수 6항목이 들어간 절 번호를 한 줄로 (예: `①2 ②3 ③4.3 ④References ⑤6 ⑥PASS`), 하지 못한 항목과 이유
-- **보고서 내용을 요약하거나 절 내용을 옮기지 않는다.** 답변에 영어 문단이 있으면 실패다.
-
-필수 6항목: ① 사용한 DB에서 추출한 정보 ② 서로 다른 데이터를 연결한 방법
-③ 최종 조합과 그렇게 본 이유 ④ DB 밖 문헌 ⑤ 시도·실수·개선 ⑥ 영문 20쪽 이하
+- 저장한 파일 경로와 마지막 명령의 `RESULT` 줄
+- 필수 6항목이 들어간 장 번호 한 줄, 하지 못한 항목과 이유
+- **보고서 내용을 요약하거나 본문을 옮기지 않는다.** 답변에 영어 문단이 있으면 실패다.
 
 # 11. 재현과 개선
 
