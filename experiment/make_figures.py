@@ -608,6 +608,12 @@ def fig7():
     if len(selected) != 6:
         return None, f"expected 6 receptor-sharing pairs, found {len(selected)}"
     labels = [f"{r['stressor_name']} x {r['incb_name'].title()}" for r in selected]
+    pubchem_status = {}
+    check_path = RESULTS / "pubchem_crosscheck.csv"
+    if check_path.exists():
+        check_rows, check_problem = load(check_path, ["substance", "category"])
+        if not check_problem:
+            pubchem_status = {r["substance"].strip().casefold(): r["category"] for r in check_rows}
     cols = ["MIE proteins", "CYP/UGT enzymes", "shared genes", "neuro/psychiatric genes"]
     values = []
     for r in selected:
@@ -624,6 +630,10 @@ def fig7():
             ax.add_patch(Rectangle((j, i), 1, 1, facecolor=face if v else NEUTRAL,
                                    alpha=(0.35 + 0.65 * shade) if v else 1,
                                    edgecolor="white", linewidth=1))
+            if j == 0 and r["incb_name"].strip().casefold() in pubchem_status:
+                status = pubchem_status[r["incb_name"].strip().casefold()]
+                border = C3 if status == "match" else (C2 if status == "mismatch" else INK2)
+                ax.add_patch(Rectangle((j, i), 1, 1, fill=False, edgecolor=border, linewidth=1.5))
             ax.text(j + 0.5, i + 0.5, f"{v:,}", ha="center", va="center", fontsize=7,
                     color="white" if v and shade > 0.35 else INK, fontweight="bold")
         if row[0] and not any(row[1:]):
@@ -638,7 +648,8 @@ def fig7():
     fig.subplots_adjust(left=0.27, right=0.99, top=0.78, bottom=0.27)
     foot(fig, "Cell values are recorded overlaps; shading is scaled within each column. The dashed outline marks "
          "Zolpidem and Pentobarbital: receptor overlap with zero on the other displayed axes. Neuro/psychiatric genes "
-         "are a subset of shared genes; none of these counts ranks pair toxicity.", y=0.08, size=5.4, width=125)
+         "are a subset of shared genes; none of these counts ranks pair toxicity. The border on the receptor cell "
+         "marks the PubChem GABA-A cross-check (green: match; orange: mismatch; grey: other category).", y=0.08, size=5.4, width=125)
     return finish(fig, "fig7_final_pair_axes.png"), None
 
 
@@ -734,9 +745,9 @@ CAPTIONS = {
         "Bonus - psychiatric association and interindividual variability"),
     "fig7_final_pair_axes.png": (
         "The final six receptor-sharing stressor-INCB pairs compared across MIE protein, CYP/UGT, "
-        "shared gene and neuropsychiatric disease-associated gene axes; Zolpidem and Pentobarbital "
-        "show receptor overlap only.",
-        "experiment/results/cross_pair_gene_overlap.csv; experiment/results/metabolism_overlap.csv",
+        "shared gene and neuropsychiatric disease-associated gene axes; borders mark the PubChem "
+        "GABA-A assay cross-check; Zolpidem and Pentobarbital show receptor overlap only.",
+        "experiment/results/cross_pair_gene_overlap.csv; experiment/results/metabolism_overlap.csv; experiment/results/pubchem_crosscheck.csv",
         "Required item 3 - final combinations compared across distinct evidence axes"),
     "fig8_disease_pathway_coverage.png": (
         "Coverage flow from the MeSH C10/F03 disease scope through collected direct disease genes "

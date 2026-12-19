@@ -1,0 +1,7 @@
+stressor,substance,chembl_active,pubchem_gaba_assays,pubchem_active,category
+FIPRONIL,ZOLPIDEM,True,483,True,match
+FIPRONIL,DIAZEPAM,True,1678,True,match
+FIPRONIL,ALPRAZOLAM,True,81,True,match
+FIPRONIL,FLUNITRAZEPAM,True,184,True,match
+FIPRONIL,TRIAZOLAM,True,95,True,match
+FIPRONIL,PENTOBARBITAL,True,48,True,match
