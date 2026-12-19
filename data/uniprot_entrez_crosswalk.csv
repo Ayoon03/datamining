@@ -1,0 +1,7 @@
+uniprot_accession,entrez_gene_id,symbol,gene_name,organism
+P14867,2554,GABRA1,gamma-aminobutyric acid type A receptor subunit alpha1,Homo sapiens
+P31644,2558,GABRA5,gamma-aminobutyric acid type A receptor subunit alpha5,Homo sapiens
+P47870,2561,GABRB2,gamma-aminobutyric acid type A receptor subunit beta2,Homo sapiens
+P28472,2562,GABRB3,gamma-aminobutyric acid type A receptor subunit beta3,Homo sapiens
+P18507,2566,GABRG2,gamma-aminobutyric acid type A receptor subunit gamma2,Homo sapiens
+Q16445,2559,GABRA6,gamma-aminobutyric acid type A receptor subunit alpha6,Homo sapiens

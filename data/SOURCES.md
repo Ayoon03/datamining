@@ -86,3 +86,10 @@ The CTD association scan is incomplete, so coverage is partial. A gene absent fr
 | `data/substance_classes.csv` | Which pharmacological and chemical class does each substance used in the analysis belong to? No collected database file carries this field, so the class, the chemical class and the one-line mechanism are analyst curation (`data/substance_classes_curated.csv`), reviewed against each substance's mechanism of action. InChIKey, INCB list (Yellow/Green) and schedule are joined from `data/chemicals_master.csv`. Rebuilt with `python -X utf8 data/build_substance_classes.py`. | 53 rows: the 46 substances in `experiment/results/mie667_membership.csv` and the seven AOP 10 stressors | Curation (not a database extract) + `data/chemicals_master.csv` (INCB Yellow/Green List) |
 
 The `class_source` column of every row states that the class is curation rather than a database extract. The report must read classes from this file only; writing a class from memory produced an error in an earlier draft (cocaine described as an opioid, when it is a stimulant and local anaesthetic).
+
+
+### UniProt?NCBI Gene crosswalk (2026-12-20)
+
+| File | Method | Source and retrieved |
+| --- | --- | --- |
+| `data/uniprot_entrez_crosswalk.csv` | UniProt accession to NCBI GeneID/Symbol crosswalk for human GABA-A receptor subunits present in the pair-overlap evidence. Gene IDs and symbols were checked against NCBI Gene and UniProt records. | NCBI Gene: `https://www.ncbi.nlm.nih.gov/gene/`; UniProtKB: `https://www.uniprot.org/`; retrieved 2026-12-20. |
