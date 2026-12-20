@@ -20,6 +20,8 @@ from __future__ import annotations
 
 import csv
 from difflib import SequenceMatcher
+from itertools import zip_longest
+import json
 import re
 import struct
 import subprocess
@@ -307,6 +309,9 @@ def _shade(cell, hex_fill="D9E2F3"):
 def table(doc, header: list[str], rows: list[list], caption: str, source: str,
           col_widths_mm: list[float] | None = None, right_align_numbers: bool = True):
     """번호가 붙은 표. 캡션은 표 위, 출처는 캡션 끝에 붙는다. 표를 그림으로 만들지 않는다."""
+    table_number = _state["tab"] + 1
+    if not isinstance(caption, str) or not caption.strip():
+        sys.exit(f"STOP: Table {table_number} caption is empty; pass a one-line description.")
     _state["tab"] += 1
     cap = _caption(doc, f"Table {_state['tab']}.", caption, source)
     cap.paragraph_format.keep_with_next = True
@@ -351,6 +356,9 @@ def table_from_csv(doc, rel: str, columns: list[str], caption: str,
     sort_by 를 주면 그 열로 **숫자 정렬**한다(문자열 정렬은 29 보다 9 를 위에 올린다).
     표 행을 손으로 타이핑하지 않는다. 자르려면 limit 을 쓰되, 같은 값이 잘리면 아래에서 경고한다.
     """
+    table_number = _state["tab"] + 1
+    if not isinstance(caption, str) or not caption.strip():
+        sys.exit(f"STOP: Table {table_number} caption is empty; pass a one-line description.")
     data = read_csv(rel)
     if where:
         data = [r for r in data if where(r)]
@@ -678,6 +686,43 @@ def _numbering_issues(doc) -> tuple[list[str], list[str]]:
     return issues, ref_issues
 
 
+def _chapter_heading_issues(doc) -> list[str]:
+    """Require the full configured H1/H2 sequence, including chapter titles, verbatim."""
+    outline = json.loads(path("skill/network-analysis-report/references/outline.json").read_text(
+        encoding="utf-8"))
+    expected = [title for chapter in outline["chapters"]
+                for title in chapter.get("document_headings", [chapter["heading"]])]
+    actual = [p.text.strip() for p in doc.paragraphs
+              if p.style.name in ("Heading 1", "Heading 2")]
+    if actual == expected:
+        return []
+    differences = [f"heading {index}: expected={wanted!r}; found={got!r}"
+                   for index, (wanted, got) in enumerate(
+                       zip_longest(expected, actual, fillvalue="<missing>"), start=1)
+                   if wanted != got]
+    return ["outline H1/H2 heading sequence mismatch", *differences,
+            f"expected titles: {expected}", f"document titles: {actual}"]
+
+
+def _table_inventory_issues(doc) -> list[str]:
+    """Check each numbered table's header against outline.table_inventory."""
+    outline = json.loads(path("skill/network-analysis-report/references/outline.json").read_text(
+        encoding="utf-8"))
+    specs = outline["table_inventory"]["tables"]
+    issues = []
+    if len(doc.tables) != len(specs):
+        issues.append(f"table inventory expects {len(specs)} tables; document has {len(doc.tables)}")
+    for number, spec in enumerate(specs, start=1):
+        if number > len(doc.tables):
+            issues.append(f"Table {number} is missing; expected columns: {spec['columns']}")
+            continue
+        expected = [column.strip() for column in spec["columns"].split("|")]
+        actual = [cell.text.strip() for cell in doc.tables[number - 1].rows[0].cells]
+        if actual != expected:
+            issues.append(f"Table {number} headers mismatch: expected {expected}; found {actual}")
+    return issues
+
+
 def _missing_top_pairs(text: str) -> list:
     """공유 노드 수가 최상위로 같은 쌍이 모두 문서에 있는지 본다.
 
@@ -729,6 +774,16 @@ def _check(doc, out: Path, max_pages: int) -> bool:
           + ("\n        - " + "\n        - ".join(reference_issues) if reference_issues else ""))
     ok &= not reference_issues
 
+    heading_issues = _chapter_heading_issues(doc)
+    print(f"[{'FAIL' if heading_issues else 'OK'}] outline 장 제목 순서"
+          + ("\n        - " + "\n        - ".join(heading_issues) if heading_issues else ""))
+    ok &= not heading_issues
+
+    table_issues = _table_inventory_issues(doc)
+    print(f"[{'FAIL' if table_issues else 'OK'}] 표 inventory별 열 이름과 순서"
+          + ("\n        - " + "\n        - ".join(table_issues) if table_issues else ""))
+    ok &= not table_issues
+
     miss_pair = _missing_top_pairs(_doc_text(doc))
     print(f"[{'FAIL' if miss_pair else 'OK'}] 공유 노드 최상위 쌍이 본문·표에 모두 있음"
           + (f" 빠진 쌍: {miss_pair}" if miss_pair else ""))
@@ -779,7 +834,7 @@ def _check(doc, out: Path, max_pages: int) -> bool:
         est = body_chars / 3000 + n_fig * 0.45 + n_tab * 0.3
         print(f"[INFO] 쪽수 측정 도구 없음. 추정 {est:.1f}쪽 (본문 3,000자/쪽 + 그림·표)")
         if est > max_pages - 2:
-            print("[FAIL] 추정 쪽수가 18쪽을 넘는다. 문장을 줄이고 다시 만든다.")
+            print(f"[FAIL] 추정 쪽수가 {max_pages - 2}쪽을 넘는다. 문장을 줄이고 다시 만든다.")
             ok = False
     else:
         print(f"[{'OK' if pages <= max_pages else 'FAIL'}] 쪽수 {pages} (상한 {max_pages})")
@@ -787,7 +842,7 @@ def _check(doc, out: Path, max_pages: int) -> bool:
     return ok
 
 
-def save_and_check(doc, out: Path = OUT, max_pages: int = 20) -> bool:
+def save_and_check(doc, out: Path = OUT, max_pages: int = 16) -> bool:
     """그림 크기를 본문 폭에 맞춘 뒤 report/report.docx 로 저장하고 점검한다. 실패하면 종료코드 1."""
     out.parent.mkdir(parents=True, exist_ok=True)
     doc.save(str(out))  # 저장 직전에 normalize 가 그림 폭·글자 크기를 맞춘다
@@ -799,7 +854,7 @@ def save_and_check(doc, out: Path = OUT, max_pages: int = 20) -> bool:
     return ok
 
 
-def check_file(out: Path = OUT, max_pages: int = 20) -> bool:
+def check_file(out: Path = OUT, max_pages: int = 16) -> bool:
     """이미 저장된 DOCX 를 다시 점검한다. 넘치는 그림은 줄여서 같은 파일에 다시 저장한다.
 
         python -X utf8 skill/network-analysis-report/docx_kit.py report/report.docx

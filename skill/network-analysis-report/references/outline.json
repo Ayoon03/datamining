@@ -4,7 +4,7 @@
   "why_chapter_by_chapter": "보고서 전체를 한 번에 시키면 지시가 끝까지 살아남지 못하고, 모델이 저장소 요약으로 빠지거나 그림과 표를 빠뜨렸다. 장마다 3~6KB 지시와 그 장이 인용할 근거만 준다.",
   "language": "보고서 본문은 영문이다. 장별 지시는 한국어이고, 지시문을 본문에 옮기지 않는다.",
   "figure_policy": "The two sentences directly below a figure must not start with 'Figure N shows...'. Do not repeat information already stated in the caption. Write only an interpretation the caption does not state, such as what the distribution means or what comparison it permits. The report contains eight figures.",
-  "target": "영문 20쪽 이하(목표 18쪽), 본문·표·캡션 11pt, 그림 8장, 표 6개.",
+  "target": "English report: target 14 pages, maximum 16 pages; 11pt body, table and caption text; 8 figures; 6 tables.",
   "conclusion_to_reach": "AOP 10(MIE 667, GABA-A picrotoxin site) 경로에서 154개 교차쌍 중 공유 활성 GABA-A 표적이 있는 6쌍은 모두 Fipronil 행이며, 최종 조합은 Fipronil x GABA-A 작용 약물(벤조디아제핀 4종, Zolpidem, Pentobarbital), 방향은 길항(antagonistic)이다. 이 결론은 바뀌지 않는다.",
   "table_inventory": {
     "note": "보고서에 들어갈 표의 전부다. 여기 없는 표를 만들지 않는다.",
@@ -60,7 +60,12 @@
         "154",
         "AOP 10"
       ],
-      "instruction": "Abstract 와 1. Introduction 두 절을 쓴다.\n\n- `# Abstract` 로 시작해 5~6문장을 쓴다: 다룬 물질 수와 DB 수, 연결 방법 한 문장, 선택한 경로, 최종 조합과 방향(길항), 가장 큰 한계 한 가지.\n- 이어서 `# 1. Introduction` 을 쓴다(3~4문단). 단일 물질 자료만으로 혼합 독성을 판단하기 어려운 이유, 이 보고서가 답하는 질문 두 가지, 왜 AOP 를 뼈대로 삼았는지.\n- 저장소·폴더·스크립트를 설명하지 않는다. 이것은 연구 보고서이지 저장소 소개가 아니다.\n- 수치는 근거 JSON 에 있는 것만 쓴다.\n- Abstract and Data Sources must use one database count: eight unique database systems from the evidence bundle's `databases` entry (CTD counts as one system); do not independently count table rows or use a different count."
+      "instruction": "Start this chapter with exactly `# Abstract`. Use the outline title verbatim; do not substitute the chapter number for the section number. Do not create sections outside this chapter.\n\nAbstract 와 1. Introduction 두 절을 쓴다.\n\n- `# Abstract` 로 시작해 5~6문장을 쓴다: 다룬 물질 수와 DB 수, 연결 방법 한 문장, 선택한 경로, 최종 조합과 방향(길항), 가장 큰 한계 한 가지.\n- 이어서 `# 1. Introduction` 을 쓴다(3~4문단). 단일 물질 자료만으로 혼합 독성을 판단하기 어려운 이유, 이 보고서가 답하는 질문 두 가지, 왜 AOP 를 뼈대로 삼았는지.\n- 저장소·폴더·스크립트를 설명하지 않는다. 이것은 연구 보고서이지 저장소 소개가 아니다.\n- 수치는 근거 JSON 에 있는 것만 쓴다.\n- Abstract and Data Sources must use one database count: eight unique database systems from the evidence bundle's `databases` entry (CTD counts as one system); do not independently count table rows or use a different count.\n\nFor every Markdown table, put a one-line description on the line immediately before it as `Table caption: ...`. That text is the caption; an empty caption fails.\n\nLimit this chapter's narrative to 450 words, excluding table cells and reference entries.",
+      "word_limit": 450,
+      "document_headings": [
+        "Abstract",
+        "1. Introduction"
+      ]
     },
     {
       "id": 2,
@@ -81,7 +86,11 @@
         "ClinPGx",
         "ClinicalTrials.gov"
       ],
-      "instruction": "`# 2. Data sources` 를 쓴다. 과제 필수 항목 1(사용한 DB에서 추출한 정보)에 해당한다.\n\n- DB 마다 무엇을 왜 뽑았는지 한 문장씩. 레코드 수는 Table 1 에 두고 본문에서 되풀이하지 않는다.\n- **Table 1** 을 Markdown 표로 만든다. 열은 `Database | What was extracted | Records | Substances covered`. 근거 JSON 의 `databases` 값을 그대로 옮긴다.\n- '결과 없음'도 조회일과 함께 기록했고 그것이 DB 미등록을 뜻하지 않는다는 점을 한 문장으로 적는다.\n- 표 바로 아래에 `Source: data/SOURCES.md` 한 줄을 남긴다.\n- Use the same evidence-bundle count of eight unique database systems used in the Abstract; CTD chem-gene and CTD chem-disease are separate extracts from one database."
+      "instruction": "Start this chapter with exactly `# 2. Data sources`. Use the outline title verbatim; do not substitute the chapter number for the section number. Do not create sections outside this chapter.\n\n`# 2. Data sources` 를 쓴다. 과제 필수 항목 1(사용한 DB에서 추출한 정보)에 해당한다.\n\n- DB 마다 무엇을 왜 뽑았는지 한 문장씩. 레코드 수는 Table 1 에 두고 본문에서 되풀이하지 않는다.\n- **Table 1** 을 Markdown 표로 만든다. 열은 `Database | What was extracted | Records | Substances covered`. 근거 JSON 의 `databases` 값을 그대로 옮긴다.\n- '결과 없음'도 조회일과 함께 기록했고 그것이 DB 미등록을 뜻하지 않는다는 점을 한 문장으로 적는다.\n- 표 바로 아래에 `Source: data/SOURCES.md` 한 줄을 남긴다.\n- Use the same evidence-bundle count of eight unique database systems used in the Abstract; CTD chem-gene and CTD chem-disease are separate extracts from one database.\n\nFor every Markdown table, put a one-line description on the line immediately before it as `Table caption: ...`. That text is the caption; an empty caption fails.\n\nLimit this chapter's narrative to 250 words, excluding table cells and reference entries.",
+      "word_limit": 250,
+      "document_headings": [
+        "2. Data sources"
+      ]
     },
     {
       "id": 3,
@@ -103,7 +112,11 @@
         "InChIKey",
         "UniProt"
       ],
-      "instruction": "`# 3. Linking method` 를 쓴다. 과제 필수 항목 2(서로 다른 데이터를 연결한 방법)에 해당하며 배점이 큰 절이다.\n\n- 식별자 정규화: 물질은 exact InChIKey, 표적은 UniProt accession, 유전자는 HGNC symbol, AOP 쪽은 MIE 667 이 올린 UniProt. 어떤 키로 어느 DB 를 붙였는지 한 문단.\n- 활성 판정 규칙을 근거 JSON 의 `activity_rule` 그대로 쓴다. 농도형 지표에서 standard_relation 이 > 또는 >= 인 기록을 결합 근거로 보지 않은 이유를 한 문장으로 적는다.\n- 관측된 관계(실선)와 분석자가 제안한 연결(점선)을 구분한다는 점을 적는다.\n- 물질의 약리 분류는 `substance_classes` 표에서만 쓴다. 기억으로 분류하지 않는다.\n- `### Figure 1.` 소제목 아래에 그림 1이 무엇을 보여 주는지 두 문장.\n- Copy every substance spelling exactly from `data/substance_classes.csv`; do not normalize unusual source spellings.\n\n\nThe two sentences directly below a figure must not start with 'Figure N shows...'. Do not repeat information already stated in the caption. Write only an interpretation the caption does not state, such as what the distribution means or what comparison it permits."
+      "instruction": "Start this chapter with exactly `# 3. Linking method`. Use the outline title verbatim; do not substitute the chapter number for the section number. Do not create sections outside this chapter.\n\n`# 3. Linking method` 를 쓴다. 과제 필수 항목 2(서로 다른 데이터를 연결한 방법)에 해당하며 배점이 큰 절이다.\n\n- 식별자 정규화: 물질은 exact InChIKey, 표적은 UniProt accession, 유전자는 HGNC symbol, AOP 쪽은 MIE 667 이 올린 UniProt. 어떤 키로 어느 DB 를 붙였는지 한 문단.\n- 활성 판정 규칙을 근거 JSON 의 `activity_rule` 그대로 쓴다. 농도형 지표에서 standard_relation 이 > 또는 >= 인 기록을 결합 근거로 보지 않은 이유를 한 문장으로 적는다.\n- 관측된 관계(실선)와 분석자가 제안한 연결(점선)을 구분한다는 점을 적는다.\n- 물질의 약리 분류는 `substance_classes` 표에서만 쓴다. 기억으로 분류하지 않는다.\n- `### Figure 1.` 소제목 아래에 그림 1이 무엇을 보여 주는지 두 문장.\n- Copy every substance spelling exactly from `data/substance_classes.csv`; do not normalize unusual source spellings.\n\n\nThe two sentences directly below a figure must not start with 'Figure N shows...'. Do not repeat information already stated in the caption. Write only an interpretation the caption does not state, such as what the distribution means or what comparison it permits.\n\nFor every Markdown table, put a one-line description on the line immediately before it as `Table caption: ...`. That text is the caption; an empty caption fails.\n\nLimit this chapter's narrative to 300 words, excluding table cells and reference entries.",
+      "word_limit": 300,
+      "document_headings": [
+        "3. Linking method"
+      ]
     },
     {
       "id": 4,
@@ -126,7 +139,11 @@
         "MIE 667",
         "22"
       ],
-      "instruction": "`# 4. Results` 와 `## 4.1 The pathway` , `## 4.2 Which substances act on it` 을 쓴다.\n\n- 4.1: AOP 10 의 MIE 667 에서 AO(epileptic seizure)까지의 사슬과 KER 근거 등급을 쓴다. MIE 667 에 기재된 단백질 수도 적는다.\n- 4.2: ChEMBL 기록이 있는 46종에서 활성 22종으로 좁혀진 과정과 제외 사유. 제외된 물질을 분류별로 묶어 말할 때는 `substance_classes` 를 쓴다.\n- **Table 2**: 열은 `Call | n | Substances`, 두 줄(active / excluded). 물질 이름은 쉼표로 잇는다.\n- `### Figure 2.` 소제목 아래 두 문장.\n- 22종이 모두 GABA-A 를 '강화'하는 약물이라는 점은 5장에서 다루므로 여기서 결론을 앞당기지 않는다.\n- Cite R2 when stating AOP 10 KER evidence grades.\n- Preserve `LEVORPHANOL2` exactly as listed by INCB and attach an `as listed by INCB` footnote at first mention.\n- Copy substance spellings from `data/substance_classes.csv`. In Table 2, explain a blank Pentobarbital pChEMBL as `active record without a pChEMBL value`.\n\n\nThe two sentences directly below a figure must not start with 'Figure N shows...'. Do not repeat information already stated in the caption. Write only an interpretation the caption does not state, such as what the distribution means or what comparison it permits."
+      "instruction": "Start this chapter with exactly `## 4.1 The pathway and the substances that act on it`. Use the outline title verbatim; do not substitute the chapter number for the section number. Do not create sections outside this chapter.\n\n`# 4. Results` 와 `## 4.1 The pathway` , `## 4.2 Which substances act on it` 을 쓴다.\n\n- 4.1: AOP 10 의 MIE 667 에서 AO(epileptic seizure)까지의 사슬과 KER 근거 등급을 쓴다. MIE 667 에 기재된 단백질 수도 적는다.\n- 4.2: ChEMBL 기록이 있는 46종에서 활성 22종으로 좁혀진 과정과 제외 사유. 제외된 물질을 분류별로 묶어 말할 때는 `substance_classes` 를 쓴다.\n- **Table 2**: 열은 `Call | n | Substances`, 두 줄(active / excluded). 물질 이름은 쉼표로 잇는다.\n- `### Figure 2.` 소제목 아래 두 문장.\n- 22종이 모두 GABA-A 를 '강화'하는 약물이라는 점은 5장에서 다루므로 여기서 결론을 앞당기지 않는다.\n- Cite R2 when stating AOP 10 KER evidence grades.\n- Preserve `LEVORPHANOL2` exactly as listed by INCB and attach an `as listed by INCB` footnote at first mention.\n- Copy substance spellings from `data/substance_classes.csv`. In Table 2, explain a blank Pentobarbital pChEMBL as `active record without a pChEMBL value`.\n\n\nThe two sentences directly below a figure must not start with 'Figure N shows...'. Do not repeat information already stated in the caption. Write only an interpretation the caption does not state, such as what the distribution means or what comparison it permits.\n\nFor every Markdown table, put a one-line description on the line immediately before it as `Table caption: ...`. That text is the caption; an empty caption fails.\n\nLimit this chapter's narrative to 350 words, excluding table cells and reference entries.",
+      "word_limit": 350,
+      "document_headings": [
+        "4.1 The pathway and the substances that act on it"
+      ]
     },
     {
       "id": 5,
@@ -160,7 +177,11 @@
         "P14867",
         "antagonis"
       ],
-      "instruction": "`## 4.3 Cross-group pairs` 를 쓴다. 이 보고서의 핵심 결과이며 과제 필수 항목 3(최종 조합과 그 근거)에 해당한다.\n\n- 7 stressor x 22 활성 물질 = 154쌍 중 공유 활성 GABA-A 표적이 있는 쌍이 6개뿐이고 모두 Fipronil 행이라는 것을 먼저 쓴다.\n- **Table 3 is mandatory.** Copy all six rows of `cross_pairs.rows` from the evidence JSON exactly. Use columns `Stressor | INCB substance | Shared UniProt`.\n- P14867 = human GABRA1, P31644 = human GABRA5 임을 적는다.\n- 나머지 stressor 6종에 일치가 없는 이유를 '조회했으나 없음'과 '조회하지 못함'으로 구분해 적는다(Picrotoxin·RDX 는 ChEMBL 활성 0행, RDX 는 구조 미확정).\n- 방향이 **길항(antagonistic)** 인 이유를 기전으로 설명한다: Fipronil 은 염화물 통로를 막고, 벤조디아제핀·Zolpidem 은 조절 부위에서, Pentobarbital 은 다른 부위에서 수용체 기능을 강화한다. 분류 이름은 `substance_classes` 를 따른다.\n- 문헌(R1, R3, R5)으로 방향만 말하고 세기는 말하지 않는다. 이 저장소에 혼합 투여 관측치가 없다는 점을 한 문장으로 적는다.\n- Place fig3 (the 154-cell matrix) first and fig7 (the final six pairs) second. Write two sentences under `### Figure 3.` and `### Figure 4.` respectively.\n- PubChem BioAssay cross-check: use `pubchem_crosscheck_summary` to report the match/mismatch/one-source-only counts and name the compounds in each category; preserve the six Fipronil pair result.\n- Add a separate metabolism-overlap paragraph for the same six final pairs, using `metabolism_overlap` and `metabolism_summary`. Give the total shared CYP counts and human-only symbols: Diazepam/Fipronil 7 total (human CYP3A4, CYP2C19, CYP2C9, CYP2B6); Flunitrazepam/Fipronil 3 (human CYP3A4, CYP3A5, CYP2C19); Alprazolam/Fipronil 3 total (human CYP3A4, CYP3A5); Triazolam/Fipronil 1 (human CYP3A4); Zolpidem/Fipronil and Pentobarbital/Fipronil none. Four of six share human CYP3A4. Keep rodent symbols separate, and clarify `shared_same_species_symbols` does not mean human. All six `clinpgx_gene_symbols` fields are blank, so do not claim pharmacogenomic evidence. CTD gene associations do not specify induction/inhibition direction; describe possible interaction candidates only, never confirmed synergy. Refer to the CYP/UGT axis already shown in Figure 4; add no figure.\n\n\nThe two sentences directly below a figure must not start with 'Figure N shows...'. Do not repeat information already stated in the caption. Write only an interpretation the caption does not state, such as what the distribution means or what comparison it permits."
+      "instruction": "Start this chapter with exactly `## 4.3 Cross-group pairs`. Use the outline title verbatim; do not substitute the chapter number for the section number. Do not create sections outside this chapter.\n\nImmediately after the chapter heading, before prose, create **Table 3** with exactly these columns: `Stressor | INCB substance | Shared UniProt`. Copy all six data rows verbatim from `cross_pairs.rows`. This table is mandatory.\n\n`## 4.3 Cross-group pairs` 를 쓴다. 이 보고서의 핵심 결과이며 과제 필수 항목 3(최종 조합과 그 근거)에 해당한다.\n\n\nThe two sentences directly below a figure must not start with 'Figure N shows...'. Do not repeat information already stated in the caption. Write only an interpretation the caption does not state, such as what the distribution means or what comparison it permits.\n\nFor every Markdown table, put a one-line description on the line immediately before it as `Table caption: ...`. That text is the caption; an empty caption fails.\n\nLimit this chapter's narrative to 450 words, excluding table cells and reference entries.",
+      "word_limit": 450,
+      "document_headings": [
+        "4.3 Cross-group pairs"
+      ]
     },
     {
       "id": 6,
@@ -186,7 +207,11 @@
       "must_contain": [
         "231"
       ],
-      "instruction": "`## 4.4 Same-group pairs` 와 `## 4.5 Evidence coverage` 를 쓴다.\n\n- 4.4: INCB 물질끼리의 231쌍. **순위와 동점은 근거 JSON 의 `same_group_pairs` 값 그대로 쓴다.** 최상위가 동점이면 동점 쌍을 모두 이름으로 적는다. 표 첫 줄만 보고 '단독 1위'라고 쓰지 않는다.\n- **Table 4**: 열은 `Pair | Shared active | Shared UniProt | Shared symbol`, `same_group_pairs.top15` 를 그 순서대로 15행. 동점 쌍이 모두 들어가야 한다.\n- 4.5: stressor 별 자료량 차이. 어떤 쌍이 없다는 것이 생물학적 부재가 아니라 DB 기록의 차이일 수 있다는 점을 적는다.\n- `### Figure 5.` 와 `### Figure 6.` 소제목 아래 각각 두 문장.\n- Table 4 reports values from before node integration, ranked by `shared_active`; state this in its caption.\n\n\nThe two sentences directly below a figure must not start with 'Figure N shows...'. Do not repeat information already stated in the caption. Write only an interpretation the caption does not state, such as what the distribution means or what comparison it permits."
+      "instruction": "Start this chapter with exactly `## 4.4 Same-group pairs and evidence coverage`. Use the outline title verbatim; do not substitute the chapter number for the section number. Do not create sections outside this chapter. Do not write an Attempts section; Attempts belongs only in chapter 9.\n\n`## 4.4 Same-group pairs` 와 `## 4.5 Evidence coverage` 를 쓴다.\n\n- 4.4: INCB 물질끼리의 231쌍. **순위와 동점은 근거 JSON 의 `same_group_pairs` 값 그대로 쓴다.** 최상위가 동점이면 동점 쌍을 모두 이름으로 적는다. 표 첫 줄만 보고 '단독 1위'라고 쓰지 않는다.\n- **Table 4**: 열은 `Pair | Shared active (pre-integration) | Shared UniProt | Shared symbol`, `same_group_pairs.top15` 를 그 순서대로 15행. 동점 쌍이 모두 들어가야 한다.\n- 4.5: stressor 별 자료량 차이. 어떤 쌍이 없다는 것이 생물학적 부재가 아니라 DB 기록의 차이일 수 있다는 점을 적는다.\n- `### Figure 5.` 와 `### Figure 6.` 소제목 아래 각각 두 문장.\n- Table 4 reports values from before node integration, ranked by `shared_active`; state this in its caption.\n\n\nThe two sentences directly below a figure must not start with 'Figure N shows...'. Do not repeat information already stated in the caption. Write only an interpretation the caption does not state, such as what the distribution means or what comparison it permits.\n\nFor every Markdown table, put a one-line description on the line immediately before it as `Table caption: ...`. That text is the caption; an empty caption fails.\n\nLimit this chapter's narrative to 300 words, excluding table cells and reference entries.",
+      "word_limit": 300,
+      "document_headings": [
+        "4.4 Same-group pairs and evidence coverage"
+      ]
     },
     {
       "id": 7,
@@ -210,7 +235,11 @@
         "Reactome",
         "WikiPathways"
       ],
-      "instruction": "`## 4.6 Pathway and disease layers` 와 `## 4.7 Metabolism overlap` 을 쓴다.\n\n- 4.6: Reactome·WikiPathways·CTD pathway 로 넓힌 층의 노드 수와 행 수, 공유 경로 수. **공유 경로 수는 연구량을 반영할 뿐 생물학적 중요도가 아니며 조합 순위에 쓰지 않았다**는 점을 분명히 적는다(최다 공유 경로는 Endosulfan x Pentobarbital).\n- 질환 층: MeSH C10/F03 범위, 직접 disease-gene 연관, disease-gene-pathway 조인, 그리고 스캔이 알파벳 구간에서 끊겨 불완전하다는 점.\n- **Table 5**: 열은 `Layer | Rows | Nodes | Source`.\n- 4.7: CYP/UGT 연관과 공유 효소 쌍. 117개 CYP 행이 모두 activity_call=reported 이며 결합 친화도 근거가 아니라는 점을 적는다. 수용체 공유와 대사 공유를 구분한다.\n- `### Figure 7.` 소제목 아래 두 문장.\n\n\nThe two sentences directly below a figure must not start with 'Figure N shows...'. Do not repeat information already stated in the caption. Write only an interpretation the caption does not state, such as what the distribution means or what comparison it permits."
+      "instruction": "Start this chapter with exactly `## 4.6 Pathway, disease and metabolism layers`. Use the outline title verbatim; do not substitute the chapter number for the section number. Do not create sections outside this chapter.\n\n`## 4.6 Pathway and disease layers` 와 `## 4.7 Metabolism overlap` 을 쓴다.\n\n- 4.6: Reactome·WikiPathways·CTD pathway 로 넓힌 층의 노드 수와 행 수, 공유 경로 수. **공유 경로 수는 연구량을 반영할 뿐 생물학적 중요도가 아니며 조합 순위에 쓰지 않았다**는 점을 분명히 적는다(최다 공유 경로는 Endosulfan x Pentobarbital).\n- 질환 층: MeSH C10/F03 범위, 직접 disease-gene 연관, disease-gene-pathway 조인, 그리고 스캔이 알파벳 구간에서 끊겨 불완전하다는 점.\n- **Table 5**: 열은 `Layer | Rows | Nodes | Source`.\n- 4.7: CYP/UGT 연관과 공유 효소 쌍. 117개 CYP 행이 모두 activity_call=reported 이며 결합 친화도 근거가 아니라는 점을 적는다. 수용체 공유와 대사 공유를 구분한다.\n- `### Figure 7.` 소제목 아래 두 문장.\n\n\nThe two sentences directly below a figure must not start with 'Figure N shows...'. Do not repeat information already stated in the caption. Write only an interpretation the caption does not state, such as what the distribution means or what comparison it permits.\n\nFor every Markdown table, put a one-line description on the line immediately before it as `Table caption: ...`. That text is the caption; an empty caption fails.\n\nLimit this chapter's narrative to 350 words, excluding table cells and reference entries.",
+      "word_limit": 350,
+      "document_headings": [
+        "4.6 Pathway, disease and metabolism layers"
+      ]
     },
     {
       "id": 8,
@@ -230,7 +259,13 @@
       "must_contain": [
         "ClinPGx"
       ],
-      "instruction": "`# 5. Bonus analyses` 를 쓴다. 가산점 항목이므로 빠뜨리지 않는다.\n\n- 정신·신경 연관: CTD 행수(직접/추론 구분), 고유 질환 수, 해당 물질 수. ClinicalTrials.gov 조건 수와 해당 물질 수. 둘 중 하나라도 있는 물질 수.\n- 개인차(약물유전체): ClinPGx 주석 행수, 해당 물질 수, 유전자 수와 상위 유전자. 대사 효소와 수용체·기타 유전자를 구분한다.\n- 추론(inferred) 기록이 직접 증거가 아니라는 점을 한 문장으로 적는다.\n- `### Figure 8.` 소제목 아래 두 문장.\n\n\nThe two sentences directly below a figure must not start with 'Figure N shows...'. Do not repeat information already stated in the caption. Write only an interpretation the caption does not state, such as what the distribution means or what comparison it permits."
+      "instruction": "Start this chapter with exactly `# 5. Bonus analyses`. Use the outline title verbatim; do not substitute the chapter number for the section number. Do not create sections outside this chapter.\n\n`# 5. Bonus analyses` 를 쓴다. 가산점 항목이므로 빠뜨리지 않는다.\n\n- 정신·신경 연관: CTD 행수(직접/추론 구분), 고유 질환 수, 해당 물질 수. ClinicalTrials.gov 조건 수와 해당 물질 수. 둘 중 하나라도 있는 물질 수.\n- 개인차(약물유전체): ClinPGx 주석 행수, 해당 물질 수, 유전자 수와 상위 유전자. 대사 효소와 수용체·기타 유전자를 구분한다.\n- 추론(inferred) 기록이 직접 증거가 아니라는 점을 한 문장으로 적는다.\n- `### Figure 8.` 소제목 아래 두 문장.\n\n\nThe two sentences directly below a figure must not start with 'Figure N shows...'. Do not repeat information already stated in the caption. Write only an interpretation the caption does not state, such as what the distribution means or what comparison it permits.\n\nFor every Markdown table, put a one-line description on the line immediately before it as `Table caption: ...`. That text is the caption; an empty caption fails.\n\nLimit this chapter's narrative to 250 words, excluding table cells and reference entries.",
+      "word_limit": 250,
+      "document_headings": [
+        "5. Bonus analyses",
+        "Psychiatric and neurological association",
+        "Interindividual variability"
+      ]
     },
     {
       "id": 9,
@@ -249,17 +284,26 @@
         "References",
         "Conclusion"
       ],
-      "instruction": "마지막 장이다. 네 절을 쓴다.\n\n- `# 6. Attempts and improvements`: `attempt_log` 에서 실제로 있었던 시도·실수·개선 5~6건을 고른다. **Table 6** 으로 정리한다. 열은 `Attempt | What went wrong | What changed`.\n- `# 7. Limitations`: `caveats` 의 항목을 빠짐없이 번호 목록으로 옮긴다. UniProt 일치가 결합 부위 일치가 아니라는 점, 종 혼재, 노드 통합은 수행했으나 주 분석 척도로 쓰지 않았다는 점과 그 이유, 질환 층 불완전, 혼합 관측치 부재, CYP 행의 성격.\n- `# 8. Conclusion`: 가장 방어 가능한 주장 하나와 다음에 검증할 것 하나. 3~4문장.\n- `# References`: 근거 JSON 의 `references` 항목을 번호 목록으로 옮긴다. 저장소에 없는 서지정보를 지어내지 않는다.\n- 자평('체계적이다', '신뢰도가 높다')을 쓰지 않는다.\n- State that five of the 22 ChEMBL-active substances (CLOBAZAM, HALAZEPAM, MEDAZEPAM, OXAZEPAM, TEMAZEPAM) have a PubChem GABA-A call in the opposite category, and four (BROMAZEPAM, CAMAZEPAM, ETIZOLAM, LORMETAZEPAM) are ChEMBL-only; this cross-check does not change the final six pairs or antagonism conclusion.\n- Describe node integration as completed but retained as a sensitivity analysis: splitting a composite receptor target can turn one assay record into up to 16 nodes, which is not commensurate with one gene-association record. Applying integration changes the ordinal ranks of 220 of 231 pairs; Diazepam/Clonazepam becomes the sensitivity-analysis top pair at 46 nodes, replacing the pre-integration tie between Diazepam/Flunitrazepam and Diazepam/Zolpidem at 29; the primary Table 4 and Figure 5 remain based on `shared_active`.\n- Note the species-coverage limitation: 16 of 22 active substances are active only from rat accession P62813 records, while only six have human-accession records. Those six are exactly the six final Fipronil pairs, so final pair selection depends on which substances have human assay records.\n- Include one sentence: the receptor-level result is antagonism, while four of the six pairs share human CYP3A4 and remain candidates for metabolism-level interactions; these database associations do not confirm synergy or specify interaction direction."
+      "instruction": "Start this chapter with exactly `# 6. Attempts, limitations and conclusion`. Use the outline title verbatim; do not substitute the chapter number for the section number. Do not create sections outside this chapter. This chapter must include the Attempts section.\n\n마지막 장이다. 네 절을 쓴다.\n\n- `## 6.1 Attempts and improvements`: `attempt_log` 에서 실제로 있었던 시도·실수·개선 5~6건을 고른다. **Table 6** 으로 정리한다. 열은 `Attempt | What went wrong | What changed`.\n- `## 6.2 Limitations`: `caveats` 의 항목을 빠짐없이 번호 목록으로 옮긴다. UniProt 일치가 결합 부위 일치가 아니라는 점, 종 혼재, 노드 통합은 수행했으나 주 분석 척도로 쓰지 않았다는 점과 그 이유, 질환 층 불완전, 혼합 관측치 부재, CYP 행의 성격.\n- `## 6.3 Conclusion`: 가장 방어 가능한 주장 하나와 다음에 검증할 것 하나. 3~4문장.\n- `## References`: 근거 JSON 의 `references` 항목을 번호 목록으로 옮긴다. 저장소에 없는 서지정보를 지어내지 않는다.\n- 자평('체계적이다', '신뢰도가 높다')을 쓰지 않는다.\n- State that five of the 22 ChEMBL-active substances (CLOBAZAM, HALAZEPAM, MEDAZEPAM, OXAZEPAM, TEMAZEPAM) have a PubChem GABA-A call in the opposite category, and four (BROMAZEPAM, CAMAZEPAM, ETIZOLAM, LORMETAZEPAM) are ChEMBL-only; this cross-check does not change the final six pairs or antagonism conclusion.\n- Describe node integration as completed but retained as a sensitivity analysis: splitting a composite receptor target can turn one assay record into up to 16 nodes, which is not commensurate with one gene-association record. Applying integration changes the ordinal ranks of 220 of 231 pairs; Diazepam/Clonazepam becomes the sensitivity-analysis top pair at 46 nodes, replacing the pre-integration tie between Diazepam/Flunitrazepam and Diazepam/Zolpidem at 29; the primary Table 4 and Figure 5 remain based on `shared_active`.\n- Note the species-coverage limitation: 16 of 22 active substances are active only from rat accession P62813 records, while only six have human-accession records. Those six are exactly the six final Fipronil pairs, so final pair selection depends on which substances have human assay records.\n- Include one sentence: the receptor-level result is antagonism, while four of the six pairs share human CYP3A4 and remain candidates for metabolism-level interactions; these database associations do not confirm synergy or specify interaction direction.\n\nFor every Markdown table, put a one-line description on the line immediately before it as `Table caption: ...`. That text is the caption; an empty caption fails.\n\nLimit this chapter's narrative to 450 words, excluding table cells and reference entries.",
+      "word_limit": 450,
+      "document_headings": [
+        "6. Attempts, limitations and conclusion",
+        "6.1 Attempts and improvements",
+        "6.2 Limitations",
+        "6.3 Conclusion",
+        "References"
+      ]
     }
   ],
-  "total_length_budget": "아홉 장 합쳐 영문 본문 약 13,000자 이내(표 안 글자 제외). 넘으면 4.6, 4.7, 6장 순으로 줄인다.",
+  "total_length_budget": "Target 14 pages, maximum 16. Follow the chapter word limits; table cells and reference entries are excluded.",
   "style": [
     "영문 보고서다. 한국어 문장을 본문에 쓰지 않는다.",
     "지침을 가리키는 말(skill, SKILL.md, prompt, build_report, docx_kit)을 본문에 쓰지 않는다.",
     "같은 수치를 본문과 표에 두 번 쓰지 않는다. 표에 있으면 본문에서는 해석만 한다.",
     "근거 JSON 에 없는 수치를 쓰지 않는다. 필요하면 'not recorded' 라고 쓴다.",
     "?? ??? ??? ? ?? ??? ? ? ?? ???. ??? ??? ??? ???? ???? ???.",
-    "Figure N ??? ?? ? ??? ??? ??? ?? ??? ??. ?? ??? ?? ? ??? ?? ?? ???."
+    "Figure N ??? ?? ? ??? ??? ??? ?? ??? ??. ?? ??? ?? ? ??? ?? ?? ???.",
+    "Do not repeat a number within a chapter. Do not repeat in prose any number already shown in a table or figure."
   ],
   "table4_caption": "Shared active node counts before UniProt-Entrez-SYMBOL integration; ranked by shared_active."
 }

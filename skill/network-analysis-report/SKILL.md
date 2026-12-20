@@ -219,27 +219,27 @@ Windows 에서 `python` 이 없으면 `py` 를 쓴다. 출력은 UTF-8 이 되�
 
 # 4. 보고서 구조와 쪽 예산
 
-상한은 20쪽, 목표는 **14쪽 이하**다. 같은 내용이면 짧은 쪽이 낫다.
+상한은 16쪽, 목표는 **14쪽**이다. 같은 내용이면 짧은 쪽이 낫다.
 
 | 절 | 내용 | 쪽 | 그림·표 |
 |---|---|---:|---|
 | Abstract | 문제, 물질 수와 DB 수, 연결 방법, 최종 조합, 가장 큰 한계. 각 한 문장 | 0.5 | — |
-| 1. Introduction | 혼합 독성을 단일 물질 자료로 판단하기 어려운 이유, 이 보고서가 답하는 질문 | 1 | — |
-| 2. Data sources | DB별로 무엇을 왜 뽑았는지 | 1.5 | 표 1 |
-| 3. Linking method | 식별자 정규화, 활성 판정 규칙, 실선과 점선의 구분 | 2 | fig1 |
-| 4.1 The pathway | AOP 10과 MIE 667 | 1 | fig2 |
-| 4.2 Which substances bind | 46종 → 22종, 제외 사유 | 1 | 표 2 |
+| 1. Introduction | 혼합 독성을 단일 물질 자료로 판단하기 어려운 이유, 이 보고서가 답하는 질문 | 0.5 | — |
+| 2. Data sources | DB별로 무엇을 왜 뽑았는지 | 1 | 표 1 |
+| 3. Linking method | 식별자 정규화, 활성 판정 규칙, 실선과 점선의 구분 | 1.5 | fig1 |
+| 4.1 The pathway | AOP 10과 MIE 667 | 0.75 | fig2 |
+| 4.2 Which substances bind | 46종 → 22종, 제외 사유 | 0.75 | 표 2 |
 | 4.3 Cross-group pairs | 154 pairs compared across MIE protein, CYP/UGT, CTD gene, and direct disease-gene axes; show AO seizure genes separately and do not rank pairs by overlap | 2 | fig3; fig7; `cross_pair_gene_overlap.csv`; `cross_pair_gene_overlap_summary.md` |
-| 4.4 Same-group pairs | INCB 물질끼리의 공통 노드. 순위·동점 문장은 `kit.top_shared_pairs()` 의 값으로만 쓴다 | 0.75 | fig5; 표 4 |
-| 4.5 Evidence coverage | stressor별 자료량 차이 | 0.75 | fig4 |
-| 4.6 Pathway and disease layers | Pathway nodes and source rows, disease-gene joins, top shared-pathway table | 1.5 | fig8; `pathway_common_pathways.csv`; `disease_overlap_summary.md` |
-| 4.7 Metabolism overlap | CYP/UGT associations and shared-enzyme pairs; distinguish receptor sharing | 1 | `metabolism_overlap.csv`; `metabolism_summary.md` |
-| 5. Bonus analyses | 정신질환 연관, 개인별 차이 | 1.5 | fig6 |
-| 6. Attempts and improvements | `attempt_log.md`에서 | 1 | 표 3 |
-| 7. Limitations | `caveats.md`에서 | 1 | — |
+| 4.4 Same-group pairs | INCB 물질끼리의 공통 노드. 순위·동점 문장은 `kit.top_shared_pairs()` 의 값으로만 쓴다 | 0.5 | fig5; 표 4 |
+| 4.5 Evidence coverage | stressor별 자료량 차이 | 0.5 | fig4 |
+| 4.6 Pathway and disease layers | Pathway nodes and source rows, disease-gene joins, top shared-pathway table | 1.25 | fig8; `pathway_common_pathways.csv`; `disease_overlap_summary.md` |
+| 4.7 Metabolism overlap | CYP/UGT associations and shared-enzyme pairs; distinguish receptor sharing | 0.75 | `metabolism_overlap.csv`; `metabolism_summary.md` |
+| 5. Bonus analyses | 정신질환 연관, 개인별 차이 | 1.25 | fig6 |
+| 6. Attempts and improvements | `attempt_log.md`에서 | 0.75 | 표 6 |
+| 7. Limitations | `caveats.md`에서 | 0.75 | — |
 | 8. Conclusion | 가장 방어 가능한 주장 하나와 다음 검증 한 가지 | 0.5 | — |
-| References | R1~R6 | 1 | — |
-| Total | Planned sections, tables, and figures | 18 | max 20 pages |
+| References | R1~R6 | 0.5 | — |
+| Total | Planned sections, tables, and figures | 14 | max 16 pages |
 
 # 5. 그림
 
@@ -319,6 +319,8 @@ References 절에서 저자·연도·DOI 또는 PMID를 적는다. 블로그와 
 # 9. 분량과 문체
 
 - 영문으로 쓴다. 표와 그림을 먼저 두고 본문은 해석 한두 문장만 쓴다.
+- Markdown 표 바로 앞에 `Table caption: ...` 한 줄로 표가 무엇을 보여 주는지 적는다. 조립기가 이 문장을 caption 으로 넘긴다. 빈 caption 은 실패한다.
+- 같은 수치를 한 장 안에서 두 번 쓰지 않는다. 표나 그림에 있는 수치를 본문에서 되풀이하지 않는다.
 - 문단은 3문장 이하. 절 사이를 잇는 문장, 방금 쓴 문단을 요약하는 문장은 쓰지 않는다.
 - 확정 어조는 자료로 확인된 내용에만 쓴다. DB에서 나온 사실은 평서문으로,
   기전 설명은 `suggests`, `is consistent with`, `may` 로 쓴다.

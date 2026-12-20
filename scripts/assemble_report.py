@@ -92,7 +92,14 @@ def render(doc, chapter: dict, text: str):
             flush_bullets()
             table_block.append(stripped)
             continue
+        caption_match = re.match(r"^Table caption:\s*(.*)$", stripped, re.I)
+        if caption_match:
+            flush_table()
+            pending_caption = caption_match.group(1).strip()
+            continue
         flush_table()
+        if stripped and pending_caption is not None:
+            pending_caption = None
 
         if not stripped:
             flush_bullets()
