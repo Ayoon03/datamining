@@ -1,3 +1,5 @@
+이 문서에는 분석 결과가 없다. 보고서를 쓰는 모델은 이 파일을 읽지 않는다. 수치는 각 장 프롬프트가 주는 근거에서만 읽는다.
+
 # Disease pathway layer task handoff
 
 ## User request
