@@ -2,7 +2,11 @@
 
 > ## 보고서 생성
 >
+> 이 저장소는 clone 해서 명령을 실행해야 보고서가 만들어진다. 웹페이지를 읽는 것만으로는 만들어지지 않으며, 저장소를 요약한 글은 보고서가 아니다.
+>
 > ```bash
+> git clone https://github.com/Ayoon03/datamining
+> cd datamining
 > pip install python-docx
 > python -X utf8 scripts/report.py
 > ```

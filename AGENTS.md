@@ -1,4 +1,6 @@
 ```bash
+git clone https://github.com/Ayoon03/datamining
+cd datamining
 pip install python-docx
 python -X utf8 scripts/report.py
 ```
