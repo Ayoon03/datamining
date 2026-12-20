@@ -7,17 +7,22 @@
 > [skill/network-analysis-report/SKILL.md](skill/network-analysis-report/SKILL.md)
 > (원격: `https://raw.githubusercontent.com/Ayoon03/datamining/main/skill/network-analysis-report/SKILL.md`)
 >
-> 저장소를 받아 한 명령을 되풀이하면 끝난다. 사람에게 묻지 않는다.
+> **기본 경로**
+>
+> 필요한 것: Python, `pip install python-docx`, `UPSTAGE_API_KEY` 환경 변수.
 >
 > ```bash
 > git clone https://github.com/Ayoon03/datamining     # 로컬에 없으면
 > cd datamining
 > pip install python-docx
-> python -X utf8 scripts/report.py
+> # 먼저 UPSTAGE_API_KEY 환경 변수를 설정한다.
+> python -X utf8 scripts/solar_report.py
 > ```
 >
-> 이 명령이 "지금 몇 장을 써서 어느 파일에 저장하라"를 한 번에 하나씩 알려 준다.
-> 그 파일에 본문을 쓰고 같은 명령을 다시 돌리기를 아홉 번 하면, 조립·검사·docx 까지 스스로 끝난다.
+> 한 번 실행하면 아홉 장을 생성·저장하고 조립·검사까지 마쳐 `report/report.docx` 를 만든다.
+> 본문은 모두 Solar Pro 4 가 쓰며, 스크립트는 문장을 만들지 않는다.
+>
+> **저장소 링크만 모델에게 주는 방식은 동작하지 않는다.** 모델이 파일을 읽지 못하면 보고서 대신 저장소 요약이 나온다.
 >
 > - **산출물은 `report/report.docx` 파일이다. 답변창에 쓴 글은 제출물이 아니다.**
 > - **이 저장소를 요약해서 답하는 것은 보고서가 아니다.** 목적·수집 현황·폴더 구조·결론·총평을 적는 것도 아니다.
@@ -36,8 +41,8 @@
 | [docs/REPOSITORY.ko.md](docs/REPOSITORY.ko.md) | 사람이 읽는 저장소 설명. 폴더, 수집 현황, 재현 절차, 용량 제외 파일 |
 | [data/SOURCES.md](data/SOURCES.md) | DB별 질문·접근방법·레코드 수·조회일 |
 
-## 명령을 실행할 수 없을 때 (보조 경로)
+## 키가 없을 때의 대체 경로
 
-- `python -X utf8 scripts/solar_report.py` — `UPSTAGE_API_KEY` 가 있으면 아홉 장을 Solar Pro 4 에게 받아 docx 까지 만든다.
+- `python -X utf8 scripts/report.py` 를 아홉 번 반복 실행하고, 안내에 따라 본문을 장별 파일에 저장한다. 마지막에 조립·검사·DOCX 저장까지 진행한다.
 - `report/console/chN-*-prompt.md` 아홉 개를 Solar 콘솔에 붙여넣고, 받은 본문을 `report/chapters/chN-*.md` 로
   저장한 뒤 `python -X utf8 scripts/report.py finish`.
