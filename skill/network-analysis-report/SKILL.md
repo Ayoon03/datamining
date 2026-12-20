@@ -188,10 +188,10 @@ Windows 에서 `python` 이 없으면 `py` 를 쓴다. 출력은 UTF-8 이 되�
 
 ## INCB 물질끼리의 쌍 (같은 방향)
 - 쌍 231개, 모두 공통 노드 1개 이상
-- 통합 후 공통 노드 값은 18가지(최소 1, 최대 29)이며, 1위는 Diazepam × Zolpidem (29)이다.
-- 2위는 Diazepam × Flunitrazepam (26), 3위는 Diazepam × Midazolam (23)이다. 본문과 표는 `shared_active_merged` 순위를 사용한다.
-- 2위 Diazepam × Midazolam 23, 3위 Diazepam × Triazolam 20
-- 표 4는 `shared_active_merged` 내림차순 상위 15행이며, 캡션에 노드 통합 후 값과 순위라고 명시한다. 통합 전후 순위 변화는 한 문장으로 비교한다.
+- 1위 값은 29이며 Diazepam × Flunitrazepam 과 Diazepam × Zolpidem 두 쌍이 동점이다.
+- 2위는 Diazepam × Midazolam (23), 3위는 Diazepam × Triazolam (20)이다.
+- 본문과 표는 통합 전 `shared_active` 순위를 쓴다. 노드 통합은 민감도 분석이며 한계 장에서만 다룬다.
+- 표 4는 `shared_active` 내림차순 상위 15행이며, 캡션에 통합 전 값과 순위라고 명시한다.
 - 근거표 553행 (`evidence_table.csv`)
 
 ## 교차쌍 — 최종 결과
@@ -249,11 +249,11 @@ observed(DB가 기록한 관계) · inferred(분석자가 제안한 연결)
 
 "최상위", "동점", "2위" 같은 말은 CSV 를 정렬해 나온 값으로만 쓴다. 눈으로 읽은 표의 첫 줄을 최상위라고 쓰지 않는다.
 
-    pairs, f = kit.top_shared_pairs(15)          # experiment/results/pair_shared_nodes.csv, shared_active_merged 기준
+    pairs, f = kit.top_shared_pairs(15)          # experiment/results/pair_shared_nodes.csv, shared_active 기준
     kit.para(doc, f"... {f['n_tied_at_top']} pairs tie at the top with {f['top_value']:.0f} shared active nodes, "
                   f"ahead of {f['runner_up_value']:.0f} ...")
 
-- 표도 같은 정렬로 만든다: `kit.table_from_csv(..., sort_by="shared_active_merged", limit=15)`.
+- 표도 같은 정렬로 만든다: `kit.table_from_csv(..., sort_by="shared_active", limit=15)`.
   **표 행을 손으로 타이핑하지 않는다.** CSV 값은 문자열이라 그냥 정렬하면 `9` 가 `29` 보다 위로 간다.
 - `limit` 때문에 동점 행이 잘리면 도구가 `[WARN]` 을 찍는다. 그때는 `limit` 을 올려 동점을 모두 넣는다.
   **본문이 말하는 동점 쌍이 표에 없으면 모순이다.** `save_and_check` 가 최상위 동점 쌍이 문서에 다 있는지 검사한다.
