@@ -15,7 +15,7 @@ NAMES = ["aops.csv", "aop_events.csv", "aop_kers.csv", "aop_stressors.csv", "aop
 
 def main():
     ctx = Context()
-    archive = (ROOT / "report/aop_accession_format_revision").resolve()
+    archive = (ROOT / "data/collection/aop_accession_format_revision").resolve()
     assert archive.is_relative_to((ROOT / "report").resolve())
     archive.mkdir(exist_ok=True)
     marker = archive / "revision.json"
@@ -37,7 +37,7 @@ def main():
                     source.replace(destination)
                 elif not destination.exists():
                     raise RuntimeError(f"No source or backup for {name}")
-            old_report = ROOT / "report/collection_aop.json"
+            old_report = ROOT / "data/collection/collection_aop.json"
             if old_report.exists() and not (archive / old_report.name).exists():
                 shutil.copy2(old_report, archive / old_report.name)
             with ctx.db:
@@ -51,7 +51,7 @@ def main():
         state.update(finished=now(), result=result)
         marker.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
         with (ROOT / "experiment/attempt_log.md").open("a", encoding="utf-8") as f:
-            f.write(f"| {now()} AOP UniProt accession 형식 보완 | G5EGD2 같은 유효한 비 O/P/Q accession을 포함해 AOP 결과 재생성 | PR 직접 식별자에 UniProt의 전체 accession 형식을 적용해야 함 | 이전 CSV·상태 DB는 report/aop_accession_format_revision에 보관; 원본 덤프·캐시 재사용, 행별 append 유지 | 완료 |\n")
+            f.write(f"| {now()} AOP UniProt accession 형식 보완 | G5EGD2 같은 유효한 비 O/P/Q accession을 포함해 AOP 결과 재생성 | PR 직접 식별자에 UniProt의 전체 accession 형식을 적용해야 함 | 이전 CSV·상태 DB는 data/collection/aop_accession_format_revision에 보관; 원본 덤프·캐시 재사용, 행별 append 유지 | 완료 |\n")
     finally:
         ctx.close()
 

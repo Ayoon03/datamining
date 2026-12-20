@@ -216,7 +216,7 @@ def pdf_checks(rows):
 
 def build():
     stamp = datetime.now().astimezone().isoformat(timespec="seconds")
-    manifest = json.loads((ROOT / "report/source_manifest.json").read_text(encoding="utf-8-sig"))
+    manifest = json.loads((ROOT / "data/collection/source_manifest.json").read_text(encoding="utf-8-sig"))
     for entry in manifest:
         content = (SOURCE / entry["file"]).read_bytes()
         assert len(content) == entry["bytes"]
@@ -296,7 +296,7 @@ def build():
         "source_hashes_verified": True,
         "count_definition": "전체 InChIKey의 고유 개수; unresolved 후보 포함, 검증된 화학적 동일성 개수 아님",
     }
-    (ROOT / "report/preparation_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (ROOT / "data/collection/preparation_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     append_md(DATA / "SOURCES.md", [
         "INCB / PubChem 제공 대조표", "제공 목록에서 단일 구조 후보의 고유 InChIKey는 몇 개인가?",
         "로컬 XLSX 읽기·수업안내 적용; DB 신규 조회 없음; 원자료 작성일 2026-10-31",

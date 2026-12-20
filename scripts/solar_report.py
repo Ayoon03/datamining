@@ -31,7 +31,7 @@ import chapter_prompt  # noqa: E402
 
 BUNDLE = ROOT / "skill" / "network-analysis-report" / "references" / "evidence-bundle.json"
 CHAPTERS = ROOT / "report" / "chapters"
-CONSOLE = ROOT / "report" / "console"
+CONSOLE = ROOT / "console"
 ENDPOINT = os.environ.get("UPSTAGE_ENDPOINT", "https://api.upstage.ai/v1/chat/completions")
 MODEL = "solar-pro4-260806"
 SYSTEM = ("너는 Solar Pro 4이고, 지금 영문 연구 보고서의 한 장을 쓴다. "

@@ -26,4 +26,4 @@
 
 대체 경로, 실행이 막힌 경우, 저장·근거 규칙은 [docs/REPORT_FALLBACKS.md](docs/REPORT_FALLBACKS.md) 에 둔다.
 
-사람이 Solar 콘솔에 직접 붙여넣으려면 `python -X utf8 scripts/report.py console` 로 `report/console/` 에 장별 프롬프트 아홉 개를 만들고, 받은 본문을 `report/chapters/` 에 같은 이름(-prompt 제거)으로 저장한 뒤 `python -X utf8 scripts/report.py finish` 로 조립한다.
+사람이 Solar 콘솔에 직접 붙여넣으려면 `python -X utf8 scripts/report.py console` 로 `console/` 에 장별 프롬프트 아홉 개를 만들고, 받은 본문을 `report/chapters/` 에 같은 이름(-prompt 제거)으로 저장한 뒤 `python -X utf8 scripts/report.py finish` 로 조립한다.

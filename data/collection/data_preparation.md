@@ -50,9 +50,9 @@ Green PC 016 clonazolam의 `33887-0-4`는 PDF 원문과 일치한다. `cas`에 �
 - `experiment/attempt_log.md`: 요청한 시도 표; 실패·수정·생성·검증 기록.
 - `data/build_chemicals_master.py`: 로컬 원자료 변환 및 지정 PDF 대조. 실행할 때마다 출처/시도 기록 추가.
 - `experiment/validate_preparation.py`: 출력 재읽기, 원본 각 셀 대조, 누락·중복·미확정·패키지 검증. 실행할 때마다 시도 기록 추가.
-- `report/preparation_summary.json`, `report/validation.json`: 실제 생성·검증 집계.
-- `report/source_manifest.json`: 원본 4개의 크기와 SHA-256.
-- `report/requirements.lock.txt`: 설치된 패키지 버전 전체.
+- `data/collection/preparation_summary.json`, `data/collection/validation.json`: 실제 생성·검증 집계.
+- `data/collection/source_manifest.json`: 원본 4개의 크기와 SHA-256.
+- `requirements.lock.txt`: 설치된 패키지 버전 전체.
 - `skill/network-analysis-report/`: 요청한 빈 폴더 생성.
 
 작업 폴더에서 PowerShell로 실행한다.

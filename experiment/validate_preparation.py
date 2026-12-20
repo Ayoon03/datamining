@@ -105,7 +105,7 @@ def validate():
         assert row["excel_cas"] == raw[4] == row["pdf_cas"]
         assert row["source_pdf_page"] == row["pdf_physical_page"] == raw[6]
         assert row["pdf_excerpt"].strip() and "discrepancy" not in row["check_result"]
-    for entry in json.loads((ROOT / "report/source_manifest.json").read_text(encoding="utf-8-sig")):
+    for entry in json.loads((ROOT / "data/collection/source_manifest.json").read_text(encoding="utf-8-sig")):
         assert hashlib.sha256((ROOT / "source" / entry["file"]).read_bytes()).hexdigest().upper() == entry["sha256"].upper()
     versions = {}
     for distribution, module in {
@@ -125,7 +125,7 @@ def validate():
                   source_hashes_unchanged=True, original_values_preserved=True,
                   python=sys.version, executable=sys.executable, package_versions=versions,
                   pip_check=check.stdout.strip())
-    (ROOT / "report/validation.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (ROOT / "data/collection/validation.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     with (ROOT / "experiment/attempt_log.md").open("a", encoding="utf-8") as stream:
         stream.write(f"| {stamp} 출력 재읽기·원본 독립 대조 | PASS: 원본 {len(original)}행 전부 추적, 제외 {len(excluded)}행, master {len(master)}행, PDF {len(pdf)}행; 패키지 import 및 pip check 통과 | 원본 해시·수치·구조·빈칸·미확정 상태 보존 확인 | experiment/validate_preparation.py로 재검증 가능 | 완료 |\n")
     print(json.dumps(result, ensure_ascii=False, indent=2))

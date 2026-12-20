@@ -4,12 +4,12 @@
     python -X utf8 scripts/make_evidence_bundle.py
 
 보고서를 쓰는 모델은 큰 CSV 를 직접 뒤지지 않는다. 이 스크립트가 장마다 필요한 수치만
-`skill/network-analysis-report/references/evidence-bundle.json` 으로 모아 두고,
+`references/evidence-bundle.json` 으로 모아 두고,
 `scripts/chapter_prompt.py` 가 그 중 그 장의 몫만 잘라 프롬프트에 넣는다.
 
 수치는 두 곳에서 온다.
 - `experiment/results/` 와 `data/` 의 CSV: 여기서 직접 센다.
-- `skill/network-analysis-report/SKILL.md` 3절: 수집 단계에서 확정한 핵심 수치 표.
+- `SKILL.md` 3절: 수집 단계에서 확정한 핵심 수치 표.
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ def read_csv(rel: str) -> list[dict]:
         return list(csv.DictReader(fh))
 
 
-def text(rel: str) -> str:
+def text(rel: str | Path) -> str:
     p = ROOT / rel
     return p.read_text(encoding="utf-8") if p.exists() else ""
 
@@ -46,7 +46,7 @@ def num(v):
 
 def skill_sections() -> dict:
     """SKILL.md 3절의 '## 소제목' 블록을 {소제목: 본문} 으로 읽는다."""
-    md = text("skill/network-analysis-report/SKILL.md")
+    md = SKILL.read_text(encoding="utf-8")
     body = md.split("# 3. 핵심 수치", 1)[-1].split("\n# 4.", 1)[0]
     out, title, buf = {}, None, []
     for line in body.splitlines():
@@ -71,7 +71,7 @@ def figure_captions() -> dict:
 
 
 def references() -> list[str]:
-    lines = text("skill/network-analysis-report/references.md").splitlines()
+    lines = text(Path("skill") / "network-analysis-report" / "references.md").splitlines()
     out = []
     current = None
     citation = []

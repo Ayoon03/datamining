@@ -30,7 +30,7 @@ def main():
     result = {"checked_at": datetime.now().astimezone().isoformat(),
               "status": "PASS" if not changed else "FAIL", "changed_csv_files": changed,
               "before": before, "after": after}
-    (ROOT / "report/collection_resume_validation.json").write_text(
+    (ROOT / "data/collection/collection_resume_validation.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     assert not changed, f"Completed-run resume changed CSVs: {changed}"
     with (ROOT / "experiment/attempt_log.md").open("a", encoding="utf-8") as f:

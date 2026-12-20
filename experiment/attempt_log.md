@@ -8,7 +8,7 @@
 | 2026-12-04 17:02:54 +09:00 PDF 행 매칭 검증 | NC 051 검색 시 원본 행과 NX 계산식의 줄바꿈을 함께 찾음; 검증에서 중단 | IDS 코드 뒤 공백과 계산식의 더하기 기호를 구분해야 함 | 행 경계 조건을 강화하고 재실행 | 해결 |
 | 2026-12-04T17:02:55+09:00 master 생성·PDF 대조·합계 검증 | 373 → 단일 구조 없는 행 34 제외 → 중복 19 병합 → 320 고유 키; PDF 34행 | CID 존재와 단일 구조 여부는 별개; PT 002/PD 010 후보 키 병합에도 unresolved 유지 | 전체 InChIKey 사용, 원본 행별 근거·빈칸·조회 상태 보존, 스크립트 재실행 시 로그 추가 | 완료 |
 | 2026-12-04T17:04:43+09:00 출력 재읽기·원본 독립 대조 | PASS: 원본 373행 전부 추적, 제외 53행, master 320행, PDF 34행; 패키지 import 및 pip check 통과 | 원본 해시·수치·구조·빈칸·미확정 상태 보존 확인 | experiment/validate_preparation.py로 재검증 가능 | 완료 |
-| 2026-12-04 17:05:15 +09:00 보고서·기록 최종 대조 | 보고서의 병합 페이지 설명을 실제 CSV 값 5;6으로 맞추고 출처·시도 기록 확인 | 요약 문서의 숫자도 출력 데이터와 대조해야 함 | report/data_preparation.md에 집계·처리 규칙·재실행 방법 기록 | 완료 |
+| 2026-12-04 17:05:15 +09:00 보고서·기록 최종 대조 | 보고서의 병합 페이지 설명을 실제 CSV 값 5;6으로 맞추고 출처·시도 기록 확인 | 요약 문서의 숫자도 출력 데이터와 대조해야 함 | data/collection/data_preparation.md에 집계·처리 규칙·재실행 방법 기록 | 완료 |
 | 2026-12-04 17:24:07 +09:00 수집기 사전 점검·재시작 검증 | 공식 ChEMBL/CTD/AOP/PubChem 경로를 파이썬으로 점검; 단일 행 저장·중복 건너뛰기·중간 쓰기 복구 테스트 통과 | 최신 AOP에서 author_status가 폐지됨을 공식 문서와 XML로 확인 | unknown과 라이선스를 보존; 수집기 4개 및 순차 실행기 작성 | 완료 |
 
 <!-- incb-clinical-sources-v1-final -->
@@ -29,14 +29,14 @@
 | 2026-12-04T17:44:00+09:00 aop | {"aops.csv":604,"aop_events.csv":3710,"aop_kers.csv":3300,"aop_stressors.csv":1110,"aop_event_proteins.csv":785}; {"done":604} | 원문 측정값·상태 보존; 빈 결과와 실패 구분 | CSV 행별 fsync·중복키·체크포인트; --retry-failed로 실패 재시도 | 완료 |
 | 2026-12-04T18:12:28+09:00 pubchem | {"pubchem_assays.csv":66003,"no_pubchem_assays.csv":106}; {"done":214,"no_summary":106} | 원문 측정값·상태 보존; 빈 결과와 실패 구분 | CSV 행별 fsync·중복키·체크포인트; --retry-failed로 실패 재시도 | 완료 |
 | 2026-12-04T18:14:03+09:00 aop | {"aops.csv":604,"aop_events.csv":3710,"aop_kers.csv":3300,"aop_stressors.csv":1110,"aop_event_proteins.csv":785}; {"done":604} | 원문 측정값·상태 보존; 빈 결과와 실패 구분 | CSV 행별 fsync·중복키·체크포인트; --retry-failed로 실패 재시도 | 완료 |
-| 2026-12-04T18:14:03+09:00 AOP UniProt accession 형식 보완 | G5EGD2 같은 유효한 비 O/P/Q accession을 포함해 AOP 결과 재생성 | PR 직접 식별자에 UniProt의 전체 accession 형식을 적용해야 함 | 이전 CSV·상태 DB는 report/aop_accession_format_revision에 보관; 원본 덤프·캐시 재사용, 행별 append 유지 | 완료 |
+| 2026-12-04T18:14:03+09:00 AOP UniProt accession 형식 보완 | G5EGD2 같은 유효한 비 O/P/Q accession을 포함해 AOP 결과 재생성 | PR 직접 식별자에 UniProt의 전체 accession 형식을 적용해야 함 | 이전 CSV·상태 DB는 data/collection/aop_accession_format_revision에 보관; 원본 덤프·캐시 재사용, 행별 append 유지 | 완료 |
 | 2026-12-04T18:14:43+09:00 chembl | {"chembl_activities.csv":30924,"no_chembl.csv":69,"chembl_molecules.csv":251}; {"done":197,"no_activities":54,"no_match":69} | 원문 측정값·상태 보존; 빈 결과와 실패 구분 | CSV 행별 fsync·중복키·체크포인트; --retry-failed로 실패 재시도 | 완료 |
 | 2026-12-04T18:14:44+09:00 ctd | {"ctd_chem_gene.csv":31803,"ctd_chem_disease.csv":91070,"ctd_mapping.csv":327}; {"done":147,"no_mapping":132,"no_records":41} | 원문 측정값·상태 보존; 빈 결과와 실패 구분 | CSV 행별 fsync·중복키·체크포인트; --retry-failed로 실패 재시도 | 완료 |
 | 2026-12-04T18:14:45+09:00 aop | {"aops.csv":604,"aop_events.csv":3710,"aop_kers.csv":3300,"aop_stressors.csv":1110,"aop_event_proteins.csv":785}; {"done":604} | 원문 측정값·상태 보존; 빈 결과와 실패 구분 | CSV 행별 fsync·중복키·체크포인트; --retry-failed로 실패 재시도 | 완료 |
 | 2026-12-04T18:14:45+09:00 pubchem | {"pubchem_assays.csv":66003,"no_pubchem_assays.csv":106}; {"done":214,"no_summary":106} | 원문 측정값·상태 보존; 빈 결과와 실패 구분 | CSV 행별 fsync·중복키·체크포인트; --retry-failed로 실패 재시도 | 완료 |
 | 2026-12-04T18:14:45.602719+09:00 전체 수집기 재실행 검증 | 15개 수집 CSV의 SHA-256·바이트 수 불변 | 완료 항목 재실행으로 중복 행이 생기지 않음 | 중단 복구 테스트와 완료 후 재실행 검증을 함께 보관 | 완료 |
 | 2026-12-04T18:15:04.438908+09:00 수집 결과 최종 검증 | 모든 CSV 행 수·체크포인트·원문 측정값·AOP ID 집합 대조 PASS | 빈 결과와 미제공 author_status를 성공 매핑으로 해석하지 않음 | experiment/validate_collection.py로 오프라인 재검증 | 완료 |
-| 2026-12-04T18:16:26.581839+09:00 수집 결과 정리 | 검증된 개수·무결과·AOP 상태 미제공·미해결 단백질을 report/collection_summary.md에 기록 | 행 수와 고유 개수, unknown과 false를 구별해야 함 | 출처·시도 기록의 표 헤더 보완; 공유 로그 내용 보존 | 완료 |
+| 2026-12-04T18:16:26.581839+09:00 수집 결과 정리 | 검증된 개수·무결과·AOP 상태 미제공·미해결 단백질을 data/collection/collection_summary.md에 기록 | 행 수와 고유 개수, unknown과 false를 구별해야 함 | 출처·시도 기록의 표 헤더 보완; 공유 로그 내용 보존 | 완료 |
 | 2026-12-15 활성 판정 없이 네트워크 구성 | ChEMBL 레코드 존재만으로 연결을 세어 오피오이드·아모바르비탈이 GABA-A에 결합하는 것처럼 나옴 | "측정했으나 반응 없음"도 레코드로 남으므로 존재는 활성의 근거가 아님 | standard_relation이 >, >= 인 농도형 기록은 비활성으로 판정하도록 수정 → 재계산 (MIE 667 기록 46종 → 활성 22종, 제외 24종) | 해결 |
 | 2026-12-15 MIE 667 네트워크 재계산 | 시스템 Python 실행 성공; MIE 667 기록 물질 46종 → 활성 22종 / 제외 24종; 상위 10쌍과 동점 2쌍 확인 | ChEMBL 레코드 존재만으로 연결을 세어 오피오이드·아모바르비탈이 GABA-A에 결합하는 것처럼 나옴 | standard_relation이 >, >= 인 농도형 기록은 비활성으로 판정하도록 수정 → 재계산 | 완료 |
 | 2026-12-15 정신과적 연관/개인차 가산점 분석 | 시스템 Python 실행; 22종 중 CTD 16종(371행/46질병), ClinicalTrials 15종(317조건), ClinPGx 7종(136 주석/17 유전자); 합집합 19종, 둘 다 없음 3종 | no_annotation은 조회했으나 주석이 없다는 기록이므로 미조회와 구분해야 함; ClinicalTrials condition은 JSON 목록이라 항목별로 풀어 비교해야 함 | 활성 22종의 InChIKey로 기존 수집 파일을 필터하고 record_type을 구분; source_url·retrieved 보존 | 완료 |

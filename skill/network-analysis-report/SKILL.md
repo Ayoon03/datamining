@@ -27,20 +27,19 @@ description: INCB 통제 물질 신경독성·혼합 독성 분석 결과로 영
 |---|---|
 | `report/chapters/chN-*.md` | 보고서 본문. 한 번에 한 장씩 쓴다 (이 작업에서 새로 쓴다) |
 | `report/report.docx` | 아홉 장을 조립해 만든 최종 보고서 (제출물) |
-| `report/report.pdf` | LibreOffice 가 있으면 쪽수 검사 중 함께 생긴다. 없어도 된다 |
 
 - **`.md`, `.txt` 로 보고서를 저장하지 않는다.** 이전 실행에서 보고서를 `datamining_report.md` 로
   홈 폴더에 저장해 실패했다. 제출 형식은 DOCX/PDF 이고, Markdown 에는 그림이 들어가지 않는다.
 - **보고서 본문을 답변(채팅)에 출력하지 않는다.** 영문 문장은 처음부터 `report/chapters/chN-*.md` 파일 안에만 쓴다.
   답변에 보고서를 먼저 써 보고 나중에 파일로 옮기는 순서도 금지다. 답변에는 저장 경로와 10절의 점검 결과만 쓴다.
 - 파일 쓰기 도구로 장 파일을 쓰고, 명령 실행 도구로 `python -X utf8 scripts/report.py` 를 다시 돌린다.
-- 서식·그림 삽입·표·검사는 `skill/network-analysis-report/docx_kit.py` 가 이미 해 둔다.
+- 서식·그림 삽입·표·검사는 `docx_kit.py` 가 이미 해 둔다.
   모델은 **문장과 표 내용만** 쓰고, 이 도구의 함수를 호출한다. 도구 파일은 고치지 않는다.
 
 ## 반복해서 틀렸던 것 (쓰기 전에 읽고, 저장 직전에 다시 확인한다)
 
 1. **Markdown 으로 저장했다.** 결과물은 `report/report.docx` 하나다.
-2. **저장소 밖(홈 폴더 등)에 저장했다.** 저장 위치는 저장소 루트의 `report/` 로 고정이다.
+2. **저장소 밖(홈 폴더 등)에 저장했다.** 저장 위치는 `report/report.docx` 로 고정이다.
 3. **장을 쓰고 명령을 다시 돌리지 않았다.** 한 장을 저장할 때마다 `python -X utf8 scripts/report.py` 를
    다시 돌린다. 마지막 줄이 `RESULT: PASS` 가 될 때까지 끝난 것이 아니다.
 4. **Figures are included, not just captioned.** Call `kit.figure(doc, "fig1")` through `kit.figure(doc, "fig8")` for all eight figures.
@@ -85,8 +84,7 @@ description: INCB 통제 물질 신경독성·혼합 독성 분석 결과로 영
 
 ## 0.1 저장소 루트 찾기
 
-`skill/network-analysis-report/SKILL.md` 가 들어 있는 폴더가 저장소 루트다. 이 지침의 모든 경로는
-그 루트 기준이고, 모든 명령은 **루트에서** 실행한다.
+이 지침의 모든 경로는 저장소 루트 기준이고, 모든 명령은 **루트에서** 실행한다.
 
 1. 현재 작업 폴더나 그 상위에 위 파일이 있으면 그곳이 루트다.
 2. 없으면 `git clone https://github.com/Ayoon03/datamining` 으로 받아 그 폴더를 루트로 쓴다.
@@ -109,7 +107,7 @@ Windows 에서 `python` 이 없으면 `py` 를 쓴다. 출력은 UTF-8 이 되�
 
 기본 실행은 Python 과 `pip install python-docx` 만 필요하다. `python -X utf8 scripts/report.py` 를 실행하면 이번에 쓸 장을 안내하고, 아홉 번 반복한 뒤 조립한다.
 
-사람이 Solar 콘솔에 직접 붙여넣으려면 `python -X utf8 scripts/report.py console` 로 `report/console/` 에 아홉 프롬프트를 만들고, 받은 본문을 `report/chapters/` 에 같은 이름(-prompt 제거)으로 저장한 뒤 `python -X utf8 scripts/report.py finish` 로 조립한다.
+사람이 Solar 콘솔에 직접 붙여넣으려면 `python -X utf8 scripts/report.py console` 로 `console/` 에 아홉 프롬프트를 만들고, 받은 본문을 `report/chapters/` 에 같은 이름(-prompt 제거)으로 저장한 뒤 `python -X utf8 scripts/report.py finish` 로 조립한다.
 
 이때도 Markdown 보고서를 만들지 않는다.
 
@@ -129,7 +127,7 @@ Windows 에서 `python` 이 없으면 `py` 를 쓴다. 출력은 UTF-8 이 되�
 | `experiment/results/caveats.md` | 한계와 반례 |
 | `experiment/results/figures/figures.md` | 그림 8장의 캡션과 출처 CSV |
 | `experiment/attempt_log.md` | 시도·실수·개선 기록 |
-| `skill/network-analysis-report/references.md` | 인용 가능한 문헌 R1~R6 |
+| `references.md` | 인용 가능한 문헌 R1~R6 |
 
 분석 스크립트(`experiment/0*.py`, `experiment/make_figures.py`)는 실행하지 않아도 된다.
 실행했는데 실패하면 오류를 기록하고 기존 산출물을 쓰되 한계에 적는다.
@@ -346,7 +344,7 @@ References 절에서 저자·연도·DOI 또는 PMID를 적는다. 블로그와 
 ## 이 절차가 지키는 것
 
 - **보고서 본문이 들어가는 곳은 `report/chapters/chN-*.md` 뿐이다.** 답변에 본문을 쓰지 않는다.
-- 장 구성, 표 목록, 그림 자리, 분량은 `skill/network-analysis-report/references/outline.json` 이 정한다.
+- 장 구성, 표 목록, 그림 자리, 분량은 `references/outline.json` 이 정한다.
 - 근거는 `references/evidence-bundle.json` 에서 장별로 잘려 프롬프트에 실린다. 큰 CSV 를 직접 뒤지지 않는다.
   (근거 묶음은 `python -X utf8 scripts/make_evidence_bundle.py` 로 저장소 파일에서 다시 만들 수 있다.)
 - **그림은 조립 단계에서 자동으로 들어간다.** 본문에 이미지 줄을 쓰지 않는다. 그림이 있는 장에서는
@@ -388,7 +386,7 @@ References 절에서 저자·연도·DOI 또는 PMID를 적는다. 블로그와 
 
 - 같은 저장소로 다시 작성해도 **최종 조합(Fipronil × GABA-A 작용 약물(벤조디아제핀 4종, Zolpidem, Pentobarbital)), 방향(길항),
   22종이라는 분석 대상, 154쌍 중 6쌍**이라는 핵심 결론이 유지되어야 한다.
-- 문체가 어색하거나 결론이 달라지면 `report/` 의 보고서를 직접 고치지 말고
+- 문체가 어색하거나 결론이 달라지면 최종 DOCX 를 직접 고치지 말고
   이 파일의 규칙을 고쳐 다시 생성한다.
 
 

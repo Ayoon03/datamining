@@ -56,7 +56,7 @@ def main():
             assert row["inchikey"] in master
             if kind == "disease" and row["evidence_type"] == "inferred":
                 assert not row["interaction_type"] and row["inference_gene_symbol"]
-    expected_bulk = json.loads((ROOT / "report/ctd_bulk_expected_counts.json").read_text(encoding="utf-8"))
+    expected_bulk = json.loads((ROOT / "data/collection/ctd_bulk_expected_counts.json").read_text(encoding="utf-8"))
     for filename in ("CTD_chem_gene_ixns.tsv.gz", "CTD_chemicals_diseases.tsv.gz"):
         status, details = db.execute("SELECT status,details FROM tasks WHERE stage='ctd_file' AND item=?", (filename,)).fetchone()
         assert status == "done" and json.loads(details)["scanned"] == expected_bulk[filename]
@@ -108,7 +108,7 @@ def main():
                   item_statuses=status_counts, unique_aops=len(actual_aops), unique_aop_entities=unique_entities,
                   original_measurements_and_outcomes_preserved=True, duplicate_record_ids=0,
                   unavailable_author_status=sum(r["author_status"] == "not_provided_current_schema" for r in actual_aops.values()))
-    (ROOT / "report/collection_validation.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (ROOT / "data/collection/collection_validation.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     with (ROOT / "experiment/attempt_log.md").open("a", encoding="utf-8") as f:
         f.write(f"| {result['checked_at']} 수집 결과 최종 검증 | 모든 CSV 행 수·체크포인트·원문 측정값·AOP ID 집합 대조 PASS | 빈 결과와 미제공 author_status를 성공 매핑으로 해석하지 않음 | experiment/validate_collection.py로 오프라인 재검증 | 완료 |\n")
     print(json.dumps(result, ensure_ascii=False, indent=2))

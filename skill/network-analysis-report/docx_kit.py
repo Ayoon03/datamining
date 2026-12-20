@@ -688,8 +688,7 @@ def _numbering_issues(doc) -> tuple[list[str], list[str]]:
 
 def _chapter_heading_issues(doc) -> list[str]:
     """Require the full configured H1/H2 sequence, including chapter titles, verbatim."""
-    outline = json.loads(path("skill/network-analysis-report/references/outline.json").read_text(
-        encoding="utf-8"))
+    outline = json.loads((ROOT / "skill" / "network-analysis-report" / "references" / "outline.json").read_text(encoding="utf-8"))
     expected = [title for chapter in outline["chapters"]
                 for title in chapter.get("document_headings", [chapter["heading"]])]
     actual = [p.text.strip() for p in doc.paragraphs
@@ -706,8 +705,7 @@ def _chapter_heading_issues(doc) -> list[str]:
 
 def _table_inventory_issues(doc) -> list[str]:
     """Check each numbered table's header against outline.table_inventory."""
-    outline = json.loads(path("skill/network-analysis-report/references/outline.json").read_text(
-        encoding="utf-8"))
+    outline = json.loads((ROOT / "skill" / "network-analysis-report" / "references" / "outline.json").read_text(encoding="utf-8"))
     specs = outline["table_inventory"]["tables"]
     issues = []
     if len(doc.tables) != len(specs):
@@ -857,7 +855,7 @@ def save_and_check(doc, out: Path = OUT, max_pages: int = 16) -> bool:
 def check_file(out: Path = OUT, max_pages: int = 16) -> bool:
     """이미 저장된 DOCX 를 다시 점검한다. 넘치는 그림은 줄여서 같은 파일에 다시 저장한다.
 
-        python -X utf8 skill/network-analysis-report/docx_kit.py report/report.docx
+        python -X utf8 docx_kit.py report/report.docx
     """
     out = Path(out)
     doc = Document(str(out))

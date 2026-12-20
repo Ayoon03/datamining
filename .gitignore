@@ -28,9 +28,11 @@ data/clinicaltrials.csv
 # ---- AOP accession 수정 전 구버전 보관본 ----
 # revision.json, collection_aop.json, aop_event_proteins.csv(수정 대상)만 남기고
 # 변경되지 않은 대용량 중복본은 제외
-report/aop_accession_format_revision/collection_state_before.sqlite
-report/aop_accession_format_revision/aop_events.csv
-report/aop_accession_format_revision/aop_kers.csv
+data/collection/aop_accession_format_revision/collection_state_before.sqlite
+data/collection/aop_accession_format_revision/aop_events.csv
+data/collection/aop_accession_format_revision/aop_kers.csv
+report/console/
+console/
 
 # Pathway collector resumable local state
 data/pathway_collection_state.sqlite*

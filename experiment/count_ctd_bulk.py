@@ -11,4 +11,4 @@ for filename in ("CTD_chemicals.tsv.gz", "CTD_chem_gene_ixns.tsv.gz", "CTD_chemi
         count = sum(1 for line in stream if line.strip() and not line.startswith(b"#"))
     result[filename] = count
     print(filename, count, flush=True)
-(ROOT / "report/ctd_bulk_expected_counts.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+(ROOT / "data/collection/ctd_bulk_expected_counts.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")

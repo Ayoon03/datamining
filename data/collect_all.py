@@ -21,7 +21,7 @@ def main():
                 continue
             print(f"=== {now()} START {name} ===", flush=True)
             results.append(module.run(ctx))
-        (ROOT / "report/collection_run.json").write_text(json.dumps({"finished": now(), "stages": results}, ensure_ascii=False, indent=2), encoding="utf-8")
+        (ROOT / "data/collection/collection_run.json").write_text(json.dumps({"finished": now(), "stages": results}, ensure_ascii=False, indent=2), encoding="utf-8")
     finally:
         ctx.close()
 

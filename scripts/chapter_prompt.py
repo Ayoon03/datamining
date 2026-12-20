@@ -6,7 +6,7 @@
 장마다 지시 3~6KB 와 그 장이 인용할 근거만 주면 마지막 문장까지 지시가 남는다.
 
 이 파일은 보고서 문장을 쓰지 않는다. 장별 지시는
-skill/network-analysis-report/references/outline.json 에 있다.
+outline.json 에 있다.
 """
 from __future__ import annotations
 

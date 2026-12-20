@@ -10,9 +10,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
-    validation = json.loads((ROOT / "report/collection_validation.json").read_text(encoding="utf-8"))
-    resume = json.loads((ROOT / "report/collection_resume_validation.json").read_text(encoding="utf-8"))
-    preparation = json.loads((ROOT / "report/preparation_summary.json").read_text(encoding="utf-8"))
+    validation = json.loads((ROOT / "data/collection/collection_validation.json").read_text(encoding="utf-8"))
+    resume = json.loads((ROOT / "data/collection/collection_resume_validation.json").read_text(encoding="utf-8"))
+    preparation = json.loads((ROOT / "data/collection/preparation_summary.json").read_text(encoding="utf-8"))
     assert validation["status"] == resume["status"] == "PASS"
     with (ROOT / "data/aop_event_proteins.csv").open(encoding="utf-8-sig", newline="") as f:
         proteins = list(csv.DictReader(f))
@@ -60,7 +60,7 @@ def main():
         "검증 근거: [collection_validation.json](collection_validation.json), "
         "[collection_resume_validation.json](collection_resume_validation.json).\n",
     ])
-    (ROOT / "report/collection_summary.md").write_text("\n".join(report), encoding="utf-8")
+    (ROOT / "data/collection/collection_summary.md").write_text("\n".join(report), encoding="utf-8")
     # Other workflows may append notes to these shared logs. Add a table header
     # at the start of this collector's rows without changing their content.
     heading = "### ChEMBL · CTD · AOP-Wiki · PubChem 수집"
@@ -75,8 +75,8 @@ def main():
             content = content[:match.start()] + "\n" + heading + "\n\n" + header + content[match.start():]
             path.write_text(content, encoding="utf-8")
     with (ROOT / "experiment/attempt_log.md").open("a", encoding="utf-8") as f:
-        f.write(f"| {datetime.now().astimezone().isoformat()} 수집 결과 정리 | 검증된 개수·무결과·AOP 상태 미제공·미해결 단백질을 report/collection_summary.md에 기록 | 행 수와 고유 개수, unknown과 false를 구별해야 함 | 출처·시도 기록의 표 헤더 보완; 공유 로그 내용 보존 | 완료 |\n")
-    print(json.dumps({"report": "report/collection_summary.md", "protein_mapping_status": dict(protein_status), "validation": "PASS"}, ensure_ascii=False))
+        f.write(f"| {datetime.now().astimezone().isoformat()} 수집 결과 정리 | 검증된 개수·무결과·AOP 상태 미제공·미해결 단백질을 data/collection/collection_summary.md에 기록 | 행 수와 고유 개수, unknown과 false를 구별해야 함 | 출처·시도 기록의 표 헤더 보완; 공유 로그 내용 보존 | 완료 |\n")
+    print(json.dumps({"collection_summary": "data/collection/collection_summary.md", "protein_mapping_status": dict(protein_status), "validation": "PASS"}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

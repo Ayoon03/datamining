@@ -6,7 +6,7 @@ The script sends the chapter prompts to Solar Pro 4 and handles saving, assembly
 ## When `UPSTAGE_API_KEY` is unavailable
 
 - Run `python -X utf8 scripts/report.py` for each of the nine chapters, save each returned chapter to its indicated `report/chapters/chN-*.md` file, then let the final run assemble, check, and save the DOCX.
-- Alternatively, paste the nine `report/console/chN-*-prompt.md` files into the Solar console, save each response to its indicated chapter file, and run `python -X utf8 scripts/report.py finish`.
+- Alternatively, run `python -X utf8 scripts/report.py console`, paste the generated `console/chN-*-prompt.md` files into the Solar console, save each response to its indicated chapter file, and run `python -X utf8 scripts/report.py finish`.
 
 ## When execution is blocked
 

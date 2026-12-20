@@ -4,7 +4,7 @@
     python -X utf8 scripts/assemble_report.py [--allow-partial]
 
 보고서를 쓰는 모델은 영문 Markdown 만 쓴다. 서식, 그림 삽입, 표, 쪽수·글자 크기 검사는
-전부 여기와 skill/network-analysis-report/docx_kit.py 가 맡는다. 모델이 python-docx 를
+전부 여기와 docx_kit.py 가 맡는다. 모델이 python-docx 를
 직접 부르지 않으므로 그림이 여백 밖으로 나가거나 글자가 작아지는 일이 생기지 않는다.
 
 그림은 outline.json 이 정한 대로 들어간다. 모델이 그림을 언급했는지와 무관하다.

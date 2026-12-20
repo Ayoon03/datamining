@@ -34,7 +34,7 @@ ChEMBL → CTD → AOP-Wiki → PubChem 순서로 실행한다. 중단한 뒤 **
 - 최초 요청 + 최대 3회 재시도한다. 실패 내용은 `collection_errors.csv`, 항목별 결과는 `collection_status.csv`에 즉시 기록한다. 실패/부분 완료 항목은 일반 재실행에서 건너뛰며 `--retry-failed`로 재시도한다.
 - HTTP 요청은 호스트마다 직렬로 초당 최대 1회다. `Retry-After` 및 PubChem의 동적 throttling 경고를 반영해 추가 대기한다. 명시적 404 `PUGREST.NotFound`는 무응답 데이터 상태로 기록하며 서버 장애와 구분한다.
 - HTTP JSON 응답은 `data/raw/http/`에 출처 URL·조회 시각과 함께 캐시한다. 벌크 파일은 `data/raw/`에 두며 크기·SHA-256·수정일을 `downloads.csv`에 기록한다. 다운로드 재개 시 `Range`와 `If-Range`로 원격 파일 변경을 확인한다.
-- 각 단계가 끝나면 `data/SOURCES.md`, `experiment/attempt_log.md`, `report/collection_<단계>.json`에 결과를 기록한다.
+- 각 단계가 끝나면 `data/SOURCES.md`, `experiment/attempt_log.md`, `data/collection/collection_<단계>.json`에 결과를 기록한다.
 
 ## 산출물과 의미
 
@@ -84,4 +84,4 @@ PubChem의 `outcome`은 원래 Activity Outcome이다. `Active`를 억제/활성
 - [PubChem PUG REST](https://pubchem.ncbi.nlm.nih.gov/docs/pug-rest)
 - [PubChem 동적 요청 제한](https://pubchem.ncbi.nlm.nih.gov/docs/dynamic-request-throttling)
 
-실제 원본·캐시·CSV의 개수 및 검증 결과는 `report/collection_*.json`을 참조한다.
+실제 원본·캐시·CSV의 개수 및 검증 결과는 `data/collection/collection_*.json`을 참조한다.
