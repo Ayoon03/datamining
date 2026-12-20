@@ -340,7 +340,6 @@ References 절에서 저자·연도·DOI 또는 PMID를 적는다. 블로그와 
     python -X utf8 scripts/report.py finish    지금 바로 조립 + 검사 + docx
     python -X utf8 scripts/report.py reset     장을 지우고 처음부터
 
-`python -X utf8 make_report.py` 도 같은 일을 한다.
 
 ## 이 절차가 지키는 것
 
