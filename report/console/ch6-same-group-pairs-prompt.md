@@ -26,6 +26,7 @@
 - **Table 4**: 열은 `Pair | Shared active | Shared UniProt | Shared symbol`, `same_group_pairs.top15` 를 그 순서대로 15행. 동점 쌍이 모두 들어가야 한다.
 - 4.5: stressor 별 자료량 차이. 어떤 쌍이 없다는 것이 생물학적 부재가 아니라 DB 기록의 차이일 수 있다는 점을 적는다.
 - `### Figure 5.` 와 `### Figure 4.` 소제목 아래 각각 두 문장.
+- Table 4 reports values from before node integration, ranked by `shared_active`; state this in its caption.
 
 ## 이 장에 들어가는 그림
 
@@ -47,7 +48,7 @@
 이 장에 들어갈 표는 아래가 전부다. **여기 없는 표를 만들지 않는다.**
 Markdown 파이프 표(`| a | b |`)로 쓴다. 표 바로 아래 줄에 `Source: <경로>` 를 적는다.
 
-- **6장 Table 4** — 열은 `Pair | Shared active | Shared UniProt | Shared symbol`. 머리글 포함 16행, shared active 내림차순 상위 15쌍
+- **6장 Table 4** — 열은 `Pair | Shared active (pre-integration) | Shared UniProt | Shared symbol`. 16 rows including header, top 15 pairs ranked by shared_active before node integration
 
 ## 이 장의 근거 (JSON)
 
@@ -208,7 +209,7 @@ Markdown 파이프 표(`| a | b |`)로 쓴다. 표 바로 아래 줄에 `Source:
   "note": "최상위가 동점이면 동점 쌍을 모두 쓴다. 표도 같은 정렬로 만든다.",
   "source": "experiment/results/pair_shared_nodes.csv"
  },
- "same_pairs_summary": "- 쌍 231개, 모두 공통 노드 1개 이상\n- 공통 노드 값 17가지(최소 1, 최대 29), 1위 동점 2쌍\n- 1위(동점 2쌍, 각 29): **Diazepam × Flunitrazepam**, **Diazepam × Zolpidem**. 두 쌍을 함께 쓴다(한 쌍만 쓰면 틀린다)\n- 2위 Diazepam × Midazolam 23, 3위 Diazepam × Triazolam 20\n- 표 4 는 `shared_active` 숫자 내림차순 상위 15행이며, 두 29쌍이 모두 들어가야 한다 (7.0b)\n- 근거표 553행 (`evidence_table.csv`)",
+ "same_pairs_summary": "- 쌍 231개, 모두 공통 노드 1개 이상\n- 1위 값은 29이며 Diazepam × Flunitrazepam 과 Diazepam × Zolpidem 두 쌍이 동점이다.\n- 2위는 Diazepam × Midazolam (23), 3위는 Diazepam × Triazolam (20)이다.\n- 본문과 표는 통합 전 `shared_active` 순위를 쓴다. 노드 통합은 민감도 분석이며 한계 장에서만 다룬다.\n- 표 4는 `shared_active` 내림차순 상위 15행이며, 캡션에 통합 전 값과 순위라고 명시한다.\n- 근거표 553행 (`evidence_table.csv`)",
  "stressors": {
   "rows": [
    {
@@ -324,11 +325,12 @@ Markdown 파이프 표(`| a | b |`)로 쓴다. 표 바로 아래 줄에 `Source:
   "fig2_aop10_pathway.png": "AOP 10 from binding at the picrotoxin site of the GABA-A chloride channel to epileptic seizure, with the AOP-Wiki weight-of-evidence grade on every key event relationship.",
   "fig3_cross_group_pairs.png": "Shared active GABA-A UniProt targets for every AOP 10 stressor against every INCB substance; only six of the 154 cells share a target, and all six involve Fipronil.",
   "fig4_stressor_evidence_coverage.png": "Database coverage of the seven AOP 10 stressors: all are listed by AOP-Wiki with High evidence, but ChEMBL and CTD hold very different amounts of evidence for each, so an absent cross-pair reflects what the databases record rather than an established absence of biological effect.",
-  "fig5_shared_nodes_incb.png": "Shared nodes between pairs of INCB substances for the fifteen strongest pairs, split into GABA-A receptor nodes, drug-metabolizing enzyme nodes and other nodes.",
+  "fig5_shared_nodes_incb.png": "Shared active nodes between pairs of INCB substances for the fifteen strongest pairs, split into GABA-A receptor nodes, drug-metabolizing enzyme nodes and other nodes.",
   "fig6_bonus_analyses.png": "Bonus analyses: neuro-psychiatric records per substance from CTD and ClinicalTrials.gov (left) and the ClinPGx genes carrying pharmacogenomic annotations, separated into metabolizing enzymes and receptors or other genes (right); the current CTD keyword filter returns the number of disease rows and distinct disease identifiers shown in the figure.",
-  "fig7_final_pair_axes.png": "The final six receptor-sharing stressor-INCB pairs compared across MIE protein, CYP/UGT, shared gene and neuropsychiatric disease-associated gene axes; Zolpidem and Pentobarbital show receptor overlap only.",
+  "fig7_final_pair_axes.png": "The final six receptor-sharing stressor-INCB pairs compared across MIE protein, CYP/UGT, shared gene and neuropsychiatric disease-associated gene axes; four of the six pairs share human CYP3A4; borders mark the PubChem GABA-A assay cross-check; Zolpidem and Pentobarbital show receptor overlap only.",
   "fig8_disease_pathway_coverage.png": "Coverage flow from the MeSH C10/F03 disease scope through collected direct disease genes to pathway joins, with the alphabet-limited collection and CTD ID-symbol crosswalk filters shown explicitly."
- }
+ },
+ "node_integration_summary": "근거 묶음에 이 항목이 없다"
 }
 ```
 

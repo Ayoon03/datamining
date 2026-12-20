@@ -56,9 +56,9 @@
   "fig2_aop10_pathway.png": "AOP 10 from binding at the picrotoxin site of the GABA-A chloride channel to epileptic seizure, with the AOP-Wiki weight-of-evidence grade on every key event relationship.",
   "fig3_cross_group_pairs.png": "Shared active GABA-A UniProt targets for every AOP 10 stressor against every INCB substance; only six of the 154 cells share a target, and all six involve Fipronil.",
   "fig4_stressor_evidence_coverage.png": "Database coverage of the seven AOP 10 stressors: all are listed by AOP-Wiki with High evidence, but ChEMBL and CTD hold very different amounts of evidence for each, so an absent cross-pair reflects what the databases record rather than an established absence of biological effect.",
-  "fig5_shared_nodes_incb.png": "Shared nodes between pairs of INCB substances for the fifteen strongest pairs, split into GABA-A receptor nodes, drug-metabolizing enzyme nodes and other nodes.",
+  "fig5_shared_nodes_incb.png": "Shared active nodes between pairs of INCB substances for the fifteen strongest pairs, split into GABA-A receptor nodes, drug-metabolizing enzyme nodes and other nodes.",
   "fig6_bonus_analyses.png": "Bonus analyses: neuro-psychiatric records per substance from CTD and ClinicalTrials.gov (left) and the ClinPGx genes carrying pharmacogenomic annotations, separated into metabolizing enzymes and receptors or other genes (right); the current CTD keyword filter returns the number of disease rows and distinct disease identifiers shown in the figure.",
-  "fig7_final_pair_axes.png": "The final six receptor-sharing stressor-INCB pairs compared across MIE protein, CYP/UGT, shared gene and neuropsychiatric disease-associated gene axes; Zolpidem and Pentobarbital show receptor overlap only.",
+  "fig7_final_pair_axes.png": "The final six receptor-sharing stressor-INCB pairs compared across MIE protein, CYP/UGT, shared gene and neuropsychiatric disease-associated gene axes; four of the six pairs share human CYP3A4; borders mark the PubChem GABA-A assay cross-check; Zolpidem and Pentobarbital show receptor overlap only.",
   "fig8_disease_pathway_coverage.png": "Coverage flow from the MeSH C10/F03 disease scope through collected direct disease genes to pathway joins, with the alphabet-limited collection and CTD ID-symbol crosswalk filters shown explicitly."
  }
 }
