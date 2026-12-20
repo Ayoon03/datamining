@@ -50,6 +50,61 @@ def run(script: str, *args) -> int:
                            cwd=str(ROOT))
 
 
+def check_copy_status() -> bool:
+    """Print the repository-copy status before any report action. Return whether to stop."""
+    say(RULE)
+    if not (ROOT / ".git").exists():
+        say("이 폴더는 Git 클론이 아닙니다.",
+            "어디서든 `git clone https://github.com/Ayoon03/datamining` 으로 새로 받은 뒤,",
+            "그 폴더에서 이 명령을 다시 실행하세요.", RULE)
+        return False
+
+    try:
+        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(ROOT),
+                              capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        say("Git 사본 상태를 확인할 수 없어 확인을 건너뛰고 계속합니다.", RULE)
+        return True
+    if head.returncode != 0:
+        say("Git 사본 상태를 확인할 수 없어 확인을 건너뛰고 계속합니다.", RULE)
+        return True
+    current = head.stdout.strip()
+
+    try:
+        fetched = subprocess.run(["git", "fetch", "--quiet", "origin", "main"],
+                                 cwd=str(ROOT), capture_output=True, text=True,
+                                 timeout=20)
+    except (OSError, subprocess.TimeoutExpired):
+        say("원격 최신 커밋을 확인할 수 없어 확인을 건너뛰고 계속합니다.", RULE)
+        return True
+    if fetched.returncode != 0:
+        say("원격 최신 커밋을 확인할 수 없어 확인을 건너뛰고 계속합니다.", RULE)
+        return True
+
+    try:
+        counts = subprocess.run(["git", "rev-list", "--left-right", "--count",
+                                 "HEAD...FETCH_HEAD"], cwd=str(ROOT),
+                                capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        say("원격 최신 커밋을 확인할 수 없어 확인을 건너뛰고 계속합니다.", RULE)
+        return True
+    if counts.returncode != 0:
+        say("원격 최신 커밋을 확인할 수 없어 확인을 건너뛰고 계속합니다.", RULE)
+        return True
+    ahead, behind = (int(value) for value in counts.stdout.split())
+    if behind:
+        say("이 사본은 원격 main 보다 %d개 커밋 뒤처져 있습니다." % behind,
+            "`git pull` 한 뒤 다시 실행하세요.", RULE)
+        return False
+    if ahead:
+        say("사본은 원격 main 보다 %d개 커밋 앞서 있습니다 (현재 %s)." %
+            (ahead, current[:12]), RULE)
+        return True
+
+    say("사본 최신: %s" % current[:12], RULE)
+    return True
+
+
 def ensure_python_docx() -> bool:
     try:
         import docx  # noqa: F401
@@ -105,6 +160,9 @@ def finish() -> int:
 
 
 def main() -> int:
+    if not check_copy_status():
+        return 2
+
     ap = argparse.ArgumentParser()
     ap.add_argument("action", nargs="?", default="next",
                     choices=["next", "finish", "status", "reset", "console"])
