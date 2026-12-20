@@ -146,6 +146,10 @@ def build() -> dict:
             "source": "data/substance_classes.csv",
         },
         "metabolism_summary": text("experiment/results/metabolism_summary.md"),
+        "metabolism_overlap": {
+            "rows": read_csv("experiment/results/metabolism_overlap.csv"),
+            "source": "experiment/results/metabolism_overlap.csv",
+        },
         "pathway_overlap_summary": text("experiment/results/overlap_summary.md"),
         "disease_overlap_summary": text("experiment/results/disease_overlap_summary.md"),
         "cross_pair_gene_overlap_summary": text("experiment/results/cross_pair_gene_overlap_summary.md"),

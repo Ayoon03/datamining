@@ -202,6 +202,14 @@ Windows 에서 `python` 이 없으면 `py` 를 쓴다. 출력은 UTF-8 이 되�
 - P14867 = human GABRA1, P31644 = human GABRA5. 두 쪽 모두 Homo sapiens 기록이다
 - 나머지 stressor 6종은 GABA-A 활성 일치가 없다. Picrotoxin과 RDX는 ChEMBL 활성 0행이고,
   RDX는 구조 미확정이라 조회하지 못했다 (조회했으나 없음 ≠ 조회 못 함)
+- Separate metabolism axis for the same six pairs (from `experiment/results/metabolism_overlap.csv`; full context: `metabolism_summary.md`):
+  - Diazepam/Fipronil: 7 shared CYP symbols total; human CYP3A4, CYP2C19, CYP2C9, CYP2B6.
+  - Flunitrazepam/Fipronil: 3 shared CYP symbols; all three are human: CYP3A4, CYP3A5, CYP2C19.
+  - Alprazolam/Fipronil: 3 shared CYP symbols total; human CYP3A4 and CYP3A5.
+  - Triazolam/Fipronil: 1 shared CYP symbol, human CYP3A4.
+  - Zolpidem/Fipronil and Pentobarbital/Fipronil: no shared CYP symbols.
+  - Four of six pairs share human CYP3A4. Do not mix rodent symbols (including CYP2B1, CYP2B2, CYP2B10, CYP3A11, CYP3A23-3A1, CYP2C29) into human counts. `shared_same_species_symbols` means recorded in the same species, not necessarily human. All six `clinpgx_gene_symbols` fields are empty; do not claim pharmacogenomic support.
+  - These are records of association with the same enzyme and therefore possible metabolic interaction candidates, not confirmed interactions or synergy. CTD chemical-gene associations do not give induction/inhibition direction.
 
 ## 가산점
 - 정신·신경: CTD 425행(direct 175, inferred 250), 고유 질환 53개, 16/22종.
