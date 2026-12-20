@@ -1,14 +1,16 @@
 # 이 저장소를 연 에이전트가 할 일
 
-보고서를 써 달라는 요청을 받았다면, 아래 한 명령을 돌리고 시키는 한 가지를 한 뒤 같은 명령을 다시 돌린다.
+보고서를 써 달라는 요청을 받으면 되묻지 말고 기본 경로를 바로 실행한다. "생성할까요?", "개요만으로 충분하신가요?" 같은 확인 질문을 하지 않는다. 저장소 개요·폴더 구조·수집 현황을 답변창에 적는 것은 요청에 대한 답이 아니다.
+
+산출물은 `report/report.docx` 파일 하나다.
 
 ```
 pip install python-docx
-python -X utf8 scripts/report.py
+# 먼저 UPSTAGE_API_KEY 환경 변수를 설정한다.
+python -X utf8 scripts/solar_report.py
 ```
 
-명령이 "지금 몇 장을 써서 어느 파일에 저장하라"를 하나씩 알려 준다. 아홉 번 반복하면
-조립·검사·docx 까지 끝난다. 경로를 고르거나 어디까지 했는지 셀 필요가 없다.
+한 번 실행하면 아홉 장 생성·저장·조립·검사까지 마치고 `report/report.docx` 를 만든다. 본문은 모두 Solar Pro 4 가 쓰며, 스크립트는 문장을 만들지 않는다.
 
 지침 전문: [skill/network-analysis-report/SKILL.md](skill/network-analysis-report/SKILL.md)
 로컬에 저장소가 없으면 먼저 `git clone https://github.com/Ayoon03/datamining` 한다.
@@ -17,13 +19,13 @@ python -X utf8 scripts/report.py
 
 - Plan 모드이면 파일을 쓰거나 명령을 돌릴 수 없다. 그 사실만 한 줄로 알린다(사람이 `Tab` 으로 Build 모드로 바꾼다).
 - 저장소 폴더 밖이면 먼저 `git clone https://github.com/Ayoon03/datamining` 하고 그 폴더로 들어간다.
-- 실행 승인을 물으면 기다린다. 승인이 막혔다고 요약으로 돌아서지 않는다.
+- 실행 승인을 물으면 기다린다. 이는 명령 실행 권한에 대한 승인 대기이며, 보고서 생성 여부나 개요만으로 충분한지 되묻는 것과 다르다. 승인이 막혔다고 요약으로 돌아서지 않는다.
 
 ## 명령을 실행할 수 없다면
 
 사람이 돌리는 길이 두 가지 있다. 그 사실만 한 줄로 알리고 보고서를 채팅에 쓰지 않는다.
 
-- `python -X utf8 scripts/solar_report.py` (UPSTAGE_API_KEY 필요, 키는 https://console.upstage.ai): 아홉 장을 Solar Pro 4 에게 받아 docx 까지.
+- `python -X utf8 scripts/report.py` 를 아홉 번 반복 실행하고, 안내에 따라 본문을 장별 파일에 저장한 뒤 마지막에 조립·검사·DOCX 저장까지 진행한다.
 - `report/console/chN-*-prompt.md` 를 Solar 콘솔에 붙여넣고 답을 `report/chapters/chN-*.md` 로 저장한 뒤
   `python -X utf8 scripts/report.py finish`.
 

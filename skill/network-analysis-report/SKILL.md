@@ -107,7 +107,7 @@ Windows 에서 `python` 이 없으면 `py` 를 쓴다. 출력은 UTF-8 이 되�
 
 코드를 실행할 수 없는 환경이라면 보고서를 채팅에 쓰지 말고, 사람이 돌릴 두 가지 길만 알리고 끝낸다.
 
-1. `python -X utf8 scripts/solar_report.py` — UPSTAGE_API_KEY 가 있으면 아홉 장을 Solar Pro 4 에게 받아 docx 까지 만든다.
+1. **`python -X utf8 scripts/solar_report.py`** — UPSTAGE_API_KEY 가 있으면 아홉 장을 Solar Pro 4 에게 받아 docx 까지 만든다.
 2. `report/console/chN-*-prompt.md` 를 Solar 콘솔에 차례로 붙여넣고, 받은 본문을 `report/chapters/chN-*.md` 로
    저장한 뒤 `python -X utf8 scripts/report.py finish` 를 돌린다.
 
