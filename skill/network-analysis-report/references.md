@@ -29,10 +29,10 @@ This is the only source that links the two in a patient setting.
 
 ## R2 — AOP 10 as published by OECD (public body, primary source of the DB record)
 
-OECD. Adverse Outcome Pathway on Binding to the Picrotoxin Site of Ionotropic
-GABA Receptors Leading to Epileptic Seizures in Adult Brain.
+Gong P, Perkins EJ. Adverse Outcome Pathway on Binding to the Picrotoxin Site
+of Ionotropic GABA Receptors Leading to Epileptic Seizures in Adult Brain.
 *OECD Series on Adverse Outcome Pathways No. 11.* OECD Publishing, Paris; 2019.
-https://www.oecd.org/content/dam/oecd/en/publications/reports/2019/07/adverse-outcome-pathway-on-binding-to-the-picrotoxin-site-of-ionotropic-gaba-receptors-leading-to-epileptic-seizures-in-adult-brain_d5500269/9226875e-en.pdf
+DOI: 10.1787/9226875e-en
 
 **Supports:** Picrotoxin and fipronil are both listed as stressors with High
 evidence. Non-competitive channel blockers including picrotoxin, lindane,

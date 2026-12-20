@@ -71,10 +71,25 @@ def figure_captions() -> dict:
 
 
 def references() -> list[str]:
+    lines = text("skill/network-analysis-report/references.md").splitlines()
     out = []
-    for line in text("skill/network-analysis-report/references.md").splitlines():
+    current = None
+    citation = []
+    for line in lines:
         if line.startswith("## R"):
-            out.append(line[3:].strip())
+            if current is not None:
+                out.append(f"{current}: {' '.join(citation).strip()}")
+            current = line[3:].strip()
+            citation = []
+        elif current is not None:
+            if line.startswith("**Supports:**"):
+                out.append(f"{current}: {' '.join(citation).strip()}")
+                current = None
+                citation = []
+            elif line.strip() and not line.startswith(("**Use in report:**", ">", "---")):
+                citation.append(line.strip().replace("*", ""))
+    if current is not None:
+        out.append(f"{current}: {' '.join(citation).strip()}")
     return out
 
 

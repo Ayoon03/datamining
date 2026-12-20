@@ -625,7 +625,7 @@ def _substance_spelling_issues(text: str) -> list:
 
 
 def _figure_caption_repeats(doc) -> list:
-    """Return warnings when interpretation text closely paraphrases a figure caption."""
+    """Return failures when the sentence after a figure caption repeats its content."""
     paras = [p.text.strip() for p in doc.paragraphs]
     warnings = []
     for i, caption in enumerate(paras[:-1]):
@@ -642,8 +642,40 @@ def _figure_caption_repeats(doc) -> list:
         body_numbers = set(re.findall(r"\b\d+(?:\.\d+)?\b", body))
         repeats_caption_value = bool(cap_numbers & body_numbers)
         if overlap >= 0.65 or similarity >= 0.62 or (repeats_caption_value and overlap >= 0.35):
-            warnings.append(f"Figure caption/body may repeat the same wording: {caption[:70]}")
+            warnings.append(f"Figure caption/body repeats wording: {caption[:70]}")
     return warnings
+
+
+def _numbering_issues(doc) -> tuple[list[str], list[str]]:
+    """Check exact caption sequences and ensure prose references point to real captions."""
+    captions = {"Figure": [], "Table": []}
+    refs = []
+    chapter = "document start"
+    for paragraph in doc.paragraphs:
+        value = paragraph.text.strip()
+        if paragraph.style.name.startswith("Heading"):
+            chapter = value or chapter
+        caption_match = re.match(r"^(Figure|Table) (\d+)\.", value)
+        if caption_match:
+            captions[caption_match.group(1)].append(int(caption_match.group(2)))
+            continue
+        for match in re.finditer(r"\b(Figure|Table)\s+(\d+)\b", value):
+            refs.append((chapter, match.group(1), int(match.group(2))))
+
+    issues = []
+    for label, expected in (("Figure", 8), ("Table", 6)):
+        actual = captions[label]
+        if actual != list(range(1, expected + 1)):
+            issues.append(f"{label} captions are {actual}; expected 1..{expected}")
+    if len(doc.tables) != 6:
+        issues.append(f"Table count is {len(doc.tables)}; expected 6")
+
+    ref_issues = []
+    for chapter, label, number in refs:
+        upper = 8 if label == "Figure" else 6
+        if number < 1 or number > upper:
+            ref_issues.append(f"{chapter}: {label} {number} is outside 1..{upper}")
+    return issues, ref_issues
 
 
 def _missing_top_pairs(text: str) -> list:
@@ -689,6 +721,14 @@ def _check(doc, out: Path, max_pages: int) -> bool:
         print(f"[{'OK' if seq else 'FAIL'}] {label} 번호가 1부터 차례대로: {nums}")
         ok &= seq
 
+    numbering_issues, reference_issues = _numbering_issues(doc)
+    print(f"[{'FAIL' if numbering_issues else 'OK'}] 캡션 번호 범위 및 표 6개"
+          + ("\n        - " + "\n        - ".join(numbering_issues) if numbering_issues else ""))
+    ok &= not numbering_issues
+    print(f"[{'FAIL' if reference_issues else 'OK'}] 본문 Figure/Table 참조가 실제 캡션 범위 안에 있음"
+          + ("\n        - " + "\n        - ".join(reference_issues) if reference_issues else ""))
+    ok &= not reference_issues
+
     miss_pair = _missing_top_pairs(_doc_text(doc))
     print(f"[{'FAIL' if miss_pair else 'OK'}] 공유 노드 최상위 쌍이 본문·표에 모두 있음"
           + (f" 빠진 쌍: {miss_pair}" if miss_pair else ""))
@@ -704,8 +744,9 @@ def _check(doc, out: Path, max_pages: int) -> bool:
           + ("\n        - " + "\n        - ".join(substance_issues) if substance_issues else ""))
 
     caption_repeats = _figure_caption_repeats(doc)
-    print(f"[{'WARN' if caption_repeats else 'OK'}] figure interpretation does not repeat caption wording"
+    print(f"[{'FAIL' if caption_repeats else 'OK'}] figure interpretation does not repeat caption wording"
           + ("\n        - " + "\n        - ".join(caption_repeats) if caption_repeats else ""))
+    ok &= not caption_repeats
 
     small = sorted({sz for sz in re.findall(r'<w:sz w:val="(\d+)"', xml) if int(sz) < MIN_PT * 2})
     print(f"[{'FAIL' if small else 'OK'}] {MIN_PT}pt 보다 작은 글자 없음 {[int(x) / 2 for x in small] or ''}")
