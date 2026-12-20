@@ -2,20 +2,14 @@
 
 > ## 보고서 생성
 >
-> 필요한 것: Python, `pip install python-docx`, `UPSTAGE_API_KEY` 환경 변수.
->
 > ```bash
-> git clone https://github.com/Ayoon03/datamining     # 로컬에 없으면
-> cd datamining
 > pip install python-docx
-> # UPSTAGE_API_KEY 설정
-> python -X utf8 scripts/solar_report.py
+> python -X utf8 scripts/report.py
 > ```
+> - 되묻지 말고 실행한다.
+> - 산출물은 `report/report.docx` 파일이다.
 >
-> 한 번 실행하면 아홉 장을 생성·저장하고 조립·검사까지 마쳐 `report/report.docx` 를 만든다.
-> 본문은 Solar Pro 4 가 쓴다. 산출물은 `report/report.docx` 파일 하나다.
-> - 보고서 요청을 받으면 되묻지 말고 실행한다.
-> - 저장소 링크만으로는 동작하지 않는다. 모델이 파일을 읽지 못하면 보고서 대신 저장소 요약이 나온다.
+> 예외 및 대체 경로: [docs/REPORT_FALLBACKS.md](docs/REPORT_FALLBACKS.md)
 
 ## 문서
 
@@ -27,3 +21,5 @@
 | [data/SOURCES.md](data/SOURCES.md) | DB별 질문·접근방법·레코드 수·조회일 |
 
 대체 경로, 실행이 막힌 경우, 저장·근거 규칙은 [docs/REPORT_FALLBACKS.md](docs/REPORT_FALLBACKS.md) 에 둔다.
+
+사람이 Solar 콘솔에 직접 붙여넣으려면 `python -X utf8 scripts/report.py console` 로 `report/console/` 에 장별 프롬프트 아홉 개를 만들고, 받은 본문을 `report/chapters/` 에 같은 이름(-prompt 제거)으로 저장한 뒤 `python -X utf8 scripts/report.py finish` 로 조립한다.
