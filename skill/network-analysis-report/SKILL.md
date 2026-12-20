@@ -225,13 +225,13 @@ Windows 에서 `python` 이 없으면 `py` 를 쓴다. 출력은 UTF-8 이 되�
 | 1. Introduction | 혼합 독성을 단일 물질 자료로 판단하기 어려운 이유, 이 보고서가 답하는 질문 | 0.5 | — |
 | 2. Data sources | DB별로 무엇을 왜 뽑았는지 | 1 | 표 1 |
 | 3. Linking method | 식별자 정규화, 활성 판정 규칙, 실선과 점선의 구분 | 1.5 | fig1 |
-| 4.1 The pathway | AOP 10과 MIE 667 | 0.75 | fig2 |
-| 4.2 Which substances bind | 46종 → 22종, 제외 사유 | 0.75 | 표 2 |
-| 4.3 Cross-group pairs | 154 pairs compared across MIE protein, CYP/UGT, CTD gene, and direct disease-gene axes; show AO seizure genes separately and do not rank pairs by overlap | 2 | fig3; fig7; `cross_pair_gene_overlap.csv`; `cross_pair_gene_overlap_summary.md` |
-| 4.4 Same-group pairs | INCB 물질끼리의 공통 노드. 순위·동점 문장은 `kit.top_shared_pairs()` 의 값으로만 쓴다 | 0.5 | fig5; 표 4 |
-| 4.5 Evidence coverage | stressor별 자료량 차이 | 0.5 | fig4 |
-| 4.6 Pathway and disease layers | Pathway nodes and source rows, disease-gene joins, top shared-pathway table | 1.25 | fig8; `pathway_common_pathways.csv`; `disease_overlap_summary.md` |
-| 4.7 Metabolism overlap | CYP/UGT associations and shared-enzyme pairs; distinguish receptor sharing | 0.75 | `metabolism_overlap.csv`; `metabolism_summary.md` |
+| 4.1 The pathway and the substances that act on it | AOP 10과 MIE 667 | 0.75 | fig2 |
+| (같은 절) | 46종 → 22종, 제외 사유 | 0.75 | 표 2 |
+| 4.2 Cross-group pairs | 154 pairs compared across MIE protein, CYP/UGT, CTD gene, and direct disease-gene axes; show AO seizure genes separately and do not rank pairs by overlap | 2 | fig3; fig7; `cross_pair_gene_overlap.csv`; `cross_pair_gene_overlap_summary.md` |
+| 4.3 Same-group pairs and evidence coverage | INCB 물질끼리의 공통 노드. 순위·동점 문장은 `kit.top_shared_pairs()` 의 값으로만 쓴다 | 0.5 | fig5; 표 4 |
+| (같은 절) | stressor별 자료량 차이 | 0.5 | fig4 |
+| 4.4 Pathway, disease and metabolism layers | Pathway nodes and source rows, disease-gene joins, top shared-pathway table | 1.25 | fig8; `pathway_common_pathways.csv`; `disease_overlap_summary.md` |
+| (같은 절) | CYP/UGT associations and shared-enzyme pairs; distinguish receptor sharing | 0.75 | `metabolism_overlap.csv`; `metabolism_summary.md` |
 | 5. Bonus analyses | 정신질환 연관, 개인별 차이 | 1.25 | fig6 |
 | 6. Attempts and improvements | `attempt_log.md`에서 | 0.75 | 표 6 |
 | 7. Limitations | `caveats.md`에서 | 0.75 | — |

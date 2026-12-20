@@ -139,7 +139,7 @@
         "MIE 667",
         "22"
       ],
-      "instruction": "Start this chapter with exactly `## 4.1 The pathway and the substances that act on it`. Use the outline title verbatim; do not substitute the chapter number for the section number. Do not create sections outside this chapter.\n\n`# 4. Results` 와 `## 4.1 The pathway` , `## 4.2 Which substances act on it` 을 쓴다.\n\n- 4.1: AOP 10 의 MIE 667 에서 AO(epileptic seizure)까지의 사슬과 KER 근거 등급을 쓴다. MIE 667 에 기재된 단백질 수도 적는다.\n- 4.2: ChEMBL 기록이 있는 46종에서 활성 22종으로 좁혀진 과정과 제외 사유. 제외된 물질을 분류별로 묶어 말할 때는 `substance_classes` 를 쓴다.\n- **Table 2**: 열은 `Call | n | Substances`, 두 줄(active / excluded). 물질 이름은 쉼표로 잇는다.\n- `### Figure 2.` 소제목 아래 두 문장.\n- 22종이 모두 GABA-A 를 '강화'하는 약물이라는 점은 5장에서 다루므로 여기서 결론을 앞당기지 않는다.\n- Cite R2 when stating AOP 10 KER evidence grades.\n- Preserve `LEVORPHANOL2` exactly as listed by INCB and attach an `as listed by INCB` footnote at first mention.\n- Copy substance spellings from `data/substance_classes.csv`. In Table 2, explain a blank Pentobarbital pChEMBL as `active record without a pChEMBL value`.\n\n\nThe two sentences directly below a figure must not start with 'Figure N shows...'. Do not repeat information already stated in the caption. Write only an interpretation the caption does not state, such as what the distribution means or what comparison it permits.\n\nFor every Markdown table, put a one-line description on the line immediately before it as `Table caption: ...`. That text is the caption; an empty caption fails.\n\nLimit this chapter's narrative to 350 words, excluding table cells and reference entries.",
+      "instruction": "Start this chapter with exactly `## 4.1 The pathway and the substances that act on it`. Use the outline title verbatim; do not substitute the chapter number for the section number. Do not create sections outside this chapter.\n\n`## 4.1 The pathway and the substances that act on it` 하나만 쓴다. 이 장 안에 다른 소제목을 만들지 않는다.\n\n- 경로: AOP 10 의 MIE 667 에서 AO(epileptic seizure)까지의 사슬과 KER 근거 등급을 쓴다. MIE 667 에 기재된 단백질 수도 적는다.\n- 물질: ChEMBL 기록이 있는 46종에서 활성 22종으로 좁혀진 과정과 제외 사유. 제외된 물질을 분류별로 묶어 말할 때는 `substance_classes` 를 쓴다.\n- **Table 2**: 열은 `Call | n | Substances`, 두 줄(active / excluded). 물질 이름은 쉼표로 잇는다.\n- `### Figure 2.` 소제목 아래 두 문장.\n- 22종이 모두 GABA-A 를 '강화'하는 약물이라는 점은 5장에서 다루므로 여기서 결론을 앞당기지 않는다.\n- Cite R2 when stating AOP 10 KER evidence grades.\n- Preserve `LEVORPHANOL2` exactly as listed by INCB and attach an `as listed by INCB` footnote at first mention.\n- Copy substance spellings from `data/substance_classes.csv`. In Table 2, explain a blank Pentobarbital pChEMBL as `active record without a pChEMBL value`.\n\n\nThe two sentences directly below a figure must not start with 'Figure N shows...'. Do not repeat information already stated in the caption. Write only an interpretation the caption does not state, such as what the distribution means or what comparison it permits.\n\nFor every Markdown table, put a one-line description on the line immediately before it as `Table caption: ...`. That text is the caption; an empty caption fails.\n\nLimit this chapter's narrative to 350 words, excluding table cells and reference entries.",
       "word_limit": 350,
       "document_headings": [
         "4.1 The pathway and the substances that act on it"
@@ -148,7 +148,7 @@
     {
       "id": 5,
       "slug": "cross-group-pairs",
-      "heading": "4.3 Cross-group pairs",
+      "heading": "4.2 Cross-group pairs",
       "evidence_keys": [
         "cross_pairs",
         "cross_pairs_summary",
@@ -177,16 +177,16 @@
         "P14867",
         "antagonis"
       ],
-      "instruction": "Start this chapter with exactly `## 4.3 Cross-group pairs`. Use the outline title verbatim; do not substitute the chapter number for the section number. Do not create sections outside this chapter.\n\nImmediately after the chapter heading, before prose, create **Table 3** with exactly these columns: `Stressor | INCB substance | Shared UniProt`. Copy all six data rows verbatim from `cross_pairs.rows`. This table is mandatory.\n\n`## 4.3 Cross-group pairs` 를 쓴다. 이 보고서의 핵심 결과이며 과제 필수 항목 3(최종 조합과 그 근거)에 해당한다.\n\n\nThe two sentences directly below a figure must not start with 'Figure N shows...'. Do not repeat information already stated in the caption. Write only an interpretation the caption does not state, such as what the distribution means or what comparison it permits.\n\nFor every Markdown table, put a one-line description on the line immediately before it as `Table caption: ...`. That text is the caption; an empty caption fails.\n\nLimit this chapter's narrative to 450 words, excluding table cells and reference entries.",
+      "instruction": "Start this chapter with exactly `## 4.2 Cross-group pairs`. Use the outline title verbatim; do not substitute the chapter number for the section number. Do not create sections outside this chapter.\n\nImmediately after the chapter heading, before prose, create **Table 3** with exactly these columns: `Stressor | INCB substance | Shared UniProt`. Copy all six data rows verbatim from `cross_pairs.rows`. This table is mandatory.\n\n`## 4.2 Cross-group pairs` 를 쓴다. 이 보고서의 핵심 결과이며 과제 필수 항목 3(최종 조합과 그 근거)에 해당한다.\n\n\nThe two sentences directly below a figure must not start with 'Figure N shows...'. Do not repeat information already stated in the caption. Write only an interpretation the caption does not state, such as what the distribution means or what comparison it permits.\n\nFor every Markdown table, put a one-line description on the line immediately before it as `Table caption: ...`. That text is the caption; an empty caption fails.\n\nLimit this chapter's narrative to 450 words, excluding table cells and reference entries.",
       "word_limit": 450,
       "document_headings": [
-        "4.3 Cross-group pairs"
+        "4.2 Cross-group pairs"
       ]
     },
     {
       "id": 6,
       "slug": "same-group-pairs",
-      "heading": "4.4 Same-group pairs and evidence coverage",
+      "heading": "4.3 Same-group pairs and evidence coverage",
       "evidence_keys": [
         "same_group_pairs",
         "same_pairs_summary",
@@ -207,16 +207,16 @@
       "must_contain": [
         "231"
       ],
-      "instruction": "Start this chapter with exactly `## 4.4 Same-group pairs and evidence coverage`. Use the outline title verbatim; do not substitute the chapter number for the section number. Do not create sections outside this chapter. Do not write an Attempts section; Attempts belongs only in chapter 9.\n\n`## 4.4 Same-group pairs` 와 `## 4.5 Evidence coverage` 를 쓴다.\n\n- 4.4: INCB 물질끼리의 231쌍. **순위와 동점은 근거 JSON 의 `same_group_pairs` 값 그대로 쓴다.** 최상위가 동점이면 동점 쌍을 모두 이름으로 적는다. 표 첫 줄만 보고 '단독 1위'라고 쓰지 않는다.\n- **Table 4**: 열은 `Pair | Shared active (pre-integration) | Shared UniProt | Shared symbol`, `same_group_pairs.top15` 를 그 순서대로 15행. 동점 쌍이 모두 들어가야 한다.\n- 4.5: stressor 별 자료량 차이. 어떤 쌍이 없다는 것이 생물학적 부재가 아니라 DB 기록의 차이일 수 있다는 점을 적는다.\n- `### Figure 5.` 와 `### Figure 6.` 소제목 아래 각각 두 문장.\n- Table 4 reports values from before node integration, ranked by `shared_active`; state this in its caption.\n\n\nThe two sentences directly below a figure must not start with 'Figure N shows...'. Do not repeat information already stated in the caption. Write only an interpretation the caption does not state, such as what the distribution means or what comparison it permits.\n\nFor every Markdown table, put a one-line description on the line immediately before it as `Table caption: ...`. That text is the caption; an empty caption fails.\n\nLimit this chapter's narrative to 300 words, excluding table cells and reference entries.",
+      "instruction": "Start this chapter with exactly `## 4.3 Same-group pairs and evidence coverage`. Use the outline title verbatim; do not substitute the chapter number for the section number. Do not create sections outside this chapter. Do not write an Attempts section; Attempts belongs only in chapter 9.\n\n`## 4.3 Same-group pairs and evidence coverage` 하나만 쓴다. 이 장 안에 다른 소제목을 만들지 않는다.\n\n- 같은 그룹 쌍: INCB 물질끼리의 231쌍. **순위와 동점은 근거 JSON 의 `same_group_pairs` 값 그대로 쓴다.** 최상위가 동점이면 동점 쌍을 모두 이름으로 적는다. 표 첫 줄만 보고 '단독 1위'라고 쓰지 않는다.\n- **Table 4**: 열은 `Pair | Shared active (pre-integration) | Shared UniProt | Shared symbol`, `same_group_pairs.top15` 를 그 순서대로 15행. 동점 쌍이 모두 들어가야 한다.\n- 근거 분포: stressor 별 자료량 차이. 어떤 쌍이 없다는 것이 생물학적 부재가 아니라 DB 기록의 차이일 수 있다는 점을 적는다.\n- `### Figure 5.` 와 `### Figure 6.` 소제목 아래 각각 두 문장.\n- Table 4 reports values from before node integration, ranked by `shared_active`; state this in its caption.\n\n\nThe two sentences directly below a figure must not start with 'Figure N shows...'. Do not repeat information already stated in the caption. Write only an interpretation the caption does not state, such as what the distribution means or what comparison it permits.\n\nFor every Markdown table, put a one-line description on the line immediately before it as `Table caption: ...`. That text is the caption; an empty caption fails.\n\nLimit this chapter's narrative to 300 words, excluding table cells and reference entries.",
       "word_limit": 300,
       "document_headings": [
-        "4.4 Same-group pairs and evidence coverage"
+        "4.3 Same-group pairs and evidence coverage"
       ]
     },
     {
       "id": 7,
       "slug": "pathway-disease-metabolism",
-      "heading": "4.6 Pathway, disease and metabolism layers",
+      "heading": "4.4 Pathway, disease and metabolism layers",
       "evidence_keys": [
         "pathway_layer",
         "disease_layer",
@@ -235,10 +235,10 @@
         "Reactome",
         "WikiPathways"
       ],
-      "instruction": "Start this chapter with exactly `## 4.6 Pathway, disease and metabolism layers`. Use the outline title verbatim; do not substitute the chapter number for the section number. Do not create sections outside this chapter.\n\n`## 4.6 Pathway and disease layers` 와 `## 4.7 Metabolism overlap` 을 쓴다.\n\n- 4.6: Reactome·WikiPathways·CTD pathway 로 넓힌 층의 노드 수와 행 수, 공유 경로 수. **공유 경로 수는 연구량을 반영할 뿐 생물학적 중요도가 아니며 조합 순위에 쓰지 않았다**는 점을 분명히 적는다(최다 공유 경로는 Endosulfan x Pentobarbital).\n- 질환 층: MeSH C10/F03 범위, 직접 disease-gene 연관, disease-gene-pathway 조인, 그리고 스캔이 알파벳 구간에서 끊겨 불완전하다는 점.\n- **Table 5**: 열은 `Layer | Rows | Nodes | Source`.\n- 4.7: CYP/UGT 연관과 공유 효소 쌍. 117개 CYP 행이 모두 activity_call=reported 이며 결합 친화도 근거가 아니라는 점을 적는다. 수용체 공유와 대사 공유를 구분한다.\n- `### Figure 7.` 소제목 아래 두 문장.\n\n\nThe two sentences directly below a figure must not start with 'Figure N shows...'. Do not repeat information already stated in the caption. Write only an interpretation the caption does not state, such as what the distribution means or what comparison it permits.\n\nFor every Markdown table, put a one-line description on the line immediately before it as `Table caption: ...`. That text is the caption; an empty caption fails.\n\nLimit this chapter's narrative to 350 words, excluding table cells and reference entries.",
+      "instruction": "Start this chapter with exactly `## 4.4 Pathway, disease and metabolism layers`. Use the outline title verbatim; do not substitute the chapter number for the section number. Do not create sections outside this chapter.\n\n`## 4.4 Pathway, disease and metabolism layers` 하나만 쓴다. 이 장 안에 다른 소제목을 만들지 않는다.\n\n- 경로·질환 층: Reactome·WikiPathways·CTD pathway 로 넓힌 층의 노드 수와 행 수, 공유 경로 수. **공유 경로 수는 연구량을 반영할 뿐 생물학적 중요도가 아니며 조합 순위에 쓰지 않았다**는 점을 분명히 적는다(최다 공유 경로는 Endosulfan x Pentobarbital).\n- 질환 층: MeSH C10/F03 범위, 직접 disease-gene 연관, disease-gene-pathway 조인, 그리고 스캔이 알파벳 구간에서 끊겨 불완전하다는 점.\n- **Table 5**: 열은 `Layer | Rows | Nodes | Source`.\n- 대사 중첩: CYP/UGT 연관과 공유 효소 쌍. 117개 CYP 행이 모두 activity_call=reported 이며 결합 친화도 근거가 아니라는 점을 적는다. 수용체 공유와 대사 공유를 구분한다.\n- `### Figure 7.` 소제목 아래 두 문장.\n\n\nThe two sentences directly below a figure must not start with 'Figure N shows...'. Do not repeat information already stated in the caption. Write only an interpretation the caption does not state, such as what the distribution means or what comparison it permits.\n\nFor every Markdown table, put a one-line description on the line immediately before it as `Table caption: ...`. That text is the caption; an empty caption fails.\n\nLimit this chapter's narrative to 350 words, excluding table cells and reference entries.",
       "word_limit": 350,
       "document_headings": [
-        "4.6 Pathway, disease and metabolism layers"
+        "4.4 Pathway, disease and metabolism layers"
       ]
     },
     {
