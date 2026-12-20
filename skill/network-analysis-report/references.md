@@ -102,7 +102,7 @@ fipronil but applies across AOP 10 stressors that block the same channel.
 
 ---
 
-## R6 — Supporting review (optional)
+## R6 — Endosulfan health hazards review
 
 Berdowska A, Bandurska K. Health Hazards Associated with Exposure to Endosulfan: A Mini-Review. *Toxics.* 2025;13(6):455. DOI: 10.3390/toxics13060455. PMID: 40559928.
 https://www.mdpi.com/2305-6304/13/6/455
