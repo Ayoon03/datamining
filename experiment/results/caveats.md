@@ -15,8 +15,8 @@ ChEMBL 활성에 사람과 설치류가 섞여 있다. pair_shared_nodes.csv의 
 - 따라서 6쌍은 생물학적 선택을 나타내는 것이 아니라, 기록된 accession의 종 차이를 반영한다.
 - 출처: `experiment/results/evidence_table.csv`의 `species`와 `target_id` 열, 활성 물질 목록은 `experiment/results/mie667_membership.csv`의 `active_proteins` 열.
 
-## 3. Node integration completed
-ChEMBL UniProt accessions and CTD gene symbols are now normalized to NCBI Gene IDs for pair_shared_nodes.csv. Composite accessions are split before deduplication. Remaining limitations: the crosswalk covers the human GABA-A accessions in the current overlap evidence, and unmapped accessions/symbols remain separate; this does not change the six final Fipronil pairs or antagonist direction.
+## 3. Node integration completed, used as sensitivity analysis
+ChEMBL UniProt accessions and CTD gene symbols were normalized to NCBI Gene IDs for pair_shared_nodes.csv, with composite accessions split before deduplication. The integrated counts are retained as a sensitivity analysis and are not the primary pair-ranking measure because splitting a complex assay target can turn one assay record into up to 16 nodes, which is not commensurate with one CTD gene-association record. Applying integration changes ordinal ranks in 220 of 231 pairs; Diazepam/Clonazepam becomes the sensitivity-analysis top pair with 46 nodes, replacing the pre-integration tie between Diazepam/Flunitrazepam and Diazepam/Zolpidem at 29. The six final Fipronil pairs are unchanged.
 
 ## 4. AOP-Wiki 상태
 현재 덤프에 author_status 필드가 없어 do_not_cite=unknown이다. 보고서에 쓰는 AOP는 해당 페이지에서 직접 확인한다.

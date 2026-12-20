@@ -133,7 +133,7 @@ def rank_facts(rows: list[dict], key: str) -> dict:
             "runner_up_rows": [r for r in rest if _num(r.get(key)) == runner] if rest else []}
 
 
-def top_shared_pairs(n: int = 15, key: str = "shared_active_merged") -> tuple[list[dict], dict]:
+def top_shared_pairs(n: int = 15, key: str = "shared_active") -> tuple[list[dict], dict]:
     """4.4절용: INCB 물질 쌍을 공유 노드 수로 정렬한 상위 n개와 순위 사실."""
     rows = read_csv("experiment/results/pair_shared_nodes.csv")
     facts = rank_facts(rows, key)

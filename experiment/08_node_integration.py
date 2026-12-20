@@ -20,9 +20,8 @@ def read(path: Path):
 
 
 def rank_map(rows, field):
-    scores = { (r["chem_a"], r["chem_b"]): int(r[field]) for r in rows }
-    return {key: 1 + sum(value > score for value in scores.values())
-            for key, score in scores.items()}
+    ordered = sorted(rows, key=lambda r: (-int(r[field]), r["chem_a"], r["chem_b"]))
+    return {(row["chem_a"], row["chem_b"]): rank for rank, row in enumerate(ordered, 1)}
 
 
 def main():
@@ -124,12 +123,12 @@ def main():
     changes.sort(key=lambda x: (x[1], x[0]["chem_a"], x[0]["chem_b"]))
 
     lines = [
-        "# Node integration summary", "",
-        "Every shared node was rebuilt on the same normalization rule: human UniProt accessions and CTD symbols map to NCBI Entrez Gene IDs; composite UniProt targets are split into constituent accessions before counting. Non-human accessions and unmapped identifiers remain distinct.", "",
+        "# Node integration sensitivity analysis", "",
+        "This alternative count is retained as a sensitivity analysis, not used as the primary pair-ranking measure. Human UniProt accessions and CTD symbols map to NCBI Entrez Gene IDs; composite UniProt targets are split into constituent accessions before counting. This can expand one assay target record into as many as 16 constituent nodes, which is not commensurate with one CTD gene-association record. Non-human accessions and unmapped identifiers remain distinct.", "",
         f"- Pairs analyzed: {len(output)}",
         f"- Unique UniProt accessions queried: {len(all_accessions)}",
         f"- Human UniProt accessions mapped to GeneID: {len(mapped_accessions)} / {len(human_accessions)}",
-        f"- Rank changes: {len(changes)}" if changes else "- Rank change status: no rank changes",
+        f"- Ordinal rank changes: {len(changes)} of {len(output)} pairs" if changes else "- Rank change status: no rank changes",
         "- Species handling: rat accessions P62813 and P19969 (taxonomy 10116) remain UniProt nodes and are not merged with human symbols (taxonomy 9606).", "",
         "| Pair | Before rank | Recounted rank | Before nodes | Recounted nodes | Cross-namespace duplicates |",
         "| --- | ---: | ---: | ---: | ---: | ---: |",

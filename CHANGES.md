@@ -6,3 +6,4 @@
 - 3. Added authors for R4 and R6 and removed completed R3/R5 bibliography checklist items.
 - 4. Added outline rules for AOP 10 citation, substance spelling, INCB labeling, pChEMBL blanks, database count, and post-integration Table 4; added document checker validations.
 - 5. Added figure caption/body redundancy and repeated-value rules, with a warning for repeated caption wording or numbers.
+- 6. Kept node integration as a sensitivity analysis; restored primary Table 4 and Figure 5 rankings to pre-integration shared_active because complex-target splitting inflates node counts relative to gene-association records.
